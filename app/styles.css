@@ -1245,6 +1245,28 @@ a {
   background: #d0d5dd;
 }
 
+/* Preguntas bloqueadas: su tema no entra en esta prueba. */
+.option-zone.excluded {
+  border-radius: 2px;
+  background: rgba(102, 112, 133, 0.1);
+  cursor: not-allowed;
+}
+
+.option-zone.excluded:hover {
+  background: rgba(102, 112, 133, 0.1);
+  box-shadow: none;
+}
+
+.option-zone.excluded .option-box {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+.q-opt:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .q-excluded {
   padding: 0.08rem 0.4rem;
   border-radius: 999px;

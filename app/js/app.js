@@ -96,7 +96,9 @@ function showToast(message) {
 }
 
 function normaliseAnswers(exam, raw) {
-  const valid = new Set(exam.questions.map((q) => q.id));
+  const valid = new Set(
+    exam.questions.filter((q) => !isExcluded(exam.id, q.id)).map((q) => q.id)
+  );
   const letters = new Map(exam.questions.map((q) => [q.id, new Set(q.options.map((o) => o.letter))]));
   const answers = {};
   if (!raw || typeof raw !== "object") return answers;
@@ -1015,7 +1017,7 @@ function renderExamShell(exam) {
           ? `<aside class="answers-panel" id="answers-panel" aria-label="Hoja de respuestas">
               <div class="panel-head">
                 <h2>Hoja de respuestas</h2>
-                <span id="panel-count">0 / ${exam.questionCount}</span>
+                <span id="panel-count">0 / ${exam.questionCount - excludedQuestions(exam).length}</span>
                 <button class="panel-close" id="panel-close" type="button" aria-label="Cerrar hoja de respuestas">×</button>
               </div>
               <div class="panel-scroll" id="panel-scroll"></div>
@@ -1232,6 +1234,10 @@ function addPageOverlays(overlay, exam, pageIndex) {
     const zone = document.createElement("button");
     zone.type = "button";
     zone.className = "option-zone";
+    if (isExcluded(exam.id, question.id)) {
+      zone.classList.add("excluded");
+      zone.disabled = true;
+    }
     zone.dataset.q = question.id;
     zone.dataset.letter = option.letter;
     zone.style.left = percent(zx, pageW);
@@ -1269,7 +1275,7 @@ function selectedFor(qid) {
 
 function selectOption(qid, letter) {
   const question = questionById(qid);
-  if (!question) return;
+  if (!question || isExcluded(state.exam.id, qid)) return;
   const current = selectedFor(qid);
   let next;
 
@@ -1372,6 +1378,7 @@ function updatePanel() {
             data-letter="${option.letter}"
             aria-label="Pregunta ${escapeHtml(question.number)} opción ${option.letter}"
             ${isSelected ? 'aria-pressed="true"' : 'aria-pressed="false"'}
+            ${isExcluded(state.exam.id, question.id) ? "disabled" : ""}
           >${option.letter}</button>`;
         })
         .join("");
@@ -1406,8 +1413,11 @@ function updatePanel() {
 
 function updateProgress() {
   if (!state.exam?.interactive) return;
-  const total = state.exam.questionCount;
-  const answered = state.exam.questions.filter(
+  const answerable = state.exam.questions.filter(
+    (question) => !isExcluded(state.exam.id, question.id)
+  );
+  const total = answerable.length;
+  const answered = answerable.filter(
     (question) => selectedFor(question.id).length > 0
   ).length;
   const text = $("#progress-text");
@@ -1601,7 +1611,9 @@ function excludedNote(exam) {
   const points = formatPoints((exam.maxScore || 0) - countedMaxScore(exam));
   return `${EXCLUDED_TOPIC} no entra este curso en la Prueba 2: ${
     count === 1 ? "1 pregunta no cuenta" : `${count} preguntas no cuentan`
-  } para la nota (${points} puntos menos en el total).`;
+  } para la nota (${points} puntos menos en el total) y ${
+    count === 1 ? "está bloqueada" : "están bloqueadas"
+  }.`;
 }
 
 function scoreNote(result) {
@@ -1806,13 +1818,21 @@ function showQuestionInfo(qid) {
       <h2 id="q-info-title">Pregunta ${escapeHtml(question.number)}</h2>
       <p class="q-info-question">${escapeHtml(question.text)}</p>
       <div class="review-verdict ${isCorrect ? "ok" : isBlank ? "blank" : "bad"}">
-        <strong>${isCorrect ? "Correcta" : isBlank ? "En blanco" : "Incorrecta"}</strong>
+        <strong>${
+          isExcluded(exam.id, question.id)
+            ? "No se responde"
+            : isCorrect
+              ? "Correcta"
+              : isBlank
+                ? "En blanco"
+                : "Incorrecta"
+        }</strong>
         ${isCorrect || isBlank ? "" : `<span>Tu respuesta: ${escapeHtml(labels(selected))}</span>`}
         <span>Respuesta correcta: ${escapeHtml(labels(question.answer))}</span>
       </div>
       ${
         isExcluded(exam.id, question.id)
-          ? `<p class="q-info-excluded">No cuenta para la nota: ${escapeHtml(EXCLUDED_TOPIC)} no entra este curso en la Prueba 2.</p>`
+          ? `<p class="q-info-excluded">Bloqueada y sin nota: ${escapeHtml(EXCLUDED_TOPIC)} no entra este curso en la Prueba 2.</p>`
           : ""
       }
       ${renderExplanation({ exam, question })}
