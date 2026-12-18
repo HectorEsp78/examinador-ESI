@@ -179,6 +179,18 @@ blando de 1 GB.
   marcan `(5p)` en un test de 8 puntos). En esos casos la puntuación se normaliza
   al total declarado en el enunciado.
 
+### Preguntas que no cuentan
+
+En el curso 2026/27, **Comunicación indirecta** entra en la Prueba 1 de Sistemas
+Distribuidos y no en la Prueba 2. Por eso, en todas las pruebas 2 de SSDD
+(ordinarias y extraordinarias) esas preguntas se pueden responder y corregir, pero
+no suman, no restan y sus puntos salen del total. El aprobado sigue siendo el 50 %
+de los puntos que cuentan.
+
+La lista está en `app/js/no-puntuan.js` y es manual. Los intentos guardados se
+recalculan con sus respuestas al abrir la app. Si cambian los PDFs de esas pruebas,
+revisa que los identificadores sigan siendo los mismos.
+
 ## Historial, intentos y tasa de aprobados
 
 Cada vez que pulsas **Corregir** se añade un intento al historial del examen.

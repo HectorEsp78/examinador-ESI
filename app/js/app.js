@@ -1,4 +1,5 @@
 import * as pdfjsLib from "../vendor/pdfjs/pdf.min.mjs";
+import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -128,6 +129,38 @@ function normaliseAttempt(exam, raw) {
   };
 }
 
+function excludedQuestions(exam) {
+  return (exam.questions || []).filter((question) => isExcluded(exam.id, question.id));
+}
+
+// Puntos que cuentan para la nota, sin las preguntas cuyo tema no entra.
+function countedMaxScore(exam) {
+  const excluded = excludedQuestions(exam).reduce(
+    (sum, question) => sum + question.points,
+    0
+  );
+  return Math.round(((exam.maxScore || 0) - excluded) * 100) / 100;
+}
+
+// Los intentos anteriores se guardaron contando todas las preguntas. Como
+// conservan las respuestas, su nota se vuelve a calcular con el criterio actual.
+function regradeAttempt(exam, attempt) {
+  if (!attempt || !excludedQuestions(exam).length) return attempt;
+  if (!Object.keys(attempt.answers).length) return attempt;
+  const result = gradeExam(exam, attempt.answers);
+  return {
+    ...attempt,
+    score: result.score,
+    maxScore: result.maxScore,
+    percentage: result.percentage,
+    correct: result.correct,
+    wrong: result.wrong,
+    blank: result.blank,
+    penaltyPoints: result.penaltyPoints,
+    passed: result.percentage >= PASS_PERCENTAGE,
+  };
+}
+
 function loadProgress(exam) {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + exam.id);
@@ -135,7 +168,7 @@ function loadProgress(exam) {
     const parsed = JSON.parse(raw);
     const attempts = Array.isArray(parsed.attempts)
       ? parsed.attempts
-          .map((attempt) => normaliseAttempt(exam, attempt))
+          .map((attempt) => regradeAttempt(exam, normaliseAttempt(exam, attempt)))
           .filter(Boolean)
       : [];
     return {
@@ -677,12 +710,13 @@ function renderExamCard(exam) {
     color: "#8b1e3f",
   };
   const details = exam.interactive
-    ? `${plural(exam.questionCount, "pregunta", "preguntas")} · ${formatPoints(exam.maxScore)} pts`
+    ? `${plural(exam.questionCount, "pregunta", "preguntas")} · ${formatPoints(countedMaxScore(exam))} pts`
     : plural(exam.pageCount, "página", "páginas");
   const hasNonTest =
     exam.interactive &&
     exam.declaredTotal &&
     Math.abs(exam.declaredTotal - exam.maxScore) > 0.01;
+  const excludedCount = excludedQuestions(exam).length;
   const language = exam.language === "en" ? '<span class="lang-pill">EN</span>' : "";
   const attempts = state.attemptsByExam.get(exam.id) || [];
   const best = attempts.length
@@ -709,6 +743,13 @@ function renderExamCard(exam) {
       <div class="card-meta">
         <span>${details}</span>
         ${hasNonTest ? '<span class="card-note">incluye parte no tipo test</span>' : ""}
+        ${
+          excludedCount
+            ? `<span class="card-note">${excludedCount} no ${
+                excludedCount === 1 ? "cuenta" : "cuentan"
+              } para la nota</span>`
+            : ""
+        }
         ${history}
       </div>
       <div class="card-footer">
@@ -944,6 +985,12 @@ function renderExamShell(exam) {
             </div>
             <div class="progress-track"><span id="progress-bar"></span></div>
           </div>`
+        : ""
+    }
+
+    ${
+      interactive && excludedQuestions(exam).length
+        ? `<div class="readonly-banner">${escapeHtml(excludedNote(exam))}</div>`
         : ""
     }
 
@@ -1333,7 +1380,11 @@ function updatePanel() {
         <div class="q-row" id="panel-${question.id}">
           <button class="q-row-head" type="button" data-scroll="${question.id}">
             <span class="q-num">${escapeHtml(question.number)}</span>
-            <span class="q-pts">${formatPoints(question.points)}p</span>
+            ${
+              isExcluded(state.exam.id, question.id)
+                ? '<span class="q-excluded">no cuenta</span>'
+                : `<span class="q-pts">${formatPoints(question.points)}p</span>`
+            }
             ${question.multi ? '<span class="q-multi">múltiple</span>' : ""}
             <span class="q-dot ${dotClass}"></span>
           </button>
@@ -1365,7 +1416,7 @@ function updateProgress() {
   const panelCount = $("#panel-count");
   if (text) {
     text.textContent = state.corrected && state.result
-      ? `Corregido · ${state.result.correct} de ${total} correctas`
+      ? `Corregido · ${state.result.correct} de ${state.result.countedTotal} correctas`
       : `${answered} de ${total} respondidas`;
   }
   if (pct) pct.textContent = `${Math.round((answered / total) * 100)}%`;
@@ -1431,8 +1482,7 @@ function applyZoom() {
    Corrección
    -------------------------------------------------------------------------- */
 
-function gradeExam() {
-  const exam = state.exam;
+function gradeExam(exam = state.exam, answers = state.answers) {
   if (!exam) return null;
   const penalty = exam.penalty || { type: "none" };
   const details = [];
@@ -1442,12 +1492,15 @@ function gradeExam() {
   let blank = 0;
 
   for (const question of exam.questions) {
-    const selected = selectedFor(question.id).slice().sort();
+    const selected = (answers[question.id] || []).slice().sort();
     const answer = question.answer.slice().sort();
     const isBlank = selected.length === 0;
     const isCorrect = !isBlank && sameLetters(selected, answer);
+    const excluded = isExcluded(exam.id, question.id);
 
-    if (isBlank) blank += 1;
+    if (excluded) {
+      // Se corrige para poder repasarla, pero ni suma, ni resta, ni cuenta.
+    } else if (isBlank) blank += 1;
     else if (isCorrect) {
       correct += 1;
       rawScore += question.points;
@@ -1464,18 +1517,20 @@ function gradeExam() {
       correct: isCorrect,
       points: question.points,
       optionCount: question.options.length,
+      excluded,
     });
   }
 
+  const counted = details.filter((detail) => !detail.excluded);
   let penaltyPoints = 0;
   if (penalty.type === "fraction") {
-    for (const detail of details) {
+    for (const detail of counted) {
       if (!detail.blank && !detail.correct) {
         penaltyPoints += detail.points * (penalty.fraction || 0);
       }
     }
   } else if (penalty.type === "groups") {
-    const eligible = details.filter(
+    const eligible = counted.filter(
       (detail) =>
         !detail.blank &&
         !detail.correct &&
@@ -1489,7 +1544,7 @@ function gradeExam() {
   }
 
   const score = Math.max(0, rawScore - penaltyPoints);
-  const maxScore = exam.maxScore || 0;
+  const maxScore = countedMaxScore(exam);
   const percentage = maxScore ? (score / maxScore) * 100 : 0;
 
   return {
@@ -1502,7 +1557,8 @@ function gradeExam() {
     correct,
     wrong,
     blank,
-    answered: exam.questionCount - blank,
+    countedTotal: counted.length,
+    answered: counted.length - blank,
     penalty,
   };
 }
@@ -1510,7 +1566,8 @@ function gradeExam() {
 function correctNow() {
   if (!state.exam?.interactive) return;
   const unanswered = state.exam.questions.filter(
-    (question) => selectedFor(question.id).length === 0
+    (question) =>
+      !isExcluded(state.exam.id, question.id) && selectedFor(question.id).length === 0
   ).length;
 
   const apply = () => {
@@ -1538,9 +1595,19 @@ function correctNow() {
   }
 }
 
+function excludedNote(exam) {
+  const count = excludedQuestions(exam).length;
+  if (!count) return "";
+  const points = formatPoints((exam.maxScore || 0) - countedMaxScore(exam));
+  return `${EXCLUDED_TOPIC} no entra este curso en la Prueba 2: ${
+    count === 1 ? "1 pregunta no cuenta" : `${count} preguntas no cuentan`
+  } para la nota (${points} puntos menos en el total).`;
+}
+
 function scoreNote(result) {
   const notes = [];
   const exam = state.exam;
+  if (excludedQuestions(exam).length) notes.push(excludedNote(exam));
   if (exam.scoreScale) {
     notes.push(
       `La puntuación por pregunta se ha normalizado al total del examen (${formatPoints(
@@ -1576,6 +1643,11 @@ function scoreLabel(percentage) {
   if (percentage >= 50) return "Aprobado";
   if (percentage >= 35) return "A repasar";
   return "Hay que repasar";
+}
+
+// Una pregunta que no cuenta solo se repasa si se ha contestado mal.
+function needsReview(detail) {
+  return !detail.correct && !(detail.excluded && detail.blank);
 }
 
 function showResultModal() {
@@ -1616,7 +1688,11 @@ function showResultModal() {
           <span class="${detail.correct ? "r-correct" : "r-wrong"}">
             Correcta: ${escapeHtml(answer)}
           </span>
-          <span class="r-points">${detail.correct ? `+${formatPoints(detail.points)}` : "0"} p</span>
+          <span class="r-points">${
+            detail.excluded
+              ? "no cuenta"
+              : `${detail.correct ? `+${formatPoints(detail.points)}` : "0"} p`
+          }</span>
         </button>`;
     })
     .join("");
@@ -1665,7 +1741,7 @@ function showResultModal() {
 
       <div class="modal-actions">
         ${
-          result.correct < result.details.length
+          result.details.some(needsReview)
             ? `<button class="btn ghost" type="button" id="review-failures">Repasar fallos</button>`
             : ""
         }
@@ -1698,7 +1774,7 @@ function showResultModal() {
     showHistoryModal();
   });
   modal.querySelector("#review-failures")?.addEventListener("click", () => {
-    const first = result.details.find((detail) => !detail.correct);
+    const first = result.details.find(needsReview);
     close();
     if (first) setTimeout(() => scrollToQuestion(first.qid), 80);
   });
@@ -1734,6 +1810,11 @@ function showQuestionInfo(qid) {
         ${isCorrect || isBlank ? "" : `<span>Tu respuesta: ${escapeHtml(labels(selected))}</span>`}
         <span>Respuesta correcta: ${escapeHtml(labels(question.answer))}</span>
       </div>
+      ${
+        isExcluded(exam.id, question.id)
+          ? `<p class="q-info-excluded">No cuenta para la nota: ${escapeHtml(EXCLUDED_TOPIC)} no entra este curso en la Prueba 2.</p>`
+          : ""
+      }
       ${renderExplanation({ exam, question })}
     </div>`;
   document.body.appendChild(modal);
