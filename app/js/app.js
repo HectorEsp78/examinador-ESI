@@ -42,6 +42,7 @@ const state = {
   temarioDocs: new Map(),
   temarioToken: 0,
   explanations: null,
+  apuntes: {},
   review: null,
 };
 
@@ -370,11 +371,13 @@ function pdfUrl(exam) {
 
 async function init() {
   try {
-    const [response, temarioResponse, explanationsResponse] = await Promise.all([
-      fetch("data/exams.json", { cache: "no-cache" }),
-      fetch("data/ssdd_temario.json", { cache: "no-cache" }).catch(() => null),
-      fetch("data/ssdd_explicaciones.json", { cache: "no-cache" }).catch(() => null),
-    ]);
+    const [response, temarioResponse, explanationsResponse, apuntesResponse] =
+      await Promise.all([
+        fetch("data/exams.json", { cache: "no-cache" }),
+        fetch("data/ssdd_temario.json", { cache: "no-cache" }).catch(() => null),
+        fetch("data/ssdd_explicaciones.json", { cache: "no-cache" }).catch(() => null),
+        fetch("data/ssdd_apuntes.json", { cache: "no-cache" }).catch(() => null),
+      ]);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.data = await response.json();
     if (temarioResponse?.ok) {
@@ -382,6 +385,15 @@ async function init() {
         state.temario = await temarioResponse.json();
       } catch {
         state.temario = null;
+      }
+    }
+    if (apuntesResponse?.ok && state.temario?.decks) {
+      try {
+        const apuntes = await apuntesResponse.json();
+        state.temario.decks.push(apuntes.deck);
+        state.apuntes = apuntes.questions || {};
+      } catch {
+        state.apuntes = {};
       }
     }
     if (explanationsResponse?.ok) {
@@ -1844,10 +1856,7 @@ function showQuestionInfo(qid) {
     if (event.target === modal) closeModal();
   });
   modal.querySelector(".modal-close")?.addEventListener("click", closeModal);
-  $("#review-temario", modal)?.addEventListener("click", (event) => {
-    const { deck, page } = event.currentTarget.dataset;
-    openTemario(qid, exam, deck ? { deck, page: Number(page) } : null);
-  });
+  bindTemarioButtons(modal, exam, question);
 }
 
 function showHistoryModal() {
@@ -1979,7 +1988,11 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
   const info = question
     ? state.temario.questions?.[failedKey(exam.id, question.id)]
     : null;
-  const suggestions = Array.isArray(info?.slides) ? info.slides : [];
+  const apuntesLink = question ? apuntesFor(exam, question) : null;
+  const suggestions = [
+    ...(apuntesLink ? [apuntesLink] : []),
+    ...(Array.isArray(info?.slides) ? info.slides : []),
+  ];
   const firstSuggestion = startSlide || suggestions[0] || null;
   // Si no hay sugerencias, empieza por el primer tema para poder explorar el
   // temario completo; el tema detectado puede ser poco fiable sin diapositivas.
@@ -2020,7 +2033,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
       <div class="temario-layout">
         <aside class="temario-side">
           <div class="temario-side-head">
-            <h3>Diapositivas sugeridas</h3>
+            <h3>Material sugerido</h3>
             <span>${suggestions.length ? plural(suggestions.length, "coincidencia", "coincidencias") : "Sin coincidencias claras"}</span>
           </div>
           <div class="temario-suggestions" id="temario-suggestions">
@@ -2115,7 +2128,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
     const deck = currentDeck();
     currentPage = clampPage(currentPage, deck);
     deckSelect.value = deck.id;
-    pageLabel.textContent = `Diapositiva ${currentPage} de ${deck.pages}`;
+    pageLabel.textContent = `${deck.id === "apuntes" ? "Página" : "Diapositiva"} ${currentPage} de ${deck.pages}`;
     prevButton.disabled = currentPage <= 1;
     nextButton.disabled = currentPage >= deck.pages;
     openLink.href = `${temarioUrl(deck)}#page=${currentPage}`;
@@ -2341,6 +2354,31 @@ function reviewMeta(exam) {
   return `style="--accent:${meta.color}"`;
 }
 
+// Página de los apuntes que explica la pregunta, si la hay.
+function apuntesFor(exam, question) {
+  const link = state.apuntes?.[failedKey(exam.id, question.id)];
+  return link ? { deck: "apuntes", page: link.page, title: link.title } : null;
+}
+
+function apuntesButton(exam, question) {
+  const link = apuntesFor(exam, question);
+  return link
+    ? `<button class="btn ghost small review-temario" type="button"
+        data-deck="apuntes" data-page="${link.page}" title="${escapeHtml(link.title)}">
+        Ver en los apuntes · p. ${link.page}
+      </button>`
+    : "";
+}
+
+function bindTemarioButtons(root, exam, question) {
+  $$(".review-temario", root).forEach((button) =>
+    button.addEventListener("click", () => {
+      const { deck, page } = button.dataset;
+      openTemario(question.id, exam, deck ? { deck, page: Number(page) } : null);
+    })
+  );
+}
+
 function renderExplanation(item) {
   const { exam, question } = item;
   const explanation =
@@ -2361,14 +2399,15 @@ function renderExplanation(item) {
         </p>
         ${
           deck
-            ? `<button class="btn ghost small" type="button" id="review-temario"
+            ? `<button class="btn ghost small review-temario" type="button"
                 data-deck="${escapeHtml(explanation.deck)}" data-page="${explanation.page}">
                 Ver diapositiva relacionada
               </button>`
-            : hasTemario
-              ? `<button class="btn ghost small" type="button" id="review-temario">Explorar el temario</button>`
+            : hasTemario && !apuntesFor(exam, question)
+              ? `<button class="btn ghost small review-temario" type="button">Explorar el temario</button>`
               : ""
         }
+        ${apuntesButton(exam, question)}
       </div>`;
   }
   if (hasTemario) {
@@ -2376,7 +2415,10 @@ function renderExplanation(item) {
       <div class="review-explanation muted">
         <h3>Sin explicación disponible</h3>
         <p>Esta pregunta depende de una figura o de datos de otra parte del examen. Consúltala en el PDF.</p>
-        <button class="btn ghost small" type="button" id="review-temario">Explorar el temario</button>
+        ${
+          apuntesButton(exam, question) ||
+          '<button class="btn ghost small review-temario" type="button">Explorar el temario</button>'
+        }
       </div>`;
   }
   return `
@@ -2510,10 +2552,7 @@ function renderReviewQuestion() {
     window.scrollTo({ top: 0 });
   });
   $("#review-pdf")?.addEventListener("click", () => showQuestionPdf(exam, question));
-  $("#review-temario")?.addEventListener("click", (event) => {
-    const { deck, page } = event.currentTarget.dataset;
-    openTemario(question.id, exam, deck ? { deck, page: Number(page) } : null);
-  });
+  bindTemarioButtons($("#view"), exam, question);
 }
 
 function renderSummaryRow(item) {

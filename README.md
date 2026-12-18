@@ -274,6 +274,23 @@ El script necesita los PDFs originales en `temario/ssdd/` y las herramientas
 `app/data/ssdd_temario.json` y copia los PDFs a `app/temario/ssdd/`. Si añades o
 cambias diapositivas, actualiza la lista `DECKS` del script y vuelve a ejecutarlo.
 
+### Apuntes de tiempo, coordinación y replicación
+
+Las preguntas de SSDD sobre tiempo, estados globales, coordinación, elecciones,
+consenso y replicación enlazan con la página de los apuntes
+(`app/temario/ssdd/apuntes.pdf`) que las explica. El botón **Temario** y el botón
+**Ver en los apuntes** de cada explicación abren el visor por esa página.
+
+El enlace se decide con reglas escritas a mano en `tools/build_apuntes.py`: la
+primera que encaja con el enunciado y la respuesta correcta fija la página. Los
+temas que los apuntes no tratan (comunicación indirecta, transacciones, votación
+dinámica, cálculo de fiabilidad…) se quedan sin enlace. Para actualizar los apuntes
+o el catálogo:
+
+```bash
+python3 tools/build_apuntes.py "ruta/a/Apuntes SSDD.pdf"
+```
+
 ## Añadir nuevos exámenes
 
 1. Coloca el PDF en `past-exams/` con el nombre `asignatura_CURSO_CODIGO.pdf`

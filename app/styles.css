@@ -2809,6 +2809,10 @@ a {
   border-left: 3px solid var(--line);
 }
 
+.review-explanation .btn + .btn {
+  margin-left: 0.4rem;
+}
+
 .review-source {
   color: var(--muted);
   font-size: 0.78rem;
