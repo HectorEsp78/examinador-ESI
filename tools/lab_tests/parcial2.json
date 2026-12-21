@@ -1,0 +1,417 @@
+{
+ "id": "lab-p2",
+ "title": "Laboratorio · Parcial 2",
+ "subtitle": "Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio)",
+ "questions": [
+  {
+   "q": "En el ejercicio 3, ¿qué papel desempeña AuthManager.authenticate() en el diseño?",
+   "o": [
+    "Es una factoría: crea un objeto SecureStreamManager distinto por cada sesión",
+    "Es un filtro: comprueba las credenciales y devuelve el mismo StreamManager compartido",
+    "Es un decorador: envuelve al MediaRender en un proxy que añade las credenciales",
+    "Es un proxy de acceso: reenvía open_stream() al StreamManager del proyecto base"
+   ],
+   "e": "authenticate() crea y registra en el adaptador un sirviente nuevo (normalmente con addWithUUID) y devuelve su proxy. Cada cliente autenticado tiene su propio objeto remoto, que representa su sesión."
+  },
+  {
+   "q": "¿Por qué en spotifice_v3.ice open_stream() ya no recibe la identidad del render?",
+   "o": [
+    "Porque la sesión ya sabe de qué render es: se creó para él en authenticate()",
+    "Porque el provider la obtiene de current.id, que en v3 es la identidad del render",
+    "Porque en v3 cada provider atiende un único render a la vez",
+    "Porque la identidad viaja dentro del contexto de Ice de cada invocación"
+   ],
+   "e": "authenticate(render, user, pass) recibe el render y crea un SecureStreamManager exclusivo para él. Las operaciones de streaming se invocan sobre ese objeto, que ya sabe a quién pertenece."
+  },
+  {
+   "q": "Un render invoca get_chunk() sobre un SecureStreamManager cuya sesión ya se cerró con close(). ¿Qué recibe?",
+   "o": [
+    "Ice.ObjectNotExistException: el sirviente ya no está",
+    "AuthError, porque la sesión ya no está autenticada",
+    "StreamError(\"Session closed\"), declarada por get_chunk()",
+    "Un AudioChunk vacío, que el player trata como fin de pista"
+   ],
+   "e": "close() destruye el objeto: lo retira del adaptador. El adaptador sigue respondiendo, pero ya no hay sirviente con esa identidad, así que Ice devuelve ObjectNotExistException, que no es una excepción de usuario."
+  },
+  {
+   "q": "Con el fichero de usuarios del ejercicio 3, ¿cómo se comprueba una contraseña?",
+   "o": [
+    "md5(password + salt) en hex, comparado con secrets.compare_digest",
+    "md5(salt + password) en hexadecimal, comparado con el digest guardado mediante el operador ==",
+    "sha1(password + salt), comparado con el digest mediante hmac.compare_digest",
+    "md5(password) en hexadecimal, y luego se comprueba que el salt coincide"
+   ],
+   "e": "El digest es MD5 de la contraseña concatenada con el salt, en ese orden. compare_digest tarda lo mismo sea cual sea el punto donde difieren las cadenas, lo que evita ataques de temporización."
+  },
+  {
+   "q": "¿Qué excepción debe lanzar authenticate() si el usuario existe pero la contraseña es incorrecta?",
+   "o": [
+    "AuthError",
+    "BadIdentity",
+    "BadReference",
+    "Ice.ObjectNotExistException"
+   ],
+   "e": "AuthError, que extiende Error, es la que declara authenticate() para credenciales no válidas. BadReference es para el proxy del render (nulo o inalcanzable)."
+  },
+  {
+   "q": "authenticate(None, \"user\", \"secret\") con credenciales correctas. ¿Qué debe ocurrir?",
+   "o": [
+    "BadReference: con el render nulo no sabe para quién crear la sesión",
+    "Se crea la sesión igualmente: el render se asocia después, en bind_media_provider()",
+    "AuthError, porque una petición sin render no puede estar autenticada",
+    "Ice.MarshalException, porque Ice no permite pasar proxies nulos"
+   ],
+   "e": "Las excepciones declaradas son la pista: authenticate() declara AuthError y BadReference. Ice sí permite pasar proxies nulos; detectarlo y lanzar BadReference es cosa del sirviente."
+  },
+  {
+   "q": "En users.json, created_at vale \"2025-01-01T00:00:00Z\". ¿Cómo debe llegar en UserInfo, y qué pasa con is_premium?",
+   "o": [
+    "created_at en segundos desde epoch (long); is_premium no está en v3",
+    "created_at como la misma cadena ISO-8601; is_premium como bool",
+    "created_at como long en milisegundos desde epoch; is_premium solo si su valor es true",
+    "created_at como long en segundos; is_premium dentro del campo fullname"
+   ],
+   "e": "UserInfo es una struct con username, fullname, email y created_at (long). La fecha ISO se convierte a epoch, y is_premium no forma parte de UserInfo en la versión 3."
+  },
+  {
+   "q": "En el ejercicio 3, ¿qué parte del proveedor sigue siendo pública, sin autenticación?",
+   "o": [
+    "MusicLibrary: get_all_tracks() y get_track_info()",
+    "Nada: todas las operaciones del MediaProvider exigen ya una sesión",
+    "Las operaciones de streaming, siempre que el render esté vinculado",
+    "Solo get_all_tracks(); get_track_info() pasa a SecureStreamManager"
+   ],
+   "e": "MediaProvider extiende ahora MusicLibrary y AuthManager. El catálogo sigue siendo público; solo el streaming (open_stream, get_chunk, close_stream) exige autenticación."
+  },
+  {
+   "q": "Tras el cambio de v3, ¿qué parámetros recibe bind_media_provider() en RenderConnectivity?",
+   "o": [
+    "El provider y el SecureStreamManager devuelto por authenticate()",
+    "El provider, el usuario y la contraseña, para que el render se autentique solo",
+    "Solo el SecureStreamManager, porque el provider ya no hace falta",
+    "El provider y el UserInfo de la sesión, para validarla"
+   ],
+   "e": "El control autentica en nombre del render y le pasa las dos referencias: el provider (catálogo, get_track_info) y la sesión (streaming). Las credenciales nunca llegan al render."
+  },
+  {
+   "q": "¿Qué cambia en las funciones main() en el ejercicio 3?",
+   "o": [
+    "La del provider lee Spotifice.MediaProvider.UsersFile; la del render no cambia",
+    "Las dos leen el fichero de usuarios para validar las sesiones en ambos extremos",
+    "La del render lee las credenciales desde su configuración y llama a authenticate()",
+    "Ninguna: el provider busca siempre users.json en su directorio de trabajo"
+   ],
+   "e": "El enunciado dice que se modifica main() del provider para leer la propiedad del fichero de usuarios, y que el de media_render.py no cambia. Las pruebas usan otro fichero (test/users-fixture.json) mediante esa propiedad."
+  },
+  {
+   "q": "¿Por qué Session.close() se puede declarar idempotent?",
+   "o": [
+    "Porque cerrarla dos veces deja lo mismo: la sesión no existe",
+    "Porque no devuelve nada, y toda operación void es idempotente",
+    "Porque solo la puede invocar el provider, que nunca la reintenta",
+    "Porque Ice garantiza que una operación se ejecuta exactamente una vez"
+   ],
+   "e": "Si Ice reintenta close() porque no sabe si llegó, el resultado final es el mismo: la sesión destruida. Ser void no tiene nada que ver con ser idempotente."
+  },
+  {
+   "q": "Ejercicio 4: ¿qué problema resuelve el patrón Lease que no resolvía el ejercicio 3?",
+   "o": [
+    "Liberar sesiones de clientes que mueren sin close(), sin detectar su caída",
+    "Impedir que dos renders compartan la misma sesión con las mismas credenciales",
+    "Evitar que una sesión se use desde un host distinto del que se autenticó",
+    "Limitar el número de pistas que un usuario puede reproducir con una sola sesión"
+   ],
+   "e": "En v3 una sesión vive hasta close(). Si el cliente muere, su sesión y su flujo ocupan recursos para siempre. Con un alquiler que el cliente renueva, el servidor recupera los recursos al vencer el plazo."
+  },
+  {
+   "q": "Ejercicio 4. ¿Qué invocaciones renuevan el alquiler de una sesión?",
+   "o": [
+    "renew(), open_stream() y get_chunk()",
+    "Cualquier invocación sobre la sesión, incluidas get_user_info() e is_alive()",
+    "Solo renew(): el resto no tocan el plazo",
+    "renew(), is_alive() y get_user_info(), las idempotentes"
+   ],
+   "e": "Según el enunciado, renuevan renew() y las de streaming (open_stream y get_chunk). get_user_info() e is_alive() no, de modo que consultar no mantiene viva una sesión."
+  },
+  {
+   "q": "¿Qué render necesita renovar su sesión de forma explícita en el ejercicio 4?",
+   "o": [
+    "Uno vinculado y parado: reproduciendo, get_chunk() ya renueva",
+    "Cualquier render vinculado, porque get_chunk() no renueva el alquiler",
+    "Solo uno que esté reproduciendo, porque los flujos abiertos caducan antes",
+    "Ninguno: renovar es responsabilidad del MediaControl que autenticó"
+   ],
+   "e": "Al reproducir, cada get_chunk() renueva sin hacer nada especial. Parado no hay actividad, así que el render debe renovar periódicamente (SessionRenewSecs) mientras siga vinculado."
+  },
+  {
+   "q": "¿Por qué el render no puede renovar su sesión desde bind_media_provider()?",
+   "o": [
+    "Porque esa invocación ya terminó: hace falta un hilo o temporizador propio",
+    "Porque renew() no se puede invocar desde dentro de otra invocación remota en curso",
+    "Porque bind_media_provider() se ejecuta en el provider, no en el render",
+    "Porque el pool de un hilo del adaptador lo bloquearía para siempre"
+   ],
+   "e": "La invocación que vincula el render ya ha terminado cuando hay que renovar. Por eso hace falta un hilo (o threading.Timer) que invoque renew() cada SessionRenewSecs y se pare al desvincular."
+  },
+  {
+   "q": "Una sesión ha agotado su plazo, pero el provider aún no ha pasado a revisarla. ¿Qué devuelve is_alive() sobre ella?",
+   "o": [
+    "false: está vencida aunque el objeto siga existiendo",
+    "true: sigue registrada en el adaptador hasta la próxima revisión",
+    "Lanza ObjectNotExistException, porque está caducada",
+    "true, y además renueva el plazo porque ha recibido actividad"
+   ],
+   "e": "El enunciado lo explica: como la revisión es periódica, una sesión vencida puede existir todavía, y entonces is_alive() responde false. Tampoco renueva el alquiler."
+  },
+  {
+   "q": "¿Qué aporta AuthManager.is_valid_session(sesión) frente a invocar is_alive() sobre la propia sesión?",
+   "o": [
+    "Que no hay que capturar ObjectNotExistException si la sesión ya no existe",
+    "Que renueva el alquiler de la sesión, mientras que is_alive() no lo hace",
+    "Que comprueba también las credenciales del usuario, por si cambiaron",
+    "Que funciona aunque el provider se haya reiniciado y haya perdido todas las sesiones en memoria"
+   ],
+   "e": "Si la sesión ya no existe, is_alive() sobre ella no puede responder: lanza ObjectNotExistException. Al preguntar al provider, que sí existe, se obtiene un false normal."
+  },
+  {
+   "q": "¿Por qué la caducidad del ejercicio 4 necesita un hilo propio en el MediaProvider?",
+   "o": [
+    "Porque hay que cerrar sesiones aunque no llegue ninguna invocación",
+    "Porque el adaptador de Ice no permite eliminar sirvientes desde una invocación",
+    "Porque cada sesión necesita un hilo propio que cuente su plazo",
+    "Porque el GstTranscoder bloquea el hilo principal mientras sirve chunks"
+   ],
+   "e": "Si las sesiones vencidas solo se revisaran al recibir invocaciones, un provider sin tráfico nunca las cerraría. Un hilo (reaper) que revisa cada cierto tiempo resuelve esto."
+  },
+  {
+   "q": "En las pruebas del ejercicio 4 se usa SessionTimeoutSecs=1 y SessionRenewSecs=0.3. ¿Qué pretende el enunciado con esto?",
+   "o": [
+    "Probar la caducidad sin esperar minutos, esperando según el plazo",
+    "Comprobar que el provider rechaza plazos menores de 1 s por ser inseguros",
+    "Forzar que la sesión caduque mientras el render todavía está reproduciendo",
+    "Medir la latencia de renew() frente al plazo configurado"
+   ],
+   "e": "Con plazos cortos se comprueba que una sesión inactiva desaparece y que una con actividad sobrevive. El enunciado pide esperar según el plazo y no con esperas fijas y largas."
+  },
+  {
+   "q": "Al caducar una sesión del ejercicio 4, ¿qué hace el provider?",
+   "o": [
+    "Lo mismo que close(): el objeto desaparece y deja de atender invocaciones",
+    "La marca como caducada, pero el objeto sigue respondiendo con AuthError",
+    "Cierra el flujo abierto, pero mantiene el objeto para que el render pueda renovarlo",
+    "Avisa al render con una invocación de vuelta antes de destruirla"
+   ],
+   "e": "El enunciado dice que cerrar una sesión caducada tiene el mismo efecto que close(). El render lo descubre en su siguiente invocación y debe reaccionar."
+  },
+  {
+   "q": "Ejercicio 5: ¿por qué find_track() no devuelve nada ni declara excepciones?",
+   "o": [
+    "Porque va a un topic: las respuestas llegan por track_found() al listener",
+    "Porque se invoca en modo oneway y Ice descarta su valor de retorno",
+    "Porque las excepciones de usuario no pueden atravesar IceStorm, pero los valores sí",
+    "Porque solo responde el primer provider que tiene la pista"
+   ],
+   "e": "Quien busca invoca el publicador del topic, no a un provider concreto. IceStorm entrega la llamada a todos los suscriptores, y cada uno que tiene la pista responde por su cuenta con una llamada de vuelta."
+  },
+  {
+   "q": "Ejercicio 5. Se busca una pista que ningún provider tiene. ¿Qué recibe el control?",
+   "o": [
+    "Nada: no se distingue de una búsqueda aún sin respuestas",
+    "Un track_found() con TrackInfo nulo de cada provider suscrito",
+    "TrackError desde el publicador del topic",
+    "IceStorm.NoSuchTopic, porque el topic no tiene ningún resultado"
+   ],
+   "e": "Los providers que no tienen la pista no responden. Por eso el que busca debe decidir cuándo deja de esperar: la primera respuesta, un plazo, o ambas cosas."
+  },
+  {
+   "q": "¿Cómo debe obtener cada MediaProvider el proxy propio que envía en track_found()?",
+   "o": [
+    "Con current.adapter.createProxy(current.id)",
+    "Leyendo Spotifice.MediaProvider.Proxy de su configuración",
+    "Con el proxy que devuelve subscribeAndGetPublisher() al suscribirse",
+    "Con ic.stringToProxy() sobre su identidad y el puerto 10000"
+   ],
+   "e": "El enunciado pide sacarlo de current, no de la configuración. El proxy del publicador de IceStorm no sirve: apunta a IceStorm, no al provider."
+  },
+  {
+   "q": "Al suscribirse con topic.subscribeAndGetPublisher({}, proxy), ¿qué proxy pasa el MediaProvider?",
+   "o": [
+    "El de su propio MediaProvider, que recibirá los find_track()",
+    "El del MediaFinderListener del control, para que le lleguen las respuestas",
+    "El del TopicManager, que es quien reenvía los eventos",
+    "El que devuelve topic.getPublisher(), para publicar las respuestas"
+   ],
+   "e": "Al suscribirse se indica qué objeto recibe los eventos del topic: el propio provider. El listener del control viaja como parámetro de cada find_track()."
+  },
+  {
+   "q": "En el control del ejercicio 5, el adaptador se activa después de invocar find_track(). ¿Qué puede pasar?",
+   "o": [
+    "Perder respuestas: pueden llegar antes de que el adaptador esté activo",
+    "Nada: IceStorm guarda las respuestas hasta que el listener se active",
+    "find_track() lanza ObjectNotExistException porque el listener no existe aún",
+    "Las respuestas llegan al hilo principal en vez de a los hilos del adaptador"
+   ],
+   "e": "Las respuestas no pasan por IceStorm: los providers invocan directamente al listener, y pueden hacerlo de inmediato. Si el adaptador no está activo, esas invocaciones se retrasan o fallan y se pierden respuestas."
+  },
+  {
+   "q": "¿Por qué el control del ejercicio 5 necesita algo como threading.Event para esperar el resultado?",
+   "o": [
+    "Porque track_found() corre en un hilo del adaptador, no en el principal",
+    "Porque find_track() es asíncrona y su resultado se recoge con Event.wait()",
+    "Porque IceStorm exige que el cliente confirme cada evento recibido",
+    "Porque Python no permite invocar operaciones remotas desde el hilo principal"
+   ],
+   "e": "El hilo principal publica la búsqueda y espera; las respuestas llegan en hilos del pool del adaptador, posiblemente varias. Hace falta sincronización entre hilos y una espera acotada."
+  },
+  {
+   "q": "El listener que recibe find_track() es nulo o no es un MediaFinderListener. ¿Qué debe hacer el provider del ejercicio 5?",
+   "o": [
+    "No responder, y seguir atendiendo las búsquedas siguientes",
+    "Lanzar BadReference, que IceStorm devuelve al publicador",
+    "Darse de baja del topic, porque los eventos están corruptos",
+    "Responder al primer suscriptor del topic en su lugar"
+   ],
+   "e": "Un listener inválido no debe afectar al provider. Conviene comprobar que no es nulo y usar ice_isA() antes de responder, capturando cualquier error de comunicación."
+  },
+  {
+   "q": "El MediaProvider del ejercicio 5 arranca sin la propiedad IceStorm.TopicManager.Proxy. ¿Qué debe ocurrir?",
+   "o": [
+    "Funcionar con la búsqueda desactivada, avisando en el log",
+    "No arrancar: sin TopicManager no puede cumplir la interfaz MediaFinder",
+    "Usar el valor por defecto IceStorm/TopicManager:tcp -p 5000 sin avisar",
+    "Arrancar su propio IceStorm embebido en el mismo proceso"
+   ],
+   "e": "Así las pruebas que no usan la búsqueda no dependen de que IceStorm esté en marcha. El valor por defecto del enunciado se pone en la configuración, pero si la propiedad falta, el provider sigue sin buscar."
+  },
+  {
+   "q": "¿Cuántas invocaciones de track_found() puede recibir el listener por un único find_track()?",
+   "o": [
+    "Una por cada provider suscrito que tenga la pista, en cualquier orden",
+    "Exactamente una: IceStorm entrega la primera respuesta y descarta las demás",
+    "Una por provider suscrito, tenga o no la pista",
+    "Como mucho una por topic, porque find_track() se publica en un topic"
+   ],
+   "e": "Cada provider que tiene la pista responde por su cuenta. Con contenidos repetidos llegan varias respuestas, en cualquier orden, y el control elige (por ejemplo la primera)."
+  },
+  {
+   "q": "¿Qué identidad debe tener el sirviente MediaFinderListener del control del ejercicio 5?",
+   "o": [
+    "Cualquiera, por ejemplo con addWithUUID(): su proxy viaja como parámetro de find_track()",
+    "Una fija y configurada, para que los providers sepan a quién responder",
+    "La misma que el topic de búsqueda, FinderTopic",
+    "La identidad del render, para que las respuestas vayan directamente a él"
+   ],
+   "e": "Los providers no necesitan conocer el listener de antemano: reciben su proxy en cada búsqueda. Por eso basta un UUID y un endpoint sin puerto fijo (tcp)."
+  },
+  {
+   "q": "¿Qué pasa al invocar topic_manager.retrieve(\"FinderTopic\") si el topic aún no existe?",
+   "o": [
+    "Lanza IceStorm.NoSuchTopic; entonces se crea con create()",
+    "Lo crea automáticamente y devuelve su proxy",
+    "Devuelve None, y el publicador no entrega eventos",
+    "Lanza Ice.ObjectNotExistException desde el TopicManager"
+   ],
+   "e": "El patrón habitual es retrieve() y, si lanza NoSuchTopic, create() (que a su vez puede lanzar TopicExists si otro lo creó a la vez)."
+  },
+  {
+   "q": "Al apagarse, ¿qué deben hacer los providers del ejercicio 5 con su suscripción?",
+   "o": [
+    "Darse de baja del topic, para que IceStorm no siga enviándoles búsquedas",
+    "Nada: IceStorm descarta solo a los suscriptores en cuanto se desconectan",
+    "Destruir el topic, para no dejar topics huérfanos en IceStorm",
+    "Publicar find_track(\"\") para avisar al resto de que se van"
+   ],
+   "e": "El enunciado pide desuscribirse al terminar, y que las pruebas lo comprueben con getSubscribers(). Destruir el topic dejaría sin búsqueda al resto de providers."
+  },
+  {
+   "q": "Ejercicio 6: ¿por qué server_up() y server_down() reciben Object* y no un proxy tipado?",
+   "o": [
+    "Para que una operación anuncie providers y renders; el directorio averigua el tipo",
+    "Porque IceStorm solo puede transportar proxies de tipo Object* en los eventos que reenvía",
+    "Porque así el anuncio no necesita conocer el fichero Slice del servidor",
+    "Porque los proxies tipados no pueden pasarse en invocaciones oneway"
+   ],
+   "e": "Un único canal de anuncios para dos tipos de servidor. Al recibir server_up(), el directorio usa ice_isA() o ice_id() para colocarlo en la lista que corresponda."
+  },
+  {
+   "q": "¿Por qué los servidores del ejercicio 6 anuncian server_up() periódicamente y no una sola vez?",
+   "o": [
+    "Porque el directorio puede arrancar después y debe enterarse de los que ya estaban",
+    "Porque IceStorm descarta los eventos que tienen más de 15 segundos",
+    "Para renovar la suscripción del servidor al topic de descubrimiento antes de que caduque",
+    "Porque el directorio olvida su inventario en cada consulta"
+   ],
+   "e": "Esa es una de las dos razones del enunciado. La otra es que un servidor que muere sin anunciar server_down() no debería quedarse para siempre, aunque el ejercicio no exige resolver ese caso."
+  },
+  {
+   "q": "El directorio del ejercicio 6 recibe muchas veces server_up() del mismo provider. ¿Cómo debe evitar duplicados?",
+   "o": [
+    "Indexando los servidores por su identidad",
+    "Comparando el proxy completo como cadena, endpoints incluidos",
+    "Ignorando cualquier anuncio que llegue antes de AnnounceIntervalSecs",
+    "Pidiendo a IceStorm que entregue cada evento una sola vez"
+   ],
+   "e": "El enunciado recomienda indexar por identidad. Comparar el proxy en cadena falla si cambian los endpoints o las opciones con las que se anuncia el mismo objeto."
+  },
+  {
+   "q": "El directorio recibe server_up() con el proxy de un objeto inalcanzable. ¿Qué debe hacer?",
+   "o": [
+    "Ignorarlo avisando en el log, y seguir atendiendo los anuncios siguientes",
+    "Añadirlo a las dos listas, ya que no puede averiguar de qué tipo es",
+    "Lanzar BadReference al servidor que lo anunció",
+    "Darse de baja del topic, porque el canal de descubrimiento está corrupto"
+   ],
+   "e": "Proxies nulos, inalcanzables o de otro tipo se ignoran, avisando en el log. Averiguar el tipo exige invocar al objeto, así que hay que capturar los errores de comunicación."
+  },
+  {
+   "q": "En el ejercicio 6, el control arranca y get_media_providers() devuelve una lista vacía. ¿Qué debe hacer?",
+   "o": [
+    "Reintentar la consulta durante un tiempo acotado antes de darse por vencido",
+    "Terminar con error: si la lista está vacía es que no hay providers",
+    "Suscribirse al topic de descubrimiento para esperar al siguiente anuncio",
+    "Usar los proxies de provider y render de su configuración como reserva"
+   ],
+   "e": "Como los anuncios son periódicos, el directorio puede no conocer aún a los servidores. El control ya no lee los proxies de provider y render: solo conoce el del directorio."
+  },
+  {
+   "q": "¿Qué inconveniente tiene que el control del ejercicio 6 construya su propio inventario suscribiéndose al topic de descubrimiento?",
+   "o": [
+    "Solo conoce los que se anuncian después de arrancar: espera al menos un intervalo",
+    "No puede averiguar el tipo de los objetos, porque los anuncios llevan Object*",
+    "IceStorm solo admite un suscriptor por topic, y ese suscriptor ya es el propio directorio",
+    "Recibiría los anuncios de providers, pero no los de renders"
+   ],
+   "e": "Además pasa a ser servidor (adaptador y objeto propios) y cada cliente repite el trabajo. El directorio mantiene el inventario siempre y lo comparte con una sola invocación."
+  },
+  {
+   "q": "Las propiedades por defecto del ejercicio 6: ¿qué conoce de antemano el MediaControl?",
+   "o": [
+    "Solo Spotifice.MediaDirectory.Proxy = directory:tcp -p 10002",
+    "El proxy del directorio y el del TopicManager, para suscribirse al topic",
+    "Los proxies de provider y render, y el del directorio como respaldo",
+    "Solo el nombre del topic, DiscoveryTopic, para buscar el directorio"
+   ],
+   "e": "El enunciado dice que el control solo lee el proxy del directorio; los proxies de provider y render ya no son necesarios. El TopicManager lo usan los servidores y el directorio."
+  },
+  {
+   "q": "En el ejercicio 6 hay que añadir los anuncios periódicos a provider y render. ¿Qué recomienda el enunciado?",
+   "o": [
+    "Escribirlo en un módulo común, porque es el mismo código en los dos",
+    "Escribirlo dentro del sirviente, en un método que se invoca en cada operación",
+    "Usar un servidor IceBox para que se anuncien desde fuera del proceso",
+    "Ponerlo en media_directory.py, que invoca a cada servidor periódicamente"
+   ],
+   "e": "main() de provider y render debe leer las propiedades de descubrimiento, anunciarse con AnnounceIntervalSecs y enviar server_down() al terminar. Al ser idéntico, conviene un módulo compartido."
+  },
+  {
+   "q": "Un servidor del ejercicio 6 muere de golpe (kill -9) sin publicar server_down(). ¿Qué exige el enunciado al directorio?",
+   "o": [
+    "Nada: lo menciona, pero no exige resolverlo en este ejercicio",
+    "Detectarlo con un temporizador y retirarlo tras dos intervalos sin anuncios",
+    "Hacer ice_ping() a cada servidor antes de devolver el inventario",
+    "Retirarlo cuando IceStorm informe de que su suscripción cayó"
+   ],
+   "e": "Es la segunda razón para anunciar periódicamente, pero el texto aclara que este ejercicio no exige resolver ese caso. Una solución natural sería caducar las entradas, como en el patrón Lease del ejercicio 4."
+  }
+ ]
+}

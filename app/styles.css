@@ -2896,3 +2896,156 @@ a {
     flex: 1 1 auto;
   }
 }
+
+/* ==========================================================================
+   Tests de laboratorio y Problemas y Casos
+   ========================================================================== */
+
+.lab-cta {
+  border-left-color: #0f766e;
+}
+
+.tab-lab {
+  border-style: dashed;
+}
+
+.tab-lab.active {
+  border-style: solid;
+}
+
+.lab-section {
+  margin-top: 1.25rem;
+}
+
+.lab-section + .lab-section {
+  margin-top: 2rem;
+}
+
+.lab-blurb {
+  margin: -0.2rem 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.lab-card .card-meta span:first-child {
+  color: var(--ink);
+}
+
+.lab-rules {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.lab-sticky {
+  position: sticky;
+  top: 64px; /* justo debajo de .topbar, que también es sticky */
+  z-index: 5;
+  margin: 0 -0.25rem;
+  padding: 0.6rem 0.25rem 0.5rem;
+  background: var(--bg);
+}
+
+.lab-question {
+  scroll-margin-top: 7.5rem;
+  border-left: 4px solid var(--line);
+}
+
+.lab-question.done {
+  border-left-color: var(--blue);
+}
+
+.lab-question.corrected.ok {
+  border-left-color: var(--green);
+}
+
+.lab-question.corrected.bad {
+  border-left-color: var(--red);
+}
+
+.lab-question.corrected .review-option {
+  cursor: default;
+}
+
+.lab-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+.lab-tag.ok {
+  background: var(--green);
+  color: #fff;
+}
+
+.lab-tag.bad {
+  background: var(--red);
+  color: #fff;
+}
+
+.lab-score-top {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.lab-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.lab-jump {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.lab-jump.ok {
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1.5px var(--green);
+}
+
+.lab-jump.bad {
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+
+.lab-jump.blank {
+  background: #fff;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.lab-actions {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .lab-sticky {
+    top: 58px;
+  }
+
+  .lab-score-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lab-score .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

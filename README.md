@@ -39,6 +39,11 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   lectura solo aparecen en «Todos».
 - **Explicación sobre el PDF**: con el examen corregido, cada pregunta muestra un
   botón «?» que abre tu respuesta, la correcta y la explicación disponible.
+- **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tres
+  tests de 30 preguntas de Sistemas Distribuidos (parcial 1 y parcial 2 del laboratorio
+  y trabajo de IceGrid), elegidas al azar de bancos más grandes y con las opciones
+  barajadas. Al terminar se muestra la nota y todas las preguntas corregidas con una
+  explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
 - Preparada para publicarse gratis con **GitHub Pages**.
@@ -51,6 +56,8 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 │   ├── index.html
 │   ├── styles.css
 │   ├── js/app.js             # Catálogo, visor PDF.js, respuestas y corrección
+│   ├── js/lab-tests.js       # Tests de laboratorio y Problemas y Casos
+│   ├── data/lab_tests.json   # Bancos de preguntas de esos tests (generado)
 │   ├── data/exams.json       # Catálogo, preguntas, opciones y soluciones
 │   ├── data/ssdd_temario.json# Índice de diapositivas y sugerencias por pregunta
 │   ├── data/ssdd_explicaciones.json # Explicaciones de SSDD para el repaso
@@ -62,13 +69,17 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── tools/build_temario.py    # Genera ssdd_temario.json y copia las diapositivas
 ├── tools/build_explanations.py # Genera ssdd_explicaciones.json para el repaso
 ├── tools/ssdd_explicaciones_redactadas.json # Textos de las explicaciones de SSDD
+├── tools/lab_tests/          # Bancos fuente: parcial1, parcial2 y problemas (IceGrid)
+├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
 ├── past-exams/               # Clon original de UCLM-ESI/past-exams (no se sube)
 ├── .github/workflows/pages.yml
 ├── LICENSE
 └── README.md
 ```
 
-`past-exams/` está en `.gitignore` porque es un repositorio anidado. La app es
+`past-exams/` y `recursos/` están en `.gitignore`: el primero es un repositorio
+anidado y el segundo contiene los materiales del laboratorio (enunciados, proyecto,
+música y el despliegue de IceGrid), que ocupan casi 2 GB. La app es
 autocontenida: los PDFs y las diapositivas que necesita ya están copiados dentro
 de `app/`.
 
@@ -244,6 +255,44 @@ python3 tools/build_explanations.py
 
 Una pregunta cuyo texto o solución cambie se queda sin explicación hasta que se
 redacte de nuevo.
+
+## Tests de laboratorio y Problemas y Casos
+
+La pestaña **Laboratorio y casos** del catálogo (o `#/laboratorio`) tiene tres tests de
+Sistemas Distribuidos:
+
+| Test | Contenido | Banco |
+|---|---|---|
+| Laboratorio · Parcial 1 | Proyecto base de Spotifice, ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists) | 42 preguntas |
+| Laboratorio · Parcial 2 | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio) | 41 preguntas |
+| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 40 preguntas |
+
+Cada intento toma **30 preguntas al azar** del banco y baraja sus opciones. Hay una
+única respuesta correcta. Un acierto suma 1, una pregunta en blanco 0, y **cada 3
+fallos restan 1**. La nota se da sobre 10. Al terminar se muestran la puntuación, un
+acceso rápido a cada pregunta y las 30 preguntas corregidas, con tu respuesta, la
+correcta y una explicación breve. El intento en curso y el historial se guardan en
+`localStorage`.
+
+Las preguntas buscan ser difíciles: casos concretos, secuencias de operaciones y
+distractores plausibles. Para que la longitud no delate la respuesta,
+`tools/build_lab_tests.py` rechaza un banco si la correcta es la opción más larga en
+más del 30 % de las preguntas, o la más corta en más del 35 %:
+
+```bash
+python3 tools/build_lab_tests.py
+```
+
+En los ficheros fuente de `tools/lab_tests/`, la primera opción de cada pregunta es la
+correcta. La app nunca la muestra en esa posición fija.
+
+Las preguntas de Problemas y Casos se basan en un despliegue real con IceGrid
+3.7.10: los 8 escenarios del enunciado y el ejercicio 7, montados y medidos en
+`recursos/icegrid/`, una carpeta local que no se publica (descriptores, configuración,
+`Makefile`, `pruebas/probar.sh` y las transcripciones de cada prueba).
+
+Las preguntas y explicaciones están **redactadas con IA a partir de los enunciados, los
+apuntes del laboratorio y esas pruebas**, y **no están revisadas por el profesorado**.
 
 ## Temario de Sistemas Distribuidos
 

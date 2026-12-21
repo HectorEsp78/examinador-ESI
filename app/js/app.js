@@ -1,5 +1,6 @@
 import * as pdfjsLib from "../vendor/pdfjs/pdf.min.mjs";
 import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
+import { labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -23,6 +24,8 @@ const SUBJECT_ORDER = { redes1: 0, redes2: 1, ssdd: 2 };
 const STORAGE_PREFIX = "examinador:v1:";
 const PASS_PERCENTAGE = 50;
 const FAILED_STORAGE_KEY = `${STORAGE_PREFIX}__failed`;
+const DEFAULT_TITLE = "Examinador · Exámenes UCLM";
+const LAB_TAB = "lab";
 
 const state = {
   data: null,
@@ -370,6 +373,7 @@ function pdfUrl(exam) {
    -------------------------------------------------------------------------- */
 
 async function init() {
+  const labReady = loadLabTests({ leaveCurrentView, showConfirm, showToast });
   try {
     const [response, temarioResponse, explanationsResponse, apuntesResponse] =
       await Promise.all([
@@ -423,13 +427,20 @@ async function init() {
   });
   $("#panel-backdrop")?.addEventListener("click", closePanel);
   backfillFailedFromHistory();
+  await labReady;
   route();
 }
 
 async function route() {
   const match = location.hash.match(/^#\/exam\/([^/?#]+)/);
+  const labMatch = location.hash.match(/^#\/test\/([^/?#]+)/);
   if (match) {
     await openExam(decodeURIComponent(match[1]));
+  } else if (labMatch) {
+    openLabTest(decodeURIComponent(labMatch[1]));
+  } else if (location.hash.startsWith("#/laboratorio")) {
+    state.filter.subject = LAB_TAB;
+    renderCatalog();
   } else if (location.hash.startsWith("#/repaso")) {
     startReview();
   } else {
@@ -526,6 +537,7 @@ function leaveCurrentView() {
   closeModal();
   closePanel();
   $("#topbar-right").innerHTML = "";
+  document.title = DEFAULT_TITLE;
 }
 
 function renderCatalog() {
@@ -591,6 +603,8 @@ function renderCatalog() {
 
     ${renderFailedCta()}
 
+    ${renderLabCta()}
+
     <div class="catalog-toolbar">
       <div class="tabs" role="tablist" aria-label="Asignaturas">
         <button class="tab active" data-subject="all" role="tab">
@@ -605,6 +619,14 @@ function renderCatalog() {
           </button>`
           )
           .join("")}
+        ${
+          labTests().length
+            ? `<button class="tab tab-lab" data-subject="${LAB_TAB}" role="tab">
+                Laboratorio y casos
+                <span class="tab-count">${labTests().length}</span>
+              </button>`
+            : ""
+        }
       </div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -645,13 +667,11 @@ function renderCatalog() {
 
   $$(".tab[data-subject]").forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.subject === state.filter.subject);
-    tab.addEventListener("click", () => {
-      state.filter.subject = tab.dataset.subject;
-      $$(".tab[data-subject]").forEach((other) =>
-        other.classList.toggle("active", other === tab)
-      );
-      renderGrid();
-    });
+    tab.addEventListener("click", () => selectSubjectTab(tab.dataset.subject));
+  });
+  $("#lab-cta")?.addEventListener("click", () => {
+    selectSubjectTab(LAB_TAB);
+    $(".catalog-toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   $("#status-tabs").addEventListener("click", (event) => {
@@ -667,6 +687,34 @@ function renderCatalog() {
   });
 
   renderGrid();
+}
+
+// La pestaña de tests tiene su propia dirección (#/laboratorio) para que «volver»
+// desde un test regrese a ella; las demás pestañas viven en #/.
+function selectSubjectTab(subject) {
+  state.filter.subject = subject;
+  $$(".tab[data-subject]").forEach((other) =>
+    other.classList.toggle("active", other.dataset.subject === subject)
+  );
+  const hash = subject === LAB_TAB ? "#/laboratorio" : "#/";
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  renderGrid();
+}
+
+function renderLabCta() {
+  const tests = labTests();
+  if (!tests.length) return "";
+  return `
+    <section class="failed-cta lab-cta" aria-labelledby="lab-cta-title">
+      <div>
+        <h2 id="lab-cta-title">Tests de laboratorio y Problemas y Casos</h2>
+        <p>
+          Sistemas Distribuidos: ${plural(tests.length, "test", "tests")} de 30 preguntas
+          (parciales 1 y 2 del laboratorio y trabajo de IceGrid) con corrección explicada.
+        </p>
+      </div>
+      <button class="btn primary" type="button" id="lab-cta">Ver tests</button>
+    </section>`;
 }
 
 const STATUS_FILTERS = [
@@ -779,6 +827,16 @@ function renderGrid() {
   const grid = $("#exam-grid");
   const count = $("#results-count");
   if (!grid || !state.data) return;
+
+  const statusTabs = $("#status-tabs");
+  if (state.filter.subject === LAB_TAB) {
+    if (statusTabs) statusTabs.hidden = true;
+    const tests = labTests();
+    count.innerHTML = `<strong>${tests.length}</strong> tests tipo test · 30 preguntas cada uno`;
+    grid.innerHTML = renderLabCatalog(state.filter.query);
+    return;
+  }
+  if (statusTabs) statusTabs.hidden = false;
 
   const query = fold(state.filter.query.trim());
   const searching = Boolean(query);
