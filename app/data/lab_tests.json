@@ -479,6 +479,160 @@
       "Para dar tiempo al GstPlayer a vaciar su cola antes de cada invocación"
      ],
      "e": "shutdown_on_interrupt instala signal.signal(SIGINT/SIGTERM, ...) en el hilo principal. Un hilo bloqueado en una llamada nativa no ejecuta los manejadores de Python; con sleep cortos sí lo hace."
+    },
+    {
+     "id": "lab-p1-44",
+     "q": "Ice: en el Slice, exception Error { optional(1) string item; string reason; } y exception TrackError extends Error {}. ¿Qué es Spotifice.TrackError en Python y cómo se eleva en el sirviente?",
+     "o": [
+      "Una subclase de Ice.UserException; se hace raise Spotifice.TrackError(track_id, \"Track not found\")",
+      "Un código de error que se devuelve con return y que Ice convierte en excepción",
+      "Una subclase de Ice.LocalException; se eleva con current.adapter.raise_(...)",
+      "Una clase normal de Python; hay que envolverla en Ice.UnknownUserException para enviarla"
+     ],
+     "e": "Las excepciones Slice se generan como clases de Python que heredan de Ice.UserException (a través de la jerarquía Error). Se elevan con raise normal; Ice las serializa y el cliente las recibe del mismo tipo."
+    },
+    {
+     "id": "lab-p1-45",
+     "q": "Ice: en el render se hace raise Spotifice.TrackError(reason=\"No track loaded\"), sin item. ¿Qué valor tiene e.item en el cliente que captura la excepción?",
+     "o": [
+      "Ice.Unset, porque item es un miembro optional que no se ha dado",
+      "None, porque Ice convierte los opcionales ausentes en None",
+      "La cadena vacía '', el valor por defecto de string",
+      "No existe el atributo: acceder a e.item lanza AttributeError"
+     ],
+     "e": "optional(1) se mapea en Python con Ice.Unset como valor por defecto, y así viaja. El constructor tiene los miembros en el orden del Slice: TrackError(item, reason)."
+    },
+    {
+     "id": "lab-p1-46",
+     "q": "Ice: el control captura «except Spotifice.Error as e» alrededor de render.play(). El render lanza PlayerError(reason=\"Already playing\"). ¿Qué ocurre?",
+     "o": [
+      "Se captura: PlayerError hereda de Error en el Slice y en Python",
+      "No se captura: hay que nombrar exactamente PlayerError",
+      "Se captura como UnknownUserException, porque Error es abstracta",
+      "Solo se captura si el control también declara la excepción"
+     ],
+     "e": "La herencia de excepciones Slice se conserva en el lenguaje: capturar la base captura todas las derivadas (IOError, TrackError, PlayerError...)."
+    },
+    {
+     "id": "lab-p1-47",
+     "q": "Ice: una operación declara throws TrackError, pero el sirviente eleva PlaylistError (que no está en su throws). ¿Qué recibe el cliente?",
+     "o": [
+      "Ice.UnknownUserException",
+      "PlaylistError, porque Ice transmite cualquier excepción de usuario",
+      "TrackError, porque Ice la convierte en la primera declarada",
+      "Nada: Ice descarta la excepción y la operación devuelve None"
+     ],
+     "e": "Solo se transmiten las excepciones de usuario declaradas en la operación. Por eso start_playback traduce BadIdentity (no declarada en play) a StreamError."
+    },
+    {
+     "id": "lab-p1-48",
+     "q": "Ice: dentro de un sirviente se produce un KeyError de Python que nadie captura (por ejemplo self.tracks[id] sin try). ¿Qué recibe el cliente?",
+     "o": [
+      "Ice.UnknownException, con el texto del error de Python",
+      "KeyError, porque Ice serializa las excepciones de Python",
+      "Spotifice.TrackError, porque es la excepción declarada",
+      "Ice.ObjectNotExistException, porque el sirviente ha fallado"
+     ],
+     "e": "Una excepción que no es de Ice llega como UnknownException. Por eso get_track() del provider convierte el KeyError en TrackError(track_id, \"Track not found\")."
+    },
+    {
+     "id": "lab-p1-49",
+     "q": "Ice: un sirviente eleva una excepción local de Ice como ConnectTimeoutException (por ejemplo, al hacer un ice_ping que vence dentro de bind_media_provider). ¿Qué recibe el cliente?",
+     "o": [
+      "Ice.UnknownLocalException",
+      "Ice.ConnectTimeoutException, tal cual",
+      "BadReference, porque Ice la traduce a la excepción declarada",
+      "Ice.TimeoutException en el propio control, ya que su invocación también vence el plazo"
+     ],
+     "e": "Las excepciones locales no viajan, salvo ObjectNotExist, FacetNotExist y OperationNotExist. Las demás llegan como UnknownLocalException."
+    },
+    {
+     "id": "lab-p1-50",
+     "q": "Ice: read_chunk del ejercicio 1 tiene «except Spotifice.IOError», «except Spotifice.StreamError» y «except Ice.Exception», en ese orden. Variación: se pone «except Ice.Exception» el primero. ¿Qué cambia?",
+     "o": [
+      "IOError y StreamError caerían en Ice.Exception: sus ramas nunca se ejecutarían",
+      "Nada: Python elige siempre la rama más específica",
+      "Las excepciones de usuario dejarían de capturarse, porque no heredan de Ice.Exception",
+      "Python rechaza el código con SyntaxError por la rama inalcanzable"
+     ],
+     "e": "Ice.Exception es la raíz de UserException y LocalException. Python prueba las ramas en orden y entra en la primera que coincide."
+    },
+    {
+     "id": "lab-p1-51",
+     "q": "Ice: proxy = ic.stringToProxy('mediaProvider0:tcp -p 10000') con el provider apagado. ¿Cuándo aparece el error?",
+     "o": [
+      "En la primera invocación (por ejemplo ice_ping), con ConnectionRefusedException",
+      "En stringToProxy, que comprueba la dirección antes de devolver el proxy",
+      "En la creación del communicator, al leer los endpoints",
+      "Nunca: un proxy a un servidor apagado devuelve None"
+     ],
+     "e": "Crear un proxy no abre conexiones. Ice conecta de forma perezosa en la primera invocación remota; por eso get_proxy del control reintenta ice_ping con ConnectionRefusedException."
+    },
+    {
+     "id": "lab-p1-52",
+     "q": "Ice: en un sirviente se escribe «media_provider.ice_timeout(500)» y en la línea siguiente «media_provider.ice_ping()». ¿Qué plazo usa el ping?",
+     "o": [
+      "El por defecto: ice_timeout devuelve un proxy nuevo y aquí se descarta",
+      "500 ms, porque ice_timeout configura el proxy en el sitio",
+      "500 ms solo para el primer ping; después vuelve al por defecto",
+      "Ninguno: tras ice_timeout el proxy pasa a ser oneway"
+     ],
+     "e": "Los proxies son inmutables y los métodos ice_* devuelven una copia modificada. Por eso el render hace proxy = media_provider.ice_timeout(500) y usa ese proxy."
+    },
+    {
+     "id": "lab-p1-53",
+     "q": "Ice: diferencia entre MediaProviderPrx.checkedCast(proxy) y MediaProviderPrx.uncheckedCast(proxy) si el objeto remoto es en realidad un MediaRender.",
+     "o": [
+      "checkedCast pregunta con ice_isA y devuelve None; uncheckedCast devuelve un proxy sin comprobar",
+      "Las dos devuelven None, pero uncheckedCast no hace ninguna invocación",
+      "checkedCast lanza TypeError; uncheckedCast devuelve None",
+      "Ninguna diferencia: los dos hacen una invocación remota ice_isA al objeto"
+     ],
+     "e": "checkedCast hace una invocación remota (ice_isA). uncheckedCast es local: el error aparecerá después, al invocar una operación que el objeto no tiene."
+    },
+    {
+     "id": "lab-p1-54",
+     "q": "Ice: con un uncheckedCast equivocado, el control invoca get_all_tracks() sobre un proxy que en realidad apunta a un MediaRender. ¿Qué recibe?",
+     "o": [
+      "Ice.OperationNotExistException",
+      "Ice.ObjectNotExistException",
+      "Una lista vacía de pistas",
+      "Spotifice.BadReference elevada por el render"
+     ],
+     "e": "El objeto existe pero no implementa esa operación. OperationNotExist es una de las excepciones locales que sí se transmiten al cliente."
+    },
+    {
+     "id": "lab-p1-55",
+     "q": "Ice: ¿qué devuelve provider.ice_isA('::Spotifice::MusicLibrary') sobre un MediaProvider del Slice v1?",
+     "o": [
+      "True: MediaProvider extends MusicLibrary, StreamManager",
+      "False: ice_isA solo compara con el tipo más derivado",
+      "Lanza OperationNotExistException, porque MusicLibrary no es un objeto",
+      "True solo si la faceta MusicLibrary está registrada en el adaptador"
+     ],
+     "e": "ice_isA acepta cualquier tipo de la jerarquía. ice_id() en cambio devuelve el más derivado: ::Spotifice::MediaProvider."
+    },
+    {
+     "id": "lab-p1-56",
+     "q": "Ice: ice_ping() sobre «mediaRender9:tcp -p 10001» cuando el render escucha en 10001 pero su identidad es mediaRender0. ¿Qué recibe el cliente?",
+     "o": [
+      "ObjectNotExistException: el adaptador responde, pero no tiene ese sirviente",
+      "ConnectionRefusedException, porque la identidad no coincide",
+      "Nada: ice_ping solo comprueba la conexión, no la identidad",
+      "OperationNotExistException, porque ice_ping no está en el Slice"
+     ],
+     "e": "ConnectionRefused significa que nadie escucha en ese puerto; ObjectNotExist, que el adaptador escucha pero no tiene un sirviente con esa identidad."
+    },
+    {
+     "id": "lab-p1-57",
+     "q": "Ice: el adaptador del provider usa Endpoints = tcp -p 10000, sin -h. ¿En qué interfaces escucha?",
+     "o": [
+      "En todas las interfaces, y publica sus direcciones en los proxies",
+      "Solo en 127.0.0.1",
+      "En la primera interfaz de red que encuentra",
+      "En ninguna: sin -h el adaptador no se puede activar"
+     ],
+     "e": "Sin host, el adaptador escucha en todas las interfaces. Para fijar la dirección publicada se usa -h o Ice.Default.Host, como en los despliegues en varias máquinas."
     }
    ]
   },
@@ -994,6 +1148,138 @@
       "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
      ],
      "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario."
+    },
+    {
+     "id": "lab-p2-47",
+     "q": "Ice: en el ejercicio 4, touch() hace raise Ice.ObjectNotExistException() dentro del sirviente de la sesión. Es una excepción local de Ice. ¿Qué recibe el render que invocó get_chunk()?",
+     "o": [
+      "ObjectNotExistException, porque esa excepción local sí se transmite",
+      "UnknownLocalException, como cualquier excepción local de un sirviente",
+      "StreamError, porque get_chunk no declara ObjectNotExist",
+      "UnknownUserException, porque no está en el throws de get_chunk"
+     ],
+     "e": "ObjectNotExist, FacetNotExist y OperationNotExist (RequestFailedException) se envían al cliente tal cual. Así el render ve lo mismo que si la sesión ya se hubiera borrado del adaptador."
+    },
+    {
+     "id": "lab-p2-48",
+     "q": "Ice: ¿por qué el render captura Ice.ObjectNotExistException aunque ninguna operación del Slice la declare en su throws?",
+     "o": [
+      "Porque es una excepción local que puede llegar en cualquier invocación",
+      "Porque el Slice v3 la declara implícitamente en Session",
+      "Porque Ice la convierte en BadReference si no se captura",
+      "No hace falta capturarla: Ice nunca la eleva en el cliente"
+     ],
+     "e": "Las excepciones locales (de Ice) no se declaran: cualquier invocación puede elevarlas. Solo las de usuario deben estar en el throws."
+    },
+    {
+     "id": "lab-p2-49",
+     "q": "Ice: el control crea un proxy oneway del provider con ice_oneway() e invoca get_chunk(). ¿Qué ocurre?",
+     "o": [
+      "TwowayOnlyException: get_chunk devuelve datos y no puede ser oneway",
+      "Se envía la petición y los datos se descartan",
+      "Devuelve un bloque vacío, porque oneway no espera respuesta",
+      "La invocación se convierte en twoway de forma automática"
+     ],
+     "e": "Una invocación oneway no tiene respuesta, así que solo sirve para operaciones void, sin parámetros de salida ni excepciones. find_track (v5) cumple esas condiciones."
+    },
+    {
+     "id": "lab-p2-50",
+     "q": "Ice: find_track(track_id, listener) se invoca sobre el publicador de IceStorm. Si un provider eleva una excepción al procesarla, ¿la recibe el control?",
+     "o": [
+      "No: IceStorm entrega el evento por separado y el publicador no espera resultados",
+      "Sí, IceStorm la reenvía al publicador como UnknownUserException",
+      "Sí, como la primera excepción de todos los suscriptores",
+      "Solo si el control usa checkedCast sobre el publicador"
+     ],
+     "e": "Para el control, la invocación termina al llegar a IceStorm. Por eso find_track es void y sin excepciones, y los providers capturan sus propios errores."
+    },
+    {
+     "id": "lab-p2-51",
+     "q": "Ice: se pierde la conexión justo después de enviar una petición. ¿Qué hace el runtime de Ice si la operación es idempotent y si no lo es?",
+     "o": [
+      "Reintenta la idempotent; la otra solo si sabe que no llegó a enviarse",
+      "Reintenta las dos, porque Ice garantiza exactamente una ejecución",
+      "No reintenta ninguna: el reintento lo hace siempre la aplicación",
+      "Reintenta solo la no idempotente, porque la idempotente no cambia el estado"
+     ],
+     "e": "Ice preserva la semántica como mucho una vez: una operación no idempotente solo se repite si es seguro que no se ejecutó. Marcar idempotent le permite reintentar aunque dude."
+    },
+    {
+     "id": "lab-p2-52",
+     "q": "Ice: authenticate() hace current.adapter.addWithUUID(servant). ¿Qué identidad tiene el objeto sesión?",
+     "o": [
+      "Un UUID aleatorio como nombre, con categoría vacía",
+      "El nombre del usuario autenticado",
+      "La identidad del render más un sufijo con el usuario",
+      "La identidad del provider, con una faceta distinta por sesión"
+     ],
+     "e": "addWithUUID genera la identidad y devuelve el proxy. Como no se puede adivinar, el proxy funciona como una capacidad: solo quien lo recibe puede usar la sesión."
+    },
+    {
+     "id": "lab-p2-53",
+     "q": "Ice: tras current.adapter.remove(identidad) en close(), ¿qué pasa con los proxies a esa sesión que tenga el render?",
+     "o": [
+      "Siguen siendo válidos como proxies, pero invocarlos da ObjectNotExistException",
+      "Ice los anula y pasan a ser None",
+      "Lanzan ConnectionRefusedException, porque el adaptador cierra la conexión",
+      "Siguen funcionando hasta que el render cierre su conexión"
+     ],
+     "e": "Un proxy es solo una referencia (identidad + endpoints); quitar el sirviente no lo cambia. El adaptador sigue escuchando y responde que el objeto no existe."
+    },
+    {
+     "id": "lab-p2-54",
+     "q": "Ice: el control pasa un proxy como parámetro (bind_media_provider(provider) o find_track(id, listener)). ¿Qué viaja realmente?",
+     "o": [
+      "La referencia: identidad, modo y endpoints o adapter id",
+      "Una copia del sirviente, que se ejecuta en el receptor",
+      "Solo la identidad; el receptor busca los endpoints en el registry",
+      "La conexión abierta del emisor, que el receptor reutiliza"
+     ],
+     "e": "El receptor obtiene un proxy equivalente y abre su propia conexión. Ajustes locales como LocatorCacheTimeout o ConnectionCached no viajan, como se vio en el ejercicio 7."
+    },
+    {
+     "id": "lab-p2-55",
+     "q": "Ice: ¿por qué el publicador de un topic se convierte con MediaFinderPrx.uncheckedCast(topic.getPublisher()) y no con checkedCast?",
+     "o": [
+      "No es un MediaFinder: es un objeto de IceStorm que reenvía las invocaciones",
+      "Porque checkedCast no existe para proxies de IceStorm",
+      "Porque uncheckedCast se suscribe al topic automáticamente",
+      "Para que el publicador compruebe el tipo en cada invocación"
+     ],
+     "e": "checkedCast haría una invocación remota ice_isA a un objeto que no implementa el tipo. uncheckedCast solo cambia el tipo estático del proxy, sin comunicarse."
+    },
+    {
+     "id": "lab-p2-56",
+     "q": "Ice: en el ejercicio 5 el control usa MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant)). ¿Por qué ahí basta uncheckedCast?",
+     "o": [
+      "Porque el sirviente es local y se sabe que implementa MediaFinderListener",
+      "Porque addWithUUID ya devuelve un proxy oneway",
+      "Porque checkedCast fallaría con el adaptador aún sin activar",
+      "Porque el provider hará después el checkedCast al recibirlo"
+     ],
+     "e": "addWithUUID devuelve un ObjectPrx genérico; el tipo se conoce porque el sirviente lo acabamos de crear. Hacer una invocación remota para comprobarlo sería inútil."
+    },
+    {
+     "id": "lab-p2-57",
+     "q": "Ice: en find_track el provider llama a listener.ice_timeout(1000) antes de ice_isA y track_found. ¿Qué evita?",
+     "o": [
+      "Que un listener que no responde bloquee al provider sin límite",
+      "Que IceStorm reenvíe la búsqueda más de una vez",
+      "Que el listener reciba la respuesta antes de 1000 ms",
+      "Que el control cierre su adaptador antes de recibir la respuesta"
+     ],
+     "e": "Sin plazo, una invocación a una máquina que no contesta puede tardar mucho. Si vence, Ice eleva una excepción de timeout, que el provider captura como Ice.Exception."
+    },
+    {
+     "id": "lab-p2-58",
+     "q": "Ice: en el directorio (ej. 6), server_up recibe un Object* y hace ice_isA('::Spotifice::MediaProvider'). ¿Qué tipo tiene el proxy que guarda?",
+     "o": [
+      "MediaProviderPrx, obtenido con uncheckedCast tras comprobar el tipo",
+      "ObjectPrx: el directorio devuelve proxies sin tipo",
+      "MediaProviderPrx, obtenido con un segundo checkedCast",
+      "Un proxy directo nuevo creado con createProxy"
+     ],
+     "e": "ice_isA ya hizo la comprobación remota; después un uncheckedCast local da el tipo sin repetir la invocación. Las operaciones del Directory devuelven secuencias tipadas."
     }
    ]
   },

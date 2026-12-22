@@ -462,6 +462,126 @@
         "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
       ],
       "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario."
+    },
+    {
+      "q": "Ice: en el ejercicio 4, touch() hace raise Ice.ObjectNotExistException() dentro del sirviente de la sesión. Es una excepción local de Ice. ¿Qué recibe el render que invocó get_chunk()?",
+      "o": [
+        "ObjectNotExistException, porque esa excepción local sí se transmite",
+        "UnknownLocalException, como cualquier excepción local de un sirviente",
+        "StreamError, porque get_chunk no declara ObjectNotExist",
+        "UnknownUserException, porque no está en el throws de get_chunk"
+      ],
+      "e": "ObjectNotExist, FacetNotExist y OperationNotExist (RequestFailedException) se envían al cliente tal cual. Así el render ve lo mismo que si la sesión ya se hubiera borrado del adaptador."
+    },
+    {
+      "q": "Ice: ¿por qué el render captura Ice.ObjectNotExistException aunque ninguna operación del Slice la declare en su throws?",
+      "o": [
+        "Porque es una excepción local que puede llegar en cualquier invocación",
+        "Porque el Slice v3 la declara implícitamente en Session",
+        "Porque Ice la convierte en BadReference si no se captura",
+        "No hace falta capturarla: Ice nunca la eleva en el cliente"
+      ],
+      "e": "Las excepciones locales (de Ice) no se declaran: cualquier invocación puede elevarlas. Solo las de usuario deben estar en el throws."
+    },
+    {
+      "q": "Ice: el control crea un proxy oneway del provider con ice_oneway() e invoca get_chunk(). ¿Qué ocurre?",
+      "o": [
+        "TwowayOnlyException: get_chunk devuelve datos y no puede ser oneway",
+        "Se envía la petición y los datos se descartan",
+        "Devuelve un bloque vacío, porque oneway no espera respuesta",
+        "La invocación se convierte en twoway de forma automática"
+      ],
+      "e": "Una invocación oneway no tiene respuesta, así que solo sirve para operaciones void, sin parámetros de salida ni excepciones. find_track (v5) cumple esas condiciones."
+    },
+    {
+      "q": "Ice: find_track(track_id, listener) se invoca sobre el publicador de IceStorm. Si un provider eleva una excepción al procesarla, ¿la recibe el control?",
+      "o": [
+        "No: IceStorm entrega el evento por separado y el publicador no espera resultados",
+        "Sí, IceStorm la reenvía al publicador como UnknownUserException",
+        "Sí, como la primera excepción de todos los suscriptores",
+        "Solo si el control usa checkedCast sobre el publicador"
+      ],
+      "e": "Para el control, la invocación termina al llegar a IceStorm. Por eso find_track es void y sin excepciones, y los providers capturan sus propios errores."
+    },
+    {
+      "q": "Ice: se pierde la conexión justo después de enviar una petición. ¿Qué hace el runtime de Ice si la operación es idempotent y si no lo es?",
+      "o": [
+        "Reintenta la idempotent; la otra solo si sabe que no llegó a enviarse",
+        "Reintenta las dos, porque Ice garantiza exactamente una ejecución",
+        "No reintenta ninguna: el reintento lo hace siempre la aplicación",
+        "Reintenta solo la no idempotente, porque la idempotente no cambia el estado"
+      ],
+      "e": "Ice preserva la semántica como mucho una vez: una operación no idempotente solo se repite si es seguro que no se ejecutó. Marcar idempotent le permite reintentar aunque dude."
+    },
+    {
+      "q": "Ice: authenticate() hace current.adapter.addWithUUID(servant). ¿Qué identidad tiene el objeto sesión?",
+      "o": [
+        "Un UUID aleatorio como nombre, con categoría vacía",
+        "El nombre del usuario autenticado",
+        "La identidad del render más un sufijo con el usuario",
+        "La identidad del provider, con una faceta distinta por sesión"
+      ],
+      "e": "addWithUUID genera la identidad y devuelve el proxy. Como no se puede adivinar, el proxy funciona como una capacidad: solo quien lo recibe puede usar la sesión."
+    },
+    {
+      "q": "Ice: tras current.adapter.remove(identidad) en close(), ¿qué pasa con los proxies a esa sesión que tenga el render?",
+      "o": [
+        "Siguen siendo válidos como proxies, pero invocarlos da ObjectNotExistException",
+        "Ice los anula y pasan a ser None",
+        "Lanzan ConnectionRefusedException, porque el adaptador cierra la conexión",
+        "Siguen funcionando hasta que el render cierre su conexión"
+      ],
+      "e": "Un proxy es solo una referencia (identidad + endpoints); quitar el sirviente no lo cambia. El adaptador sigue escuchando y responde que el objeto no existe."
+    },
+    {
+      "q": "Ice: el control pasa un proxy como parámetro (bind_media_provider(provider) o find_track(id, listener)). ¿Qué viaja realmente?",
+      "o": [
+        "La referencia: identidad, modo y endpoints o adapter id",
+        "Una copia del sirviente, que se ejecuta en el receptor",
+        "Solo la identidad; el receptor busca los endpoints en el registry",
+        "La conexión abierta del emisor, que el receptor reutiliza"
+      ],
+      "e": "El receptor obtiene un proxy equivalente y abre su propia conexión. Ajustes locales como LocatorCacheTimeout o ConnectionCached no viajan, como se vio en el ejercicio 7."
+    },
+    {
+      "q": "Ice: ¿por qué el publicador de un topic se convierte con MediaFinderPrx.uncheckedCast(topic.getPublisher()) y no con checkedCast?",
+      "o": [
+        "No es un MediaFinder: es un objeto de IceStorm que reenvía las invocaciones",
+        "Porque checkedCast no existe para proxies de IceStorm",
+        "Porque uncheckedCast se suscribe al topic automáticamente",
+        "Para que el publicador compruebe el tipo en cada invocación"
+      ],
+      "e": "checkedCast haría una invocación remota ice_isA a un objeto que no implementa el tipo. uncheckedCast solo cambia el tipo estático del proxy, sin comunicarse."
+    },
+    {
+      "q": "Ice: en el ejercicio 5 el control usa MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant)). ¿Por qué ahí basta uncheckedCast?",
+      "o": [
+        "Porque el sirviente es local y se sabe que implementa MediaFinderListener",
+        "Porque addWithUUID ya devuelve un proxy oneway",
+        "Porque checkedCast fallaría con el adaptador aún sin activar",
+        "Porque el provider hará después el checkedCast al recibirlo"
+      ],
+      "e": "addWithUUID devuelve un ObjectPrx genérico; el tipo se conoce porque el sirviente lo acabamos de crear. Hacer una invocación remota para comprobarlo sería inútil."
+    },
+    {
+      "q": "Ice: en find_track el provider llama a listener.ice_timeout(1000) antes de ice_isA y track_found. ¿Qué evita?",
+      "o": [
+        "Que un listener que no responde bloquee al provider sin límite",
+        "Que IceStorm reenvíe la búsqueda más de una vez",
+        "Que el listener reciba la respuesta antes de 1000 ms",
+        "Que el control cierre su adaptador antes de recibir la respuesta"
+      ],
+      "e": "Sin plazo, una invocación a una máquina que no contesta puede tardar mucho. Si vence, Ice eleva una excepción de timeout, que el provider captura como Ice.Exception."
+    },
+    {
+      "q": "Ice: en el directorio (ej. 6), server_up recibe un Object* y hace ice_isA('::Spotifice::MediaProvider'). ¿Qué tipo tiene el proxy que guarda?",
+      "o": [
+        "MediaProviderPrx, obtenido con uncheckedCast tras comprobar el tipo",
+        "ObjectPrx: el directorio devuelve proxies sin tipo",
+        "MediaProviderPrx, obtenido con un segundo checkedCast",
+        "Un proxy directo nuevo creado con createProxy"
+      ],
+      "e": "ice_isA ya hizo la comprobación remota; después un uncheckedCast local da el tipo sin repetir la invocación. Las operaciones del Directory devuelven secuencias tipadas."
     }
   ]
 }
