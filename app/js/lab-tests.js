@@ -278,35 +278,58 @@ function questionOf(qid) {
   return current.test.questions.find((q) => q.id === qid);
 }
 
+// Tarjeta de una pregunta durante el test: sin responder, botones; respondida, corregida.
+function quizCard(item, index, total) {
+  const question = questionOf(item.qid);
+  const chosen = current.session.answers[item.qid];
+  const answered = chosen !== undefined;
+  const options = item.order
+    .map((optIndex, pos) => {
+      const tag = !answered
+        ? ""
+        : optIndex === 0
+          ? '<span class="lab-tag ok">Correcta</span>'
+          : optIndex === chosen
+            ? '<span class="lab-tag bad">Tu respuesta</span>'
+            : "";
+      const inner = `<span class="review-letter">${LETTERS[pos]}</span>
+        <span class="review-option-text">${esc(question.o[optIndex])}${tag}</span>`;
+      if (!answered) {
+        return `<button class="review-option" type="button" data-qid="${esc(item.qid)}"
+          data-opt="${optIndex}">${inner}</button>`;
+      }
+      const status =
+        optIndex === 0 ? (chosen === 0 ? "correct" : "missed") : optIndex === chosen ? "wrong" : "";
+      return `<div class="review-option ${status}">${inner}</div>`;
+    })
+    .join("");
+  let feedback = "";
+  if (answered) {
+    const ok = chosen === 0;
+    const letter = LETTERS[item.order.indexOf(0)];
+    feedback = `
+      <div class="review-verdict ${ok ? "ok" : "bad"}" role="status">
+        <strong>${ok ? "¡Correcto! · +1" : "Incorrecto"}</strong>
+        ${ok ? "" : `<span>La respuesta correcta es la ${letter}): ${esc(question.o[0])}</span>`}
+      </div>
+      <div class="review-explanation"><h3>Por qué</h3><p>${esc(question.e)}</p>${notesButton(question, index)}</div>`;
+  }
+  const state = answered ? `corrected ${chosen === 0 ? "ok" : "bad"}` : "";
+  return `
+    <article class="review-card lab-question ${state}" id="lab-q-${index + 1}">
+      <p class="review-exam">Pregunta ${index + 1} de ${total}</p>
+      <h2 class="review-question">${esc(question.q)}</h2>
+      <div class="review-options">${options}</div>
+      ${feedback}
+    </article>`;
+}
+
 function renderQuiz() {
   const { test, session } = current;
   const answered = Object.keys(session.answers).length;
   const total = session.items.length;
 
-  const cards = session.items
-    .map((item, index) => {
-      const question = questionOf(item.qid);
-      const chosen = session.answers[item.qid];
-      const options = item.order
-        .map((optIndex, pos) => {
-          const selected = chosen === optIndex;
-          return `
-            <button class="review-option ${selected ? "selected" : ""}" type="button"
-              data-qid="${esc(item.qid)}" data-opt="${optIndex}" aria-pressed="${selected}">
-              <span class="review-letter">${LETTERS[pos]}</span>
-              <span class="review-option-text">${esc(question.o[optIndex])}</span>
-            </button>`;
-        })
-        .join("");
-      return `
-        <article class="review-card lab-question ${chosen !== undefined ? "done" : ""}"
-          id="lab-q-${index + 1}">
-          <p class="review-exam">Pregunta ${index + 1} de ${total}</p>
-          <h2 class="review-question">${esc(question.q)}</h2>
-          <div class="review-options">${options}</div>
-        </article>`;
-    })
-    .join("");
+  const cards = session.items.map((item, index) => quizCard(item, index, total)).join("");
 
   $("#view").innerHTML = `
     <div class="review lab-test">
@@ -318,7 +341,8 @@ function renderQuiz() {
             test.balanced ? ", con el mismo número de cada ejercicio" : ""
           }.
           Una sola respuesta correcta por pregunta. Acierto +1, en blanco 0 y
-          <strong>cada 3 fallos restan 1</strong>. Para quitar una respuesta, vuelve a pulsarla.
+          <strong>cada 3 fallos restan 1</strong>. Al responder verás en el momento si has
+          acertado, la respuesta correcta y por qué; la respuesta ya no se puede cambiar.
         </p>
       </div>
       <div class="lab-sticky">
@@ -335,22 +359,23 @@ function renderQuiz() {
       </div>
     </div>`;
 
-  $$(".lab-question .review-option").forEach((button) => {
-    button.addEventListener("click", () => {
-      const qid = button.dataset.qid;
-      const opt = Number(button.dataset.opt);
-      if (session.answers[qid] === opt) delete session.answers[qid];
-      else session.answers[qid] = opt;
-      write(`${test.id}:current`, session);
-      const card = button.closest(".lab-question");
-      $$(".review-option", card).forEach((other) => {
-        const on = session.answers[qid] === Number(other.dataset.opt);
-        other.classList.toggle("selected", on);
-        other.setAttribute("aria-pressed", String(on));
-      });
-      card.classList.toggle("done", session.answers[qid] !== undefined);
-      updateCounter();
-    });
+  // Al responder, la pregunta queda fijada y se corrige en el momento.
+  $(".lab-test").addEventListener("click", (event) => {
+    const notes = event.target.closest(".lab-notes");
+    if (notes) {
+      const item = session.items[Number(notes.dataset.index)];
+      openNotes(test, questionOf(item.qid), Number(notes.dataset.index) + 1);
+      return;
+    }
+    const button = event.target.closest(".lab-question button.review-option");
+    if (!button) return;
+    const qid = button.dataset.qid;
+    if (session.answers[qid] !== undefined) return;
+    session.answers[qid] = Number(button.dataset.opt);
+    write(`${test.id}:current`, session);
+    const index = session.items.findIndex((item) => item.qid === qid);
+    button.closest(".lab-question").outerHTML = quizCard(session.items[index], index, total);
+    updateCounter();
   });
 
   $("#lab-finish").addEventListener("click", () => {
