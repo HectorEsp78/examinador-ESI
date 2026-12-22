@@ -639,8 +639,8 @@
   {
    "id": "lab-p2",
    "section": "Laboratorio",
-   "title": "Laboratorio · Parcial 2",
-   "subtitle": "Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio): detalles de implementación y variaciones",
+   "title": "Laboratorio · Parcial 2 completo",
+   "subtitle": "Test real: ejercicios 3 a 6, con 7 u 8 preguntas de cada uno",
    "perExam": 30,
    "questions": [
     {
@@ -652,7 +652,8 @@
       "AuthError, porque las credenciales se comprueban antes que el render",
       "Ninguna: se crea la sesión y falla después el bind"
      ],
-     "e": "authenticate() comprueba primero media_render is None y solo después llama a check_credentials(). El orden decide qué excepción ve el cliente."
+     "e": "authenticate() comprueba primero media_render is None y solo después llama a check_credentials(). El orden decide qué excepción ve el cliente.",
+     "g": "3"
     },
     {
      "id": "lab-p2-02",
@@ -663,7 +664,8 @@
       "Porque users.json no distingue entre los dos casos",
       "Para que el control pueda reintentar sin distinguir el motivo del fallo de autenticación"
      ],
-     "e": "Con mensajes distintos se podría enumerar usuarios válidos probando nombres. La solución unifica la condición: user is None or not verify_password(...)."
+     "e": "Con mensajes distintos se podría enumerar usuarios válidos probando nombres. La solución unifica la condición: user is None or not verify_password(...).",
+     "g": "3"
     },
     {
      "id": "lab-p2-03",
@@ -674,7 +676,8 @@
       "Funciona solo para los usuarios cuyo salt está vacío o es un palíndromo",
       "load_users descarta esos usuarios al arrancar con un aviso"
      ],
-     "e": "El digest depende del orden de concatenación. load_users no valida el digest, solo lo guarda; la discrepancia aparece al autenticar."
+     "e": "El digest depende del orden de concatenación. load_users no valida el digest, solo lo guarda; la discrepancia aparece al autenticar.",
+     "g": "3"
     },
     {
      "id": "lab-p2-04",
@@ -685,7 +688,8 @@
       "Porque compare_digest además vuelve a calcular el MD5 con el salt",
       "Porque == distingue mayúsculas y los digest se guardan en mayúsculas"
      ],
-     "e": "== puede terminar en el primer carácter distinto, y el tiempo de respuesta filtra cuántos caracteres coinciden. compare_digest tarda lo mismo siempre."
+     "e": "== puede terminar en el primer carácter distinto, y el tiempo de respuesta filtra cuántos caracteres coinciden. compare_digest tarda lo mismo siempre.",
+     "g": "3"
     },
     {
      "id": "lab-p2-05",
@@ -696,7 +700,8 @@
       "Se crean los usuarios de ejemplo user/secret y jdoe/jdoe123",
       "Arranca y acepta cualquier contraseña hasta que exista"
      ],
-     "e": "load_users captura (OSError, ValueError), registra \"Cannot load users file\" y devuelve un diccionario vacío."
+     "e": "load_users captura (OSError, ValueError), registra \"Cannot load users file\" y devuelve un diccionario vacío.",
+     "g": "3"
     },
     {
      "id": "lab-p2-06",
@@ -707,7 +712,8 @@
       "Descarta el fichero entero y el provider arranca sin usuarios",
       "Lo carga, pero authenticate lanza AuthError para él"
      ],
-     "e": "Cada entrada se procesa en un try que captura (KeyError, ValueError, TypeError, AttributeError) y registra \"Skipping user\". fullname, email, created_at, salt y digest son obligatorios."
+     "e": "Cada entrada se procesa en un try que captura (KeyError, ValueError, TypeError, AttributeError) y registra \"Skipping user\". fullname, email, created_at, salt y digest son obligatorios.",
+     "g": "3"
     },
     {
      "id": "lab-p2-07",
@@ -718,7 +724,8 @@
       "Porque Ice no puede serializar fechas que terminan en Z",
       "Para que la hora se interprete en la zona horaria del cliente que se autentica"
      ],
-     "e": "\"2025-01-01T00:00:00Z\" es ISO-8601 válido, pero fromisoformat solo acepta la Z desde Python 3.11. Con +00:00 funciona en versiones anteriores."
+     "e": "\"2025-01-01T00:00:00Z\" es ISO-8601 válido, pero fromisoformat solo acepta la Z desde Python 3.11. Con +00:00 funciona en versiones anteriores.",
+     "g": "3"
     },
     {
      "id": "lab-p2-08",
@@ -729,7 +736,8 @@
       "StreamError(\"No open stream for session\")",
       "AuthError, porque la sesión ya no pertenece al usuario"
      ],
-     "e": "Tras el remove() no hay sirviente con esa identidad, y el adaptador responde ObjectNotExist sin llegar a ejecutar close(). El except NotRegisteredException solo cubre carreras dentro del propio sirviente."
+     "e": "Tras el remove() no hay sirviente con esa identidad, y el adaptador responde ObjectNotExist sin llegar a ejecutar close(). El except NotRegisteredException solo cubre carreras dentro del propio sirviente.",
+     "g": "3"
     },
     {
      "id": "lab-p2-09",
@@ -740,7 +748,8 @@
       "get_chunk() devolvería bloques repetidos",
       "Dos sesiones del mismo usuario se bloquearían entre sí"
      ],
-     "e": "open_stream hace with self.lock: self.close_stream(), y close_stream también hace with self.lock. Con RLock el mismo hilo puede volver a entrar."
+     "e": "open_stream hace with self.lock: self.close_stream(), y close_stream también hace with self.lock. Con RLock el mismo hilo puede volver a entrar.",
+     "g": "3"
     },
     {
      "id": "lab-p2-10",
@@ -751,7 +760,8 @@
       "Ice.ObjectNotExistException",
       "IOError con el id de la última pista reproducida en esa sesión"
      ],
-     "e": "En el ejercicio 3 el item de StreamError es self.user.username y el mensaje cambia a \"...for session\". El mensaje \"...for render\" es del proyecto base."
+     "e": "En el ejercicio 3 el item de StreamError es self.user.username y el mensaje cambia a \"...for session\". El mensaje \"...for render\" es del proyecto base.",
+     "g": "3"
     },
     {
      "id": "lab-p2-11",
@@ -762,7 +772,8 @@
       "AuthError, porque el usuario ya tiene una sesión abierta",
       "Una sesión nueva, y la anterior se cierra automáticamente para liberar su flujo"
      ],
-     "e": "Cada authenticate() crea un SecureStreamManagerI nuevo y lo registra con addWithUUID. El provider no lleva la cuenta de sesiones por usuario en el ejercicio 3."
+     "e": "Cada authenticate() crea un SecureStreamManagerI nuevo y lo registra con addWithUUID. El provider no lleva la cuenta de sesiones por usuario en el ejercicio 3.",
+     "g": "3"
     },
     {
      "id": "lab-p2-12",
@@ -773,7 +784,8 @@
       "El segundo bind lanza BadReference porque la sesión ya está vinculada",
       "El segundo open_stream lanza StreamError hasta que el primero termine"
      ],
-     "e": "La sesión guarda un único self.stream. open_stream lo cierra y crea uno nuevo, y los get_chunk de ambos renders leen de él. El render_name solo se usa en los logs."
+     "e": "La sesión guarda un único self.stream. open_stream lo cierra y crea uno nuevo, y los get_chunk de ambos renders leen de él. El render_name solo se usa en los logs.",
+     "g": "3"
     },
     {
      "id": "lab-p2-13",
@@ -784,7 +796,8 @@
       "Un proxy bien conocido: solo la identidad UUID",
       "El proxy del provider con una faceta nueva, distinta para cada sesión creada"
      ],
-     "e": "addWithUUID crea el proxy según la configuración del adaptador. Con AdapterId (por ejemplo bajo IceGrid) sería indirecto, uuid@adapterId."
+     "e": "addWithUUID crea el proxy según la configuración del adaptador. Con AdapterId (por ejemplo bajo IceGrid) sería indirecto, uuid@adapterId.",
+     "g": "3"
     },
     {
      "id": "lab-p2-14",
@@ -795,7 +808,8 @@
       "Lanza Ice.ObjectNotExistException, que se propaga tal cual al control",
       "Acepta el bind, porque solo hace ping al provider"
      ],
-     "e": "El render hace ice_timeout(500).ice_ping() sobre los dos proxies. ObjectNotExistException se traduce a BadReference(f\"{name} does not exist\") con name = \"Session\"."
+     "e": "El render hace ice_timeout(500).ice_ping() sobre los dos proxies. ObjectNotExistException se traduce a BadReference(f\"{name} does not exist\") con name = \"Session\".",
+     "g": "3"
     },
     {
      "id": "lab-p2-15",
@@ -806,7 +820,8 @@
       "StreamError(\"No open stream for session\")",
       "PlayerError(\"Failed to confirm playback\"), porque el player no recibe ningún bloque de audio"
      ],
-     "e": "play() captura ObjectNotExistException de session.open_stream() y la traduce a BadReference, que sí está en el throws de play()."
+     "e": "play() captura ObjectNotExistException de session.open_stream() y la traduce a BadReference, que sí está en el throws de play().",
+     "g": "3"
     },
     {
      "id": "lab-p2-16",
@@ -817,351 +832,11 @@
       "stop() lanza ObjectNotExistException y el player sigue sonando",
       "stop() no hace nada porque el flujo ya estaba cerrado"
      ],
-     "e": "stop() captura ObjectNotExistException (y LocalException) de close_stream() con un aviso y después llama a player.stop(). Así siempre se puede parar."
+     "e": "stop() captura ObjectNotExistException (y LocalException) de close_stream() con un aviso y después llama a player.stop(). Así siempre se puede parar.",
+     "g": "3"
     },
     {
      "id": "lab-p2-17",
-     "q": "Ejercicio 4: ¿qué operaciones de la sesión renuevan el alquiler (llaman a touch())?",
-     "o": [
-      "renew(), open_stream() y get_chunk()",
-      "Todas, incluidas get_user_info() e is_alive()",
-      "Solo renew()",
-      "renew(), is_alive() y close_stream()"
-     ],
-     "e": "touch() aparece en renew, open_stream y get_chunk. is_alive y get_user_info no renuevan: una consulta no debe mantener viva la sesión."
-    },
-    {
-     "id": "lab-p2-18",
-     "q": "Ejercicio 4: una sesión ha superado su plazo, pero el hilo revisor aún no ha pasado. El render invoca get_chunk(). ¿Qué ocurre?",
-     "o": [
-      "La destruye y lanza ObjectNotExistException",
-      "Devuelve el bloque y renueva, porque el objeto aún existe",
-      "Lanza StreamError, porque el flujo de una sesión caducada se cierra",
-      "Devuelve un bloque vacío para que el player termine la pista"
-     ],
-     "e": "touch() comprueba expired() antes de renovar. Si caducó, destroy() y raise Ice.ObjectNotExistException(): el cliente ve lo mismo que si el revisor ya la hubiera borrado."
-    },
-    {
-     "id": "lab-p2-19",
-     "q": "Ejercicio 4: el periodo del revisor es max(0.05, min(session_timeout / 4, 5.0)). ¿Cada cuánto revisa con el valor por defecto SessionTimeoutSecs = 300?",
-     "o": [
-      "Cada 5 s",
-      "Cada 75 s",
-      "Cada 0,05 s",
-      "Cada 300 s, una vez por cada plazo completo de sesión"
-     ],
-     "e": "300/4 = 75, pero min(75, 5.0) = 5. Con plazos cortos de prueba (1 s) revisa cada 0,25 s, y nunca por debajo de 0,05 s."
-    },
-    {
-     "id": "lab-p2-20",
-     "q": "reap_sessions hace:\n  with self.sessions_lock:\n      expired = [s for s in self.sessions.values() if s.expired()]\n  for session in expired:\n      session.destroy()\n¿Por qué destroy() se llama fuera del with?",
-     "o": [
-      "Porque destroy() acaba tomando sessions_lock, que no es reentrante",
-      "Porque destroy() es una invocación remota y no puede hacerse con un cerrojo tomado",
-      "Para que el revisor no destruya sesiones nuevas creadas mientras recorre la lista",
-      "Por eficiencia: el comportamiento sería el mismo dentro del with"
-     ],
-     "e": "sessions_lock es threading.Lock(). Si destroy() se llamara dentro, forget_session() intentaría tomarlo otra vez desde el mismo hilo: interbloqueo. Además así no se modifica el diccionario mientras se recorre."
-    },
-    {
-     "id": "lab-p2-21",
-     "q": "¿Por qué el ejercicio 4 mide el plazo con time.monotonic() y no con time.time()?",
-     "o": [
-      "Porque monotonic no salta si se cambia la hora del sistema",
-      "Porque time.time() solo tiene resolución de segundos",
-      "Porque monotonic se sincroniza entre provider y render",
-      "Porque Ice exige monotonic para los timeouts de sus proxies"
-     ],
-     "e": "Un ajuste de NTP o un cambio manual de la hora podría caducar o alargar sesiones de golpe con time.time()."
-    },
-    {
-     "id": "lab-p2-22",
-     "q": "Ejercicio 4: is_valid_session(None) e is_valid_session(proxy_de_una_sesion_que_no_existe). ¿Qué devuelve cada una?",
-     "o": [
-      "BadReference(\"Null session\") y False",
-      "False en los dos casos",
-      "BadReference en los dos casos",
-      "False y, para la segunda, ObjectNotExistException"
-     ],
-     "e": "is_valid_session lanza BadReference si session es None; si no, busca la identidad en self.sessions y devuelve servant is not None and not servant.expired(). Nunca lanza ObjectNotExist."
-    },
-    {
-     "id": "lab-p2-23",
-     "q": "renew_session_loop del render hace «while not self.renew_stop.wait(self.renew_secs):». ¿Cuándo es la primera renovación tras un bind?",
-     "o": [
-      "Como mucho renew_secs después del bind",
-      "Inmediatamente, dentro de bind_media_provider()",
-      "Justo después del bind, porque el hilo empieza por renovar",
-      "En el primer play(), que es cuando arranca el hilo"
-     ],
-     "e": "El hilo se arranca en el constructor del sirviente y renueva al final de cada espera. Si en ese momento self.session es None, hace continue."
-    },
-    {
-     "id": "lab-p2-24",
-     "q": "Variación del ejercicio 4: SessionTimeoutSecs = 300 en el provider y SessionRenewSecs = 400 en el render. El render queda vinculado y parado. ¿Qué ocurre?",
-     "o": [
-      "La sesión caduca; en la siguiente renovación el render recibe ObjectNotExist y se desvincula",
-      "Nada: el hilo renovador mantiene viva la sesión indefinidamente",
-      "El provider rechaza el bind porque el periodo es mayor que el plazo",
-      "La sesión caduca y el render vuelve a autenticarse solo con el usuario y la contraseña guardados"
-     ],
-     "e": "Sin get_chunk nadie renueva durante 400 s. renew() lanza ObjectNotExistException y on_session_lost() pone session y provider a None. El render no tiene credenciales para reautenticarse."
-    },
-    {
-     "id": "lab-p2-25",
-     "q": "Ejercicio 4: después de que on_session_lost() desvincule el render, el control invoca play(). ¿Qué excepción recibe?",
-     "o": [
-      "BadReference(\"No MediaProvider bound\")",
-      "BadReference(\"Session closed or expired\")",
-      "Ice.ObjectNotExistException",
-      "TrackError(\"No track loaded\")"
-     ],
-     "e": "on_session_lost pone self.provider = None, y play() empieza con ensure_provider_bound(), así que falla antes de usar la sesión."
-    },
-    {
-     "id": "lab-p2-26",
-     "q": "on_session_lost(session) empieza con «if session is not self.session: return». ¿Qué caso cubre?",
-     "o": [
-      "Que el render se haya vinculado a otra sesión mientras caducaba la vieja",
-      "Que dos hilos renovadores detecten la misma caducidad",
-      "Que la sesión sea None porque el render nunca se vinculó",
-      "Que el provider se haya reiniciado y la sesión renovada tenga ahora otra identidad"
-     ],
-     "e": "El renovador captura session = self.session antes de invocar renew(). Si mientras tanto llegó un bind nuevo, la pérdida de la sesión vieja no debe desvincular la nueva."
-    },
-    {
-     "id": "lab-p2-27",
-     "q": "Ejercicio 4: el renovador captura Ice.ObjectNotExistException y, aparte, Ice.LocalException. ¿Qué hace con un ConnectionRefusedException (provider caído momentáneamente)?",
-     "o": [
-      "Registra \"Could not renew session\" y sigue intentándolo",
-      "Desvincula el render, igual que con ObjectNotExist",
-      "Termina el hilo renovador para no saturar la red",
-      "Cierra la sesión remota con close()"
-     ],
-     "e": "Solo ObjectNotExist significa que la sesión ya no existe. Un fallo de red puede ser pasajero, y el siguiente intento podría funcionar si la sesión no ha caducado."
-    },
-    {
-     "id": "lab-p2-28",
-     "q": "Ejercicio 5: find_track(track_id, listener) en un provider que NO tiene la pista. ¿Qué hace?",
-     "o": [
-      "Retorna sin responder ni registrar nada",
-      "Invoca track_found(None, None) para indicar que no la tiene",
-      "Lanza TrackError, que IceStorm devuelve al control",
-      "Responde con track_found(None, su_proxy) y un aviso en el log"
-     ],
-     "e": "track = self.tracks.get(track_id); if track is None: return. No tener la pista es no responder, y el buscador no puede distinguirlo de una respuesta que tarda."
-    },
-    {
-     "id": "lab-p2-29",
-     "q": "Ejercicio 5: antes de responder, find_track hace listener.ice_timeout(1000) e ice_isA('::Spotifice::MediaFinderListener'). ¿Qué pasa si el listener es un proxy a un objeto de otro tipo?",
-     "o": [
-      "No responde y deja un aviso; sigue atendiendo las búsquedas siguientes",
-      "Invoca track_found igualmente y captura el OperationNotExistException",
-      "Lanza BadReference a IceStorm, que se da de baja del topic",
-      "Se bloquea hasta que venza el timeout de 1000 ms"
-     ],
-     "e": "Si ice_isA devuelve False, se registra el aviso y return. Cualquier Ice.Exception (inalcanzable, timeout) se captura para que un listener roto no bloquee al provider."
-    },
-    {
-     "id": "lab-p2-30",
-     "q": "En find_track el provider se responde con myself = MediaProviderPrx.uncheckedCast(current.adapter.createProxy(current.id)). ¿Por qué no con un proxy leído de la configuración?",
-     "o": [
-      "Porque refleja los endpoints reales del objeto invocado",
-      "Porque la configuración del provider no tiene ninguna propiedad Proxy",
-      "Porque createProxy devuelve un proxy oneway, más rápido",
-      "Porque uncheckedCast solo admite proxies creados por el adaptador"
-     ],
-     "e": "createProxy(current.id) da la identidad y los endpoints publicados por el adaptador (o el adapter id bajo IceGrid). No duplica configuración que podría estar mal, como «-p 10000» sin host."
-    },
-    {
-     "id": "lab-p2-31",
-     "q": "En get_topic() del ejercicio 5, si topic_manager.create(name) lanza IceStorm.TopicExists, ¿qué hace?",
-     "o": [
-      "Vuelve a hacer retrieve(name): otro proceso lo creó a la vez",
-      "Lanza la excepción y el provider termina",
-      "Crea un topic con otro nombre, añadiendo un sufijo",
-      "Devuelve None y desactiva la búsqueda"
-     ],
-     "e": "El patrón es retrieve → NoSuchTopic → create → TopicExists → retrieve. Cubre la carrera en la que dos providers arrancan a la vez."
-    },
-    {
-     "id": "lab-p2-32",
-     "q": "Ejercicio 5: en provider.config falta IceStorm.TopicManager.Proxy. ¿Qué hace el provider?",
-     "o": [
-      "Arranca sin búsqueda, con el aviso \"track search disabled\"",
-      "Usa IceStorm/TopicManager:tcp -p 5000 por defecto",
-      "No arranca: el topic es obligatorio en el ejercicio 5",
-      "Arranca y reintenta conectarse a IceStorm cada 15 s"
-     ],
-     "e": "get_topic usa getProperty (sin valor por defecto). Si está vacía, devuelve None, y main() no se suscribe. Así las pruebas que no usan IceStorm no dependen de él."
-    },
-    {
-     "id": "lab-p2-33",
-     "q": "Ejercicio 5: el provider se suscribe con topic.subscribeAndGetPublisher({}, proxy) al arrancar. ¿Qué hace si lanza IceStorm.AlreadySubscribed (por ejemplo, tras un reinicio sin baja)?",
-     "o": [
-      "La ignora (pass) y sigue: ya está suscrito",
-      "Hace unsubscribe y se vuelve a suscribir",
-      "Termina con un error, porque IceStorm tiene otra suscripción",
-      "Crea un topic nuevo para evitar el duplicado"
-     ],
-     "e": "La solución captura AlreadySubscribed con pass. Al terminar, tras el bucle principal, hace topic.unsubscribe(proxy)."
-    },
-    {
-     "id": "lab-p2-34",
-     "q": "MediaControl del ejercicio 5 hace adapter.activate() ANTES de finder.find_track(...). Variación: si se activara después, ¿qué pasaría?",
-     "o": [
-      "Las respuestas inmediatas fallarían en el provider y se perderían",
-      "Nada: IceStorm guarda las respuestas hasta que el adaptador se active",
-      "find_track lanzaría NoEndpointException en el control",
-      "El listener recibiría las respuestas dos veces"
-     ],
-     "e": "track_found va directamente del provider al listener, no por IceStorm. Si el adaptador no está activo, la conexión falla; el provider captura la excepción y la respuesta se pierde."
-    },
-    {
-     "id": "lab-p2-35",
-     "q": "MediaControl del ejercicio 5: tras servant.found.wait(3), ¿qué hace antes de usar los resultados?",
-     "o": [
-      "Espera 0,2 s más y usa results[0]",
-      "Espera los 3 s completos y elige el provider con más pistas",
-      "Usa el último resultado recibido, que es el más reciente",
-      "Invoca ice_ping sobre cada provider y se queda con el más rápido"
-     ],
-     "e": "found es un Event que se activa con la primera respuesta. El margen de 0,2 s deja llegar otras, pero el control usa la primera (results[0])."
-    },
-    {
-     "id": "lab-p2-36",
-     "q": "¿Por qué MediaFinderListenerI protege self.results con un Lock y usa un Event?",
-     "o": [
-      "Porque track_found llega en otros hilos y quizá varias veces",
-      "Porque IceStorm entrega los eventos en orden inverso",
-      "Para impedir que dos providers respondan a la misma búsqueda",
-      "Porque el Event sustituye al timeout de 1000 ms del provider"
-     ],
-     "e": "Las respuestas llegan en el pool del adaptador del control, en paralelo con el hilo principal que espera. El Event despierta al hilo principal y el Lock protege la lista."
-    },
-    {
-     "id": "lab-p2-37",
-     "q": "En el ejercicio 5, ¿cómo conoce el provider la dirección del listener del control, que usa Endpoints = tcp (puerto aleatorio) y addWithUUID?",
-     "o": [
-      "El proxy del listener viaja como parámetro de find_track",
-      "Lo consulta en IceStorm con getSubscribers()",
-      "Lo lee de la propiedad Spotifice.MediaControl.Proxy",
-      "El control se suscribe al topic y el provider lo encuentra allí"
-     ],
-     "e": "Es un callback: ni el puerto ni la identidad tienen que ser conocidos. El listener no está suscrito al topic, recibe invocaciones directas."
-    },
-    {
-     "id": "lab-p2-38",
-     "q": "Ejercicio 6: Announcer.run() hace «server_up(self.proxy)» y luego «if self.stopped.wait(self.interval): break». ¿Cuándo se publica el primer server_up?",
-     "o": [
-      "Nada más arrancar el hilo, antes de la primera espera",
-      "Tras el primer intervalo de 15 s",
-      "Cuando el directorio se suscribe al topic",
-      "Cuando llega la primera invocación remota al servidor que se anuncia"
-     ],
-     "e": "El bucle publica y después espera. stop() hace stopped.set(), join(2) y un único server_down(self.proxy)."
-    },
-    {
-     "id": "lab-p2-39",
-     "q": "MediaDirectoryI.server_down hace:\n  removed = self.providers.pop(key, None) or self.renders.pop(key, None)\nUn provider y un render comparten por error la identidad «foo» y los dos están en el directorio. Llega server_down del render. ¿Qué ocurre?",
-     "o": [
-      "Se elimina el provider «foo» y el render sigue en la lista",
-      "Se eliminan los dos, porque comparten clave",
-      "Se elimina solo el render, porque el proxy del anuncio es de tipo render",
-      "No se elimina nada, porque la clave está duplicada"
-     ],
-     "e": "server_down no comprueba el tipo: el or hace primero el pop de providers y, como devuelve un proxy (verdadero), no evalúa el de renders. Las identidades deben ser únicas."
-    },
-    {
-     "id": "lab-p2-40",
-     "q": "Ejercicio 6: un provider anuncia server_up cada 15 s durante una hora. ¿Cuántas entradas tiene en get_media_providers()?",
-     "o": [
-      "Una: el diccionario se indexa por id2str(identidad)",
-      "240, una por anuncio, hasta que el directorio purgue las viejas",
-      "Una por cada conexión distinta que haya usado",
-      "Dos: la del primer anuncio y la del último"
-     ],
-     "e": "table[key] = typed sobrescribe la entrada. El directorio solo registra \"Server up\" en el log la primera vez (is_new)."
-    },
-    {
-     "id": "lab-p2-41",
-     "q": "Ejercicio 6: llega un server_up con un proxy inalcanzable (el servidor murió justo después de anunciarse). ¿Qué hace el directorio?",
-     "o": [
-      "Lo ignora con un aviso \"unreachable\" y sigue atendiendo",
-      "Lo guarda y lo marca como inactivo",
-      "Lanza la excepción a IceStorm, que reintenta la entrega",
-      "Lo añade a las dos listas hasta que pueda averiguar su tipo con ice_isA"
-     ],
-     "e": "server_up hace ice_timeout(1000).ice_isA(...) dentro de un try; cualquier Ice.Exception hace return con un aviso. Solo se guardan los proxies cuyo tipo se ha comprobado."
-    },
-    {
-     "id": "lab-p2-42",
-     "q": "Ejercicio 6: un provider muere con kill -9. ¿Qué devuelve después get_media_providers()?",
-     "o": [
-      "Sigue incluyéndolo: nunca envió server_down y no hay caducidad",
-      "Ya no lo incluye: IceStorm notifica la baja del publicador",
-      "Lo incluye solo hasta el siguiente intervalo de 15 s, cuando falta su anuncio",
-      "Lanza una excepción hasta que el provider vuelva"
-     ],
-     "e": "El directorio de la solución no purga entradas. El control podría elegir un provider muerto y fallar al invocarlo. La mejora sería guardar la hora del último anuncio y purgar tras varios intervalos."
-    },
-    {
-     "id": "lab-p2-43",
-     "q": "MediaControl del ejercicio 6 invoca render.stop() justo antes de load_track() y play(). ¿Para qué?",
-     "o": [
-      "Para que play() no lance \"Already playing\"",
-      "Porque load_track() exige el render en STOPPED en el Slice v6",
-      "Para que el directorio sepa que el render está libre",
-      "Para cerrar la sesión anterior del render con el provider"
-     ],
-     "e": "Si el render estaba sonando, keep_playing_state mantendría la reproducción tras load_track y el play() siguiente lanzaría PlayerError(\"Already playing\")."
-    },
-    {
-     "id": "lab-p2-44",
-     "q": "MediaControl del ejercicio 6: wait_for_servers(query, what, timeout=RETRY_SECS, interval=1). ¿Qué hace si el directorio devuelve una lista vacía?",
-     "o": [
-      "Reintenta cada 1 s hasta 20 s y, si sigue vacía, la devuelve",
-      "Lanza RuntimeError en el primer intento",
-      "Espera un intervalo de anuncio (15 s) y lo intenta una sola vez más",
-      "Se suscribe al topic de descubrimiento para recibir los anuncios"
-     ],
-     "e": "Los anuncios son periódicos y el directorio puede no conocer aún a nadie. Si al final no hay providers o renders, el control imprime \"Giving up\" y termina."
-    },
-    {
-     "id": "lab-p2-45",
-     "q": "media_directory.py: si directory.config no define Spotifice.MediaDirectoryAdapter.Endpoints, ¿qué hace main()?",
-     "o": [
-      "Le asigna «tcp -p 10002» con setProperty",
-      "Crea el adaptador con un puerto aleatorio",
-      "Termina con InitializationException",
-      "Lee el puerto de Spotifice.MediaDirectory.Proxy"
-     ],
-     "e": "main() hace properties.setProperty('Spotifice.MediaDirectoryAdapter.Endpoints', 'tcp -p 10002') si la propiedad está vacía. La identidad por defecto es 'directory'."
-    },
-    {
-     "id": "lab-p2-46",
-     "q": "En los ejercicios 5 y 6, ¿quién publica y quién está suscrito al topic?",
-     "o": [
-      "Ej. 5: publica el control y se suscriben los providers. Ej. 6: publican providers y renders y se suscribe el directorio",
-      "Ej. 5: publican los providers y se suscribe el control. Ej. 6: publica el directorio y se suscriben providers y renders",
-      "En los dos ejercicios publican los providers y se suscribe quien consulta",
-      "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
-     ],
-     "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario."
-    },
-    {
-     "id": "lab-p2-47",
-     "q": "Ice: en el ejercicio 4, touch() hace raise Ice.ObjectNotExistException() dentro del sirviente de la sesión. Es una excepción local de Ice. ¿Qué recibe el render que invocó get_chunk()?",
-     "o": [
-      "ObjectNotExistException, porque esa excepción local sí se transmite",
-      "UnknownLocalException, como cualquier excepción local de un sirviente",
-      "StreamError, porque get_chunk no declara ObjectNotExist",
-      "UnknownUserException, porque no está en el throws de get_chunk"
-     ],
-     "e": "ObjectNotExist, FacetNotExist y OperationNotExist (RequestFailedException) se envían al cliente tal cual. Así el render ve lo mismo que si la sesión ya se hubiera borrado del adaptador."
-    },
-    {
-     "id": "lab-p2-48",
      "q": "Ice: ¿por qué el render captura Ice.ObjectNotExistException aunque ninguna operación del Slice la declare en su throws?",
      "o": [
       "Porque es una excepción local que puede llegar en cualquier invocación",
@@ -1169,10 +844,11 @@
       "Porque Ice la convierte en BadReference si no se captura",
       "No hace falta capturarla: Ice nunca la eleva en el cliente"
      ],
-     "e": "Las excepciones locales (de Ice) no se declaran: cualquier invocación puede elevarlas. Solo las de usuario deben estar en el throws."
+     "e": "Las excepciones locales (de Ice) no se declaran: cualquier invocación puede elevarlas. Solo las de usuario deben estar en el throws.",
+     "g": "3"
     },
     {
-     "id": "lab-p2-49",
+     "id": "lab-p2-18",
      "q": "Ice: el control crea un proxy oneway del provider con ice_oneway() e invoca get_chunk(). ¿Qué ocurre?",
      "o": [
       "TwowayOnlyException: get_chunk devuelve datos y no puede ser oneway",
@@ -1180,21 +856,11 @@
       "Devuelve un bloque vacío, porque oneway no espera respuesta",
       "La invocación se convierte en twoway de forma automática"
      ],
-     "e": "Una invocación oneway no tiene respuesta, así que solo sirve para operaciones void, sin parámetros de salida ni excepciones. find_track (v5) cumple esas condiciones."
+     "e": "Una invocación oneway no tiene respuesta, así que solo sirve para operaciones void, sin parámetros de salida ni excepciones. find_track (v5) cumple esas condiciones.",
+     "g": "3"
     },
     {
-     "id": "lab-p2-50",
-     "q": "Ice: find_track(track_id, listener) se invoca sobre el publicador de IceStorm. Si un provider eleva una excepción al procesarla, ¿la recibe el control?",
-     "o": [
-      "No: IceStorm entrega el evento por separado y el publicador no espera resultados",
-      "Sí, IceStorm la reenvía al publicador como UnknownUserException",
-      "Sí, como la primera excepción de todos los suscriptores",
-      "Solo si el control usa checkedCast sobre el publicador"
-     ],
-     "e": "Para el control, la invocación termina al llegar a IceStorm. Por eso find_track es void y sin excepciones, y los providers capturan sus propios errores."
-    },
-    {
-     "id": "lab-p2-51",
+     "id": "lab-p2-19",
      "q": "Ice: se pierde la conexión justo después de enviar una petición. ¿Qué hace el runtime de Ice si la operación es idempotent y si no lo es?",
      "o": [
       "Reintenta la idempotent; la otra solo si sabe que no llegó a enviarse",
@@ -1202,10 +868,11 @@
       "No reintenta ninguna: el reintento lo hace siempre la aplicación",
       "Reintenta solo la no idempotente, porque la idempotente no cambia el estado"
      ],
-     "e": "Ice preserva la semántica como mucho una vez: una operación no idempotente solo se repite si es seguro que no se ejecutó. Marcar idempotent le permite reintentar aunque dude."
+     "e": "Ice preserva la semántica como mucho una vez: una operación no idempotente solo se repite si es seguro que no se ejecutó. Marcar idempotent le permite reintentar aunque dude.",
+     "g": "3"
     },
     {
-     "id": "lab-p2-52",
+     "id": "lab-p2-20",
      "q": "Ice: authenticate() hace current.adapter.addWithUUID(servant). ¿Qué identidad tiene el objeto sesión?",
      "o": [
       "Un UUID aleatorio como nombre, con categoría vacía",
@@ -1213,10 +880,11 @@
       "La identidad del render más un sufijo con el usuario",
       "La identidad del provider, con una faceta distinta por sesión"
      ],
-     "e": "addWithUUID genera la identidad y devuelve el proxy. Como no se puede adivinar, el proxy funciona como una capacidad: solo quien lo recibe puede usar la sesión."
+     "e": "addWithUUID genera la identidad y devuelve el proxy. Como no se puede adivinar, el proxy funciona como una capacidad: solo quien lo recibe puede usar la sesión.",
+     "g": "3"
     },
     {
-     "id": "lab-p2-53",
+     "id": "lab-p2-21",
      "q": "Ice: tras current.adapter.remove(identidad) en close(), ¿qué pasa con los proxies a esa sesión que tenga el render?",
      "o": [
       "Siguen siendo válidos como proxies, pero invocarlos da ObjectNotExistException",
@@ -1224,10 +892,683 @@
       "Lanzan ConnectionRefusedException, porque el adaptador cierra la conexión",
       "Siguen funcionando hasta que el render cierre su conexión"
      ],
-     "e": "Un proxy es solo una referencia (identidad + endpoints); quitar el sirviente no lo cambia. El adaptador sigue escuchando y responde que el objeto no existe."
+     "e": "Un proxy es solo una referencia (identidad + endpoints); quitar el sirviente no lo cambia. El adaptador sigue escuchando y responde que el objeto no existe.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-22",
+     "q": "Slice v3: StreamManager pasa a ser «[\"deprecate:...\"] interface StreamManager {};». ¿Qué significa?",
+     "o": [
+      "Sigue existiendo, vacía y marcada como obsoleta: el flujo pasa a SecureStreamManager",
+      "Se elimina del módulo y el código que la use deja de compilar",
+      "Conserva sus operaciones, pero Ice avisa en cada invocación",
+      "Se convierte en un alias de SecureStreamManager, con las mismas operaciones y la misma identidad"
+     ],
+     "e": "La metadata deprecate hace que slice2py avise al usarla. Las operaciones de flujo se mueven a SecureStreamManager, sin el parámetro de identidad del render.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-23",
+     "q": "Slice v3: ¿en qué interfaz se declaran get_user_info() y close()?",
+     "o": [
+      "En Session, de la que hereda SecureStreamManager",
+      "En AuthManager, junto a authenticate()",
+      "En SecureStreamManager, junto a open_stream()",
+      "En MediaProvider, que las implementa para todas las sesiones de cada usuario"
+     ],
+     "e": "interface SecureStreamManager extends Session. Session tiene get_user_info y close; SecureStreamManager añade open_stream, close_stream y get_chunk.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-24",
+     "q": "En users.json cada usuario tiene is_premium. ¿Lo ve el control al llamar a get_user_info()?",
+     "o": [
+      "No: UserInfo solo tiene username, fullname, email y created_at",
+      "Sí, como un campo opcional del struct UserInfo",
+      "Sí, pero solo si el usuario es premium",
+      "Solo si el provider se configura con Spotifice.MediaProvider.ExposePremium"
+     ],
+     "e": "UserInfo es un struct de Slice con cuatro miembros; load_users construye UserInfo solo con esos campos, convirtiendo created_at a epoch.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-25",
+     "q": "En el Slice v3, authenticate() no es idempotent, mientras que open_stream() sí. ¿Por qué tiene sentido?",
+     "o": [
+      "Repetir authenticate crearía otra sesión, otro objeto distinto",
+      "Porque authenticate lanza excepciones y open_stream no",
+      "Porque authenticate devuelve un proxy, y Ice no reintenta operaciones que devuelven proxies",
+      "Porque las operaciones de AuthManager no pueden ser idempotentes"
+     ],
+     "e": "Si Ice reintentara authenticate tras perder la conexión, podría dejar una sesión huérfana. open_stream repetida deja el mismo estado: un flujo abierto con esa pista.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-26",
+     "q": "Ejercicio 3: MediaProvider extends MusicLibrary, AuthManager. ¿Puede un cliente sin autenticar invocar get_all_tracks()?",
+     "o": [
+      "Sí: MusicLibrary sigue siendo pública; solo el flujo exige sesión",
+      "No: todas las operaciones exigen pasar antes por authenticate",
+      "Sí, pero devuelve solo las pistas gratuitas",
+      "No: lanza AuthError(\"Invalid credentials\")"
+     ],
+     "e": "La autenticación protege el streaming, que solo es posible con el objeto sesión. El catálogo se puede consultar sin credenciales.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-27",
+     "q": "¿Por qué el Slice v3 tiene la declaración adelantada «interface MediaRender;» antes de AuthManager?",
+     "o": [
+      "authenticate recibe un MediaRender* y MediaRender se define más abajo",
+      "Para que MediaRender herede de AuthManager",
+      "Para que el render pueda autenticarse sin proxy",
+      "Porque Slice exige declarar todas las interfaces al principio del módulo, antes de los structs"
+     ],
+     "e": "MediaRender usa SecureStreamManager en bind_media_provider, y AuthManager usa MediaRender*. La declaración adelantada rompe esa dependencia circular.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-28",
+     "q": "Se crea la contraseña con: digest=$(echo \"${password}${salt}\" | md5sum | awk '{print $1}'). Variación respecto al enunciado: falta -n en echo. ¿Qué pasa al autenticar?",
+     "o": [
+      "AuthError: el digest incluye el salto de línea final de echo",
+      "Funciona igual, porque md5sum ignora el salto de línea",
+      "Funciona, porque verify_password quita los espacios finales",
+      "load_users descarta el usuario por un digest con formato inválido"
+     ],
+     "e": "Sin -n, echo añade «\\n» y se calcula MD5(password + salt + \"\\n\"). verify_password calcula MD5(password + salt) y no coincide.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-29",
+     "q": "MediaControl del ejercicio 3 envuelve bind, load_track y play en try ... finally: stream_mng.close(). ¿Para qué el finally?",
+     "o": [
+      "Para destruir la sesión en el provider aunque algo falle",
+      "Para reintentar la reproducción si falla play()",
+      "Porque close() debe llamarse antes de unbind_media_provider()",
+      "Para que el render libere el player antes de salir"
+     ],
+     "e": "Si no se cerrara, el objeto sesión (y su flujo) quedaría en la memoria del provider. En el ejercicio 4 lo resuelve el lease.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-30",
+     "q": "MediaControl del ejercicio 3 lee el usuario y la contraseña de propiedades. ¿Cuáles y con qué valores por defecto?",
+     "o": [
+      "Spotifice.User.Name y Spotifice.User.Password: «user» y «secret»",
+      "Spotifice.MediaProvider.User y .Password, sin valor por defecto",
+      "Ice.Default.User e Ice.Default.Password, con «admin»",
+      "Los lee de users.json, el mismo fichero que usa el provider"
+     ],
+     "e": "getPropertyWithDefault('Spotifice.User.Name', 'user') y ('Spotifice.User.Password', 'secret'); user/secret es uno de los usuarios de ejemplo.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-31",
+     "q": "Ejercicio 3: el control llama a authenticate(render, ...) con un render apagado. ¿Qué ocurre?",
+     "o": [
+      "Se crea la sesión: authenticate solo usa la identidad del proxy",
+      "BadReference, porque el provider hace ping al render",
+      "AuthError, porque el render no confirma las credenciales",
+      "ConnectionRefusedException en el control, que reenvía la del provider"
+     ],
+     "e": "authenticate solo comprueba que el proxy no sea None y guarda id2str(media_render.ice_getIdentity()) como render_name, que se usa en los logs.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-32",
+     "q": "Ejercicio 3: el render hace self.player.play(partial(self.read_chunk, self.session)). ¿Qué se consigue fijando la sesión con partial?",
+     "o": [
+      "El lector sigue usando la sesión que abrió el flujo aunque cambie self.session",
+      "Que el player pueda autenticarse por su cuenta si la sesión caduca",
+      "Que read_chunk se ejecute en el hilo de Ice y no en el del player",
+      "Nada: partial solo evita escribir una lambda"
+     ],
+     "e": "El argumento se evalúa al llamar a play(). Un bind posterior cambia self.session, pero el lector de bloques no lo ve.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-33",
+     "q": "Ejercicio 3: el control invoca bind_media_provider(provider, sesion_nueva) mientras el render reproduce con la sesión anterior. ¿Qué hace el render?",
+     "o": [
+      "Para la reproducción y después guarda el provider y la sesión nuevos",
+      "Lanza PlayerError(\"Already playing\")",
+      "Cambia de sesión sin parar; el flujo sigue con la vieja",
+      "Cierra la sesión anterior con close() y guarda la nueva"
+     ],
+     "e": "Tras los pings: if self.player.is_playing(): self.stop(current), para no mezclar el flujo de la sesión anterior. No cierra la sesión vieja: eso es cosa del control.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-34",
+     "q": "Ejercicio 3: verify_password usa un salt aleatorio de 8 bytes por usuario. ¿Qué aporta el salt?",
+     "o": [
+      "Dos contraseñas iguales dan digests distintos y no sirven tablas precalculadas",
+      "Hace que MD5 sea tan lento como bcrypt",
+      "Cifra la contraseña mientras viaja por TCP",
+      "Permite recuperar la contraseña original a partir del digest guardado en users.json"
+     ],
+     "e": "El salt no arregla que MD5 sea rápido ni que la contraseña viaje en claro (haría falta IceSSL). En producción se usaría bcrypt, scrypt, Argon2 o PBKDF2.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-35",
+     "q": "Ejercicio 4: ¿qué operaciones de la sesión renuevan el alquiler (llaman a touch())?",
+     "o": [
+      "renew(), open_stream() y get_chunk()",
+      "Todas, incluidas get_user_info() e is_alive()",
+      "Solo renew()",
+      "renew(), is_alive() y close_stream()"
+     ],
+     "e": "touch() aparece en renew, open_stream y get_chunk. is_alive y get_user_info no renuevan: una consulta no debe mantener viva la sesión.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-36",
+     "q": "Ejercicio 4: una sesión ha superado su plazo, pero el hilo revisor aún no ha pasado. El render invoca get_chunk(). ¿Qué ocurre?",
+     "o": [
+      "La destruye y lanza ObjectNotExistException",
+      "Devuelve el bloque y renueva, porque el objeto aún existe",
+      "Lanza StreamError, porque el flujo de una sesión caducada se cierra",
+      "Devuelve un bloque vacío para que el player termine la pista"
+     ],
+     "e": "touch() comprueba expired() antes de renovar. Si caducó, destroy() y raise Ice.ObjectNotExistException(): el cliente ve lo mismo que si el revisor ya la hubiera borrado.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-37",
+     "q": "Ejercicio 4: el periodo del revisor es max(0.05, min(session_timeout / 4, 5.0)). ¿Cada cuánto revisa con el valor por defecto SessionTimeoutSecs = 300?",
+     "o": [
+      "Cada 5 s",
+      "Cada 75 s",
+      "Cada 0,05 s",
+      "Cada 300 s, una vez por cada plazo completo de sesión"
+     ],
+     "e": "300/4 = 75, pero min(75, 5.0) = 5. Con plazos cortos de prueba (1 s) revisa cada 0,25 s, y nunca por debajo de 0,05 s.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-38",
+     "q": "reap_sessions hace:\n  with self.sessions_lock:\n      expired = [s for s in self.sessions.values() if s.expired()]\n  for session in expired:\n      session.destroy()\n¿Por qué destroy() se llama fuera del with?",
+     "o": [
+      "Porque destroy() acaba tomando sessions_lock, que no es reentrante",
+      "Porque destroy() es una invocación remota y no puede hacerse con un cerrojo tomado",
+      "Para que el revisor no destruya sesiones nuevas creadas mientras recorre la lista",
+      "Por eficiencia: el comportamiento sería el mismo dentro del with"
+     ],
+     "e": "sessions_lock es threading.Lock(). Si destroy() se llamara dentro, forget_session() intentaría tomarlo otra vez desde el mismo hilo: interbloqueo. Además así no se modifica el diccionario mientras se recorre.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-39",
+     "q": "¿Por qué el ejercicio 4 mide el plazo con time.monotonic() y no con time.time()?",
+     "o": [
+      "Porque monotonic no salta si se cambia la hora del sistema",
+      "Porque time.time() solo tiene resolución de segundos",
+      "Porque monotonic se sincroniza entre provider y render",
+      "Porque Ice exige monotonic para los timeouts de sus proxies"
+     ],
+     "e": "Un ajuste de NTP o un cambio manual de la hora podría caducar o alargar sesiones de golpe con time.time().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-40",
+     "q": "Ejercicio 4: is_valid_session(None) e is_valid_session(proxy_de_una_sesion_que_no_existe). ¿Qué devuelve cada una?",
+     "o": [
+      "BadReference(\"Null session\") y False",
+      "False en los dos casos",
+      "BadReference en los dos casos",
+      "False y, para la segunda, ObjectNotExistException"
+     ],
+     "e": "is_valid_session lanza BadReference si session es None; si no, busca la identidad en self.sessions y devuelve servant is not None and not servant.expired(). Nunca lanza ObjectNotExist.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-41",
+     "q": "renew_session_loop del render hace «while not self.renew_stop.wait(self.renew_secs):». ¿Cuándo es la primera renovación tras un bind?",
+     "o": [
+      "Como mucho renew_secs después del bind",
+      "Inmediatamente, dentro de bind_media_provider()",
+      "Justo después del bind, porque el hilo empieza por renovar",
+      "En el primer play(), que es cuando arranca el hilo"
+     ],
+     "e": "El hilo se arranca en el constructor del sirviente y renueva al final de cada espera. Si en ese momento self.session es None, hace continue.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-42",
+     "q": "Variación del ejercicio 4: SessionTimeoutSecs = 300 en el provider y SessionRenewSecs = 400 en el render. El render queda vinculado y parado. ¿Qué ocurre?",
+     "o": [
+      "La sesión caduca; en la siguiente renovación el render recibe ObjectNotExist y se desvincula",
+      "Nada: el hilo renovador mantiene viva la sesión indefinidamente",
+      "El provider rechaza el bind porque el periodo es mayor que el plazo",
+      "La sesión caduca y el render vuelve a autenticarse solo con el usuario y la contraseña guardados"
+     ],
+     "e": "Sin get_chunk nadie renueva durante 400 s. renew() lanza ObjectNotExistException y on_session_lost() pone session y provider a None. El render no tiene credenciales para reautenticarse.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-43",
+     "q": "Ejercicio 4: después de que on_session_lost() desvincule el render, el control invoca play(). ¿Qué excepción recibe?",
+     "o": [
+      "BadReference(\"No MediaProvider bound\")",
+      "BadReference(\"Session closed or expired\")",
+      "Ice.ObjectNotExistException",
+      "TrackError(\"No track loaded\")"
+     ],
+     "e": "on_session_lost pone self.provider = None, y play() empieza con ensure_provider_bound(), así que falla antes de usar la sesión.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-44",
+     "q": "on_session_lost(session) empieza con «if session is not self.session: return». ¿Qué caso cubre?",
+     "o": [
+      "Que el render se haya vinculado a otra sesión mientras caducaba la vieja",
+      "Que dos hilos renovadores detecten la misma caducidad",
+      "Que la sesión sea None porque el render nunca se vinculó",
+      "Que el provider se haya reiniciado y la sesión renovada tenga ahora otra identidad"
+     ],
+     "e": "El renovador captura session = self.session antes de invocar renew(). Si mientras tanto llegó un bind nuevo, la pérdida de la sesión vieja no debe desvincular la nueva.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-45",
+     "q": "Ejercicio 4: el renovador captura Ice.ObjectNotExistException y, aparte, Ice.LocalException. ¿Qué hace con un ConnectionRefusedException (provider caído momentáneamente)?",
+     "o": [
+      "Registra \"Could not renew session\" y sigue intentándolo",
+      "Desvincula el render, igual que con ObjectNotExist",
+      "Termina el hilo renovador para no saturar la red",
+      "Cierra la sesión remota con close()"
+     ],
+     "e": "Solo ObjectNotExist significa que la sesión ya no existe. Un fallo de red puede ser pasajero, y el siguiente intento podría funcionar si la sesión no ha caducado.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-46",
+     "q": "Ice: en el ejercicio 4, touch() hace raise Ice.ObjectNotExistException() dentro del sirviente de la sesión. Es una excepción local de Ice. ¿Qué recibe el render que invocó get_chunk()?",
+     "o": [
+      "ObjectNotExistException, porque esa excepción local sí se transmite",
+      "UnknownLocalException, como cualquier excepción local de un sirviente",
+      "StreamError, porque get_chunk no declara ObjectNotExist",
+      "UnknownUserException, porque no está en el throws de get_chunk"
+     ],
+     "e": "ObjectNotExist, FacetNotExist y OperationNotExist (RequestFailedException) se envían al cliente tal cual. Así el render ve lo mismo que si la sesión ya se hubiera borrado del adaptador.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-47",
+     "q": "¿Qué añade el Slice v4 respecto al v3?",
+     "o": [
+      "is_alive() y renew() en Session, e is_valid_session() en AuthManager",
+      "Una operación expire() que el provider invoca sobre el render",
+      "Un parámetro timeout en authenticate()",
+      "Una interfaz LeaseManager nueva, separada de AuthManager y con su propio objeto"
+     ],
+     "e": "Las tres son idempotent; is_valid_session(SecureStreamManager* session) declara BadReference. El plazo no viaja en el Slice: lo fija una propiedad del provider.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-48",
+     "q": "Patrón lease (alquiler) del ejercicio 4: ¿qué problema resuelve?",
+     "o": [
+      "Liberar sesiones de clientes caídos sin detectar su caída",
+      "Limitar cuántas sesiones puede abrir un mismo usuario a la vez en cada provider",
+      "Repartir las sesiones entre varios providers",
+      "Evitar que dos renders compartan la misma sesión"
+     ],
+     "e": "El servidor concede la sesión por un plazo y el cliente la renueva. Si deja de renovar, el servidor la libera con solo mirar su reloj local.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-49",
+     "q": "¿Por qué el provider revisa las sesiones con un hilo propio en vez de comprobarlas al recibir invocaciones?",
+     "o": [
+      "Porque una sesión abandonada no recibe invocaciones",
+      "Porque Ice no permite consultar la hora dentro de un sirviente",
+      "Para no bloquear el único hilo del pool del adaptador",
+      "Porque el hilo de Ice no puede quitar objetos del adaptador"
+     ],
+     "e": "Aun así, touch() también comprueba la caducidad al recibir una invocación: las dos comprobaciones se complementan.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-50",
+     "q": "¿Por qué el render no puede renovar la sesión desde bind_media_provider()?",
+     "o": [
+      "Porque esa invocación termina enseguida",
+      "Porque bind_media_provider es idempotent y una operación idempotent no puede tener efectos",
+      "Porque el render no conoce el plazo de la sesión",
+      "Porque solo el control tiene permiso para renovar"
+     ],
+     "e": "Por eso el render arranca renew_session_loop en su constructor; el hilo no hace nada mientras self.session sea None.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-51",
+     "q": "Plazo 300 s y renovación 60 s. Un render reproduce una pista, pero su hilo renovador está roto. ¿Caduca la sesión?",
+     "o": [
+      "No mientras reproduce; sí si luego queda parado",
+      "Sí, a los 300 s, aunque esté reproduciendo",
+      "No, nunca: un render vinculado no caduca",
+      "Sí, a los 60 s, porque falla la primera renovación del hilo y el provider la cierra"
+     ],
+     "e": "get_chunk llama a touch(). Un render parado ya no pide bloques: sin el hilo renovador, nadie renueva.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-52",
+     "q": "Con SessionTimeoutSecs = 1, un cliente llama a get_user_info() cada 0,5 s y a nada más. ¿Qué pasa con la sesión?",
+     "o": [
+      "Caduca: get_user_info no renueva el alquiler",
+      "Sobrevive: cualquier invocación renueva",
+      "Sobrevive solo si el render está vinculado a ella",
+      "Caduca la primera vez y get_user_info la renueva desde cero"
+     ],
+     "e": "Es una de las pruebas de test_lease.py (test_get_user_info_does_not_renew). Solo renew, open_stream y get_chunk llaman a touch().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-53",
+     "q": "Ejercicio 4: se invoca is_alive() sobre una sesión que el revisor ya destruyó. ¿Qué recibe el cliente?",
+     "o": [
+      "ObjectNotExistException: el objeto ya no está en el adaptador",
+      "False, porque is_alive informa de la caducidad",
+      "BadReference(\"Null session\")",
+      "True, porque is_alive no comprueba el plazo"
+     ],
+     "e": "is_alive() devuelve False solo en el intervalo en que la sesión caducó pero aún existe. Para no tener que capturar ObjectNotExist está is_valid_session en el provider.",
+     "g": "4"
     },
     {
      "id": "lab-p2-54",
+     "q": "destroy() empieza con «if self.closed and self.identity is None: return». ¿Qué caso cubre?",
+     "o": [
+      "Que se destruya dos veces (revisor y touch, o close y revisor) sin errores",
+      "Que se destruya una sesión que nunca llegó a autenticarse",
+      "Que el render intente renovar una sesión cerrada",
+      "Que el provider se apague mientras quedan sesiones abiertas de algún usuario"
+     ],
+     "e": "Al final de destroy() se pone self.identity = None. Una segunda llamada encuentra closed = True e identity = None y retorna sin volver a quitarla del adaptador.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-55",
+     "q": "destroy() captura Ice.NotRegisteredException e Ice.ObjectAdapterDeactivatedException al hacer adapter.remove(). ¿Cuándo aparece la segunda?",
+     "o": [
+      "Si el revisor destruye una sesión mientras el provider se apaga",
+      "Cuando el render renueva una sesión que ya caducó",
+      "Cuando dos usuarios cierran sus sesiones a la vez",
+      "Cuando la sesión se creó con add() en lugar de addWithUUID()"
+     ],
+     "e": "Al apagarse, el adaptador se desactiva y remove() falla. El revisor es un hilo propio y puede seguir hasta que shutdown() lo para.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-56",
+     "q": "Ejercicio 4: en authenticate(), tras addWithUUID, se hace servant.identity = proxy.ice_getIdentity() y se añade a self.sessions bajo sessions_lock. ¿Para qué guarda la sesión su adaptador y su identidad?",
+     "o": [
+      "Para que el revisor pueda destruirla fuera de una invocación, sin current",
+      "Para que el render pueda pedir la identidad con get_user_info()",
+      "Para que is_alive() compruebe que el proxy del cliente coincide",
+      "Para poder migrar la sesión a otro adaptador del mismo provider si el proceso se reinicia"
+     ],
+     "e": "En el ejercicio 3, close() usaba current.adapter.remove(current.id). El revisor no tiene current, así que la sesión guarda su adaptador e identidad.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-57",
+     "q": "En main() del provider: session_timeout = float(getPropertyWithDefault('Spotifice.MediaProvider.SessionTimeoutSecs', '300')). Variación: provider.config pone SessionTimeoutSecs = 5m. ¿Qué ocurre?",
+     "o": [
+      "El provider no arranca: float('5m') lanza ValueError",
+      "Las sesiones duran 5 minutos",
+      "Se usa el valor por defecto de 300 s",
+      "Las sesiones duran 5 segundos y se ignora la m"
+     ],
+     "e": "La propiedad se lee como texto y se convierte con float(). Un valor no numérico rompe main() antes de crear el sirviente.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-58",
+     "q": "Con SessionTimeoutSecs = 0.1, ¿cada cuánto revisa el hilo del provider?",
+     "o": [
+      "Cada 0,05 s, el mínimo",
+      "Cada 0,025 s (plazo / 4)",
+      "Cada 5 s",
+      "Cada 0,1 s, igual que el plazo configurado para las sesiones"
+     ],
+     "e": "max(0.05, min(0.1 / 4, 5.0)) = max(0.05, 0.025) = 0.05. El mínimo evita un bucle que consuma CPU.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-59",
+     "q": "Variación del ejercicio 4: el revisor usa time.time() y alguien adelanta una hora el reloj del sistema. ¿Qué pasa?",
+     "o": [
+      "Todas las sesiones caducan de golpe en la siguiente revisión",
+      "Nada: time.time() no depende del reloj del sistema",
+      "Las sesiones duran una hora más",
+      "Solo caducan las sesiones que no están reproduciendo en ese momento"
+     ],
+     "e": "monotonic() - last_renewal mediría lo mismo, pero con time.time() la diferencia salta una hora y supera cualquier plazo. Por eso la solución usa monotonic().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-60",
+     "q": "on_session_lost() pone self.session = None y self.provider = None antes de llamar a self.player.stop(). ¿Por qué no llama a self.stop(current)?",
+     "o": [
+      "stop() intentaría cerrar el flujo en una sesión que ya no existe",
+      "Porque on_session_lost no tiene cerrojo y stop() sí",
+      "Porque stop() lanzaría BadReference sin provider",
+      "Porque self.stop() desvincularía también al control"
+     ],
+     "e": "Se ejecuta en el hilo renovador, sin current, y la sesión remota ya no existe. Basta con parar el player local.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-61",
+     "q": "Ejercicio 4: play() del render recibe ObjectNotExistException de session.open_stream(). ¿Qué hace?",
+     "o": [
+      "Se desvincula y lanza BadReference",
+      "Reintenta open_stream con una sesión nueva",
+      "Propaga ObjectNotExistException al control",
+      "Lanza StreamError y sigue vinculado a esa sesión hasta que el control haga unbind"
+     ],
+     "e": "Igual que el renovador: al descubrir que la sesión no existe, el render se desvincula solo. El control tendrá que autenticarse otra vez.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-62",
+     "q": "¿Qué relación conviene entre Spotifice.MediaRender.SessionRenewSecs y Spotifice.MediaProvider.SessionTimeoutSecs?",
+     "o": [
+      "Renovar varias veces por plazo (por ejemplo 60 s frente a 300 s)",
+      "Que sean iguales, para renovar justo al caducar",
+      "Que la renovación sea mayor, para no saturar al provider",
+      "Da igual: el render nunca necesita renovar si hace streaming"
+     ],
+     "e": "Así una renovación retrasada o perdida no hace caducar la sesión. Los valores por defecto son 60 y 300; las pruebas usan 0,3 y 1.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-63",
+     "q": "Las pruebas del ejercicio 4 usan wait_for(condition, timeout) en vez de un sleep() fijo. ¿Por qué?",
+     "o": [
+      "Terminan en cuanto se cumple la condición, sin esperas largas ni frágiles",
+      "Porque sleep() bloquea el hilo revisor del provider",
+      "Porque unittest no permite sleep()",
+      "Para que el plazo de la sesión se mida con la hora del sistema y no con monotonic"
+     ],
+     "e": "Con plazo 1 s y renovación 0,3 s, la espera acotada es rápida cuando todo va bien y aun así tiene un límite si algo falla.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-64",
+     "q": "En las pruebas del ejercicio 4, un render vinculado y parado y otro desvinculado tienen sesiones con plazo de 1 s. ¿Qué se espera de cada una?",
+     "o": [
+      "La del vinculado sobrevive; la del desvinculado caduca",
+      "Las dos caducan, porque ninguno reproduce",
+      "Las dos sobreviven, porque el hilo renovador siempre corre",
+      "La del vinculado caduca y la otra sobrevive"
+     ],
+     "e": "El renovador solo renueva self.session; tras unbind es None y hace continue. Son test_bound_stopped_render_keeps_session_alive y test_unbound_render_lets_session_expire.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-65",
+     "q": "Ejercicio 4: el control cierra con close() una sesión que ya había caducado y destruido el revisor. ¿Qué recibe?",
+     "o": [
+      "ObjectNotExistException: el objeto ya no existe",
+      "Nada: cerrar una sesión caducada es lo mismo que close()",
+      "AuthError, porque la sesión caducada ya no pertenece al usuario",
+      "False, porque close() devuelve si la sesión estaba viva"
+     ],
+     "e": "Caducar y cerrar tienen el mismo efecto en el provider (destroy). Pero una vez quitada del adaptador, cualquier invocación sobre su proxy da ObjectNotExist.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-66",
+     "q": "Ejercicio 4: is_valid_session() de un proxy de sesión que se cerró con close(). ¿Qué devuelve?",
+     "o": [
+      "False: ya no está en el registro",
+      "True hasta que pase el revisor",
+      "Lanza ObjectNotExistException",
+      "Lanza BadReference(\"Null session\")"
+     ],
+     "e": "destroy() llama a forget_session(), que hace pop del diccionario sessions. Es la prueba test_closed_session_is_not_valid.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-67",
+     "q": "Ejercicio 5: find_track(track_id, listener) en un provider que NO tiene la pista. ¿Qué hace?",
+     "o": [
+      "Retorna sin responder ni registrar nada",
+      "Invoca track_found(None, None) para indicar que no la tiene",
+      "Lanza TrackError, que IceStorm devuelve al control",
+      "Responde con track_found(None, su_proxy) y un aviso en el log"
+     ],
+     "e": "track = self.tracks.get(track_id); if track is None: return. No tener la pista es no responder, y el buscador no puede distinguirlo de una respuesta que tarda.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-68",
+     "q": "Ejercicio 5: antes de responder, find_track hace listener.ice_timeout(1000) e ice_isA('::Spotifice::MediaFinderListener'). ¿Qué pasa si el listener es un proxy a un objeto de otro tipo?",
+     "o": [
+      "No responde y deja un aviso en el log",
+      "Invoca track_found igualmente y captura el OperationNotExistException",
+      "Lanza BadReference a IceStorm, que se da de baja del topic",
+      "Se bloquea hasta que venza el timeout de 1000 ms"
+     ],
+     "e": "Si ice_isA devuelve False, se registra el aviso y return. Cualquier Ice.Exception (inalcanzable, timeout) se captura para que un listener roto no bloquee al provider.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-69",
+     "q": "En find_track el provider se responde con myself = MediaProviderPrx.uncheckedCast(current.adapter.createProxy(current.id)). ¿Por qué no con un proxy leído de la configuración?",
+     "o": [
+      "Porque refleja los endpoints reales del objeto invocado",
+      "Porque la configuración del provider no tiene ninguna propiedad Proxy",
+      "Porque createProxy devuelve un proxy oneway, más rápido",
+      "Porque uncheckedCast solo admite proxies creados por el adaptador"
+     ],
+     "e": "createProxy(current.id) da la identidad y los endpoints publicados por el adaptador (o el adapter id bajo IceGrid). No duplica configuración que podría estar mal, como «-p 10000» sin host.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-70",
+     "q": "En get_topic() del ejercicio 5, si topic_manager.create(name) lanza IceStorm.TopicExists, ¿qué hace?",
+     "o": [
+      "Vuelve a hacer retrieve(name): otro proceso lo creó a la vez",
+      "Lanza la excepción y el provider termina",
+      "Crea un topic con otro nombre, añadiendo un sufijo aleatorio para no chocar con el existente",
+      "Devuelve None y desactiva la búsqueda"
+     ],
+     "e": "El patrón es retrieve → NoSuchTopic → create → TopicExists → retrieve. Cubre la carrera en la que dos providers arrancan a la vez.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-71",
+     "q": "Ejercicio 5: en provider.config falta IceStorm.TopicManager.Proxy. ¿Qué hace el provider?",
+     "o": [
+      "Arranca sin búsqueda, con el aviso \"track search disabled\"",
+      "Usa IceStorm/TopicManager:tcp -p 5000 por defecto",
+      "No arranca: el topic es obligatorio en el ejercicio 5",
+      "Arranca y reintenta conectarse a IceStorm cada 15 s hasta que el servicio esté disponible"
+     ],
+     "e": "get_topic usa getProperty (sin valor por defecto). Si está vacía, devuelve None, y main() no se suscribe. Así las pruebas que no usan IceStorm no dependen de él.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-72",
+     "q": "Ejercicio 5: el provider se suscribe con topic.subscribeAndGetPublisher({}, proxy) al arrancar. ¿Qué hace si lanza IceStorm.AlreadySubscribed (por ejemplo, tras un reinicio sin baja)?",
+     "o": [
+      "La ignora (pass) y sigue: ya está suscrito",
+      "Hace unsubscribe y se vuelve a suscribir",
+      "Termina con un error, porque IceStorm tiene otra suscripción",
+      "Crea un topic nuevo para evitar el duplicado"
+     ],
+     "e": "La solución captura AlreadySubscribed con pass. Al terminar, tras el bucle principal, hace topic.unsubscribe(proxy).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-73",
+     "q": "MediaControl del ejercicio 5 hace adapter.activate() ANTES de finder.find_track(...). Variación: si se activara después, ¿qué pasaría?",
+     "o": [
+      "Las respuestas inmediatas fallarían en el provider y se perderían",
+      "Nada: IceStorm guarda las respuestas hasta que el adaptador se active",
+      "find_track lanzaría NoEndpointException en el control",
+      "El listener recibiría las respuestas dos veces"
+     ],
+     "e": "track_found va directamente del provider al listener, no por IceStorm. Si el adaptador no está activo, la conexión falla; el provider captura la excepción y la respuesta se pierde.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-74",
+     "q": "MediaControl del ejercicio 5: tras servant.found.wait(3), ¿qué hace antes de usar los resultados?",
+     "o": [
+      "Espera 0,2 s más y usa results[0]",
+      "Espera los 3 s completos y elige el provider con más pistas",
+      "Usa el último resultado recibido, que es el más reciente",
+      "Invoca ice_ping sobre cada provider y se queda con el más rápido"
+     ],
+     "e": "found es un Event que se activa con la primera respuesta. El margen de 0,2 s deja llegar otras, pero el control usa la primera (results[0]).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-75",
+     "q": "¿Por qué MediaFinderListenerI protege self.results con un Lock y usa un Event?",
+     "o": [
+      "Porque track_found llega en otros hilos y quizá varias veces",
+      "Porque IceStorm entrega los eventos en orden inverso",
+      "Para impedir que dos providers respondan a la vez a la misma búsqueda del control",
+      "Porque el Event sustituye al timeout de 1000 ms del provider"
+     ],
+     "e": "Las respuestas llegan en el pool del adaptador del control, en paralelo con el hilo principal que espera. El Event despierta al hilo principal y el Lock protege la lista.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-76",
+     "q": "En el ejercicio 5, ¿cómo conoce el provider la dirección del listener del control, que usa Endpoints = tcp (puerto aleatorio) y addWithUUID?",
+     "o": [
+      "El proxy del listener viaja como parámetro de find_track",
+      "Lo consulta en IceStorm con getSubscribers()",
+      "Lo lee de la propiedad Spotifice.MediaControl.Proxy",
+      "El control se suscribe al topic y el provider lo encuentra allí"
+     ],
+     "e": "Es un callback: ni el puerto ni la identidad tienen que ser conocidos. El listener no está suscrito al topic, recibe invocaciones directas.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-77",
+     "q": "Ice: find_track(track_id, listener) se invoca sobre el publicador de IceStorm. Si un provider eleva una excepción al procesarla, ¿la recibe el control?",
+     "o": [
+      "No: el publicador no espera resultados",
+      "Sí, IceStorm la reenvía al publicador como UnknownUserException",
+      "Sí, como la primera excepción de todos los suscriptores",
+      "Solo si el control usa checkedCast sobre el publicador"
+     ],
+     "e": "Para el control, la invocación termina al llegar a IceStorm. Por eso find_track es void y sin excepciones, y los providers capturan sus propios errores.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-78",
      "q": "Ice: el control pasa un proxy como parámetro (bind_media_provider(provider) o find_track(id, listener)). ¿Qué viaja realmente?",
      "o": [
       "La referencia: identidad, modo y endpoints o adapter id",
@@ -1235,32 +1576,35 @@
       "Solo la identidad; el receptor busca los endpoints en el registry",
       "La conexión abierta del emisor, que el receptor reutiliza"
      ],
-     "e": "El receptor obtiene un proxy equivalente y abre su propia conexión. Ajustes locales como LocatorCacheTimeout o ConnectionCached no viajan, como se vio en el ejercicio 7."
+     "e": "El receptor obtiene un proxy equivalente y abre su propia conexión. Ajustes locales como LocatorCacheTimeout o ConnectionCached no viajan, como se vio en el ejercicio 7.",
+     "g": "5"
     },
     {
-     "id": "lab-p2-55",
+     "id": "lab-p2-79",
      "q": "Ice: ¿por qué el publicador de un topic se convierte con MediaFinderPrx.uncheckedCast(topic.getPublisher()) y no con checkedCast?",
      "o": [
-      "No es un MediaFinder: es un objeto de IceStorm que reenvía las invocaciones",
+      "Porque no es un MediaFinder, sino un objeto de IceStorm",
       "Porque checkedCast no existe para proxies de IceStorm",
       "Porque uncheckedCast se suscribe al topic automáticamente",
       "Para que el publicador compruebe el tipo en cada invocación"
      ],
-     "e": "checkedCast haría una invocación remota ice_isA a un objeto que no implementa el tipo. uncheckedCast solo cambia el tipo estático del proxy, sin comunicarse."
+     "e": "checkedCast haría una invocación remota ice_isA a un objeto que no implementa el tipo. uncheckedCast solo cambia el tipo estático del proxy, sin comunicarse.",
+     "g": "5"
     },
     {
-     "id": "lab-p2-56",
+     "id": "lab-p2-80",
      "q": "Ice: en el ejercicio 5 el control usa MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant)). ¿Por qué ahí basta uncheckedCast?",
      "o": [
-      "Porque el sirviente es local y se sabe que implementa MediaFinderListener",
+      "Porque el sirviente es local y su tipo se conoce",
       "Porque addWithUUID ya devuelve un proxy oneway",
       "Porque checkedCast fallaría con el adaptador aún sin activar",
       "Porque el provider hará después el checkedCast al recibirlo"
      ],
-     "e": "addWithUUID devuelve un ObjectPrx genérico; el tipo se conoce porque el sirviente lo acabamos de crear. Hacer una invocación remota para comprobarlo sería inútil."
+     "e": "addWithUUID devuelve un ObjectPrx genérico; el tipo se conoce porque el sirviente lo acabamos de crear. Hacer una invocación remota para comprobarlo sería inútil.",
+     "g": "5"
     },
     {
-     "id": "lab-p2-57",
+     "id": "lab-p2-81",
      "q": "Ice: en find_track el provider llama a listener.ice_timeout(1000) antes de ice_isA y track_found. ¿Qué evita?",
      "o": [
       "Que un listener que no responde bloquee al provider sin límite",
@@ -1268,18 +1612,2169 @@
       "Que el listener reciba la respuesta antes de 1000 ms",
       "Que el control cierre su adaptador antes de recibir la respuesta"
      ],
-     "e": "Sin plazo, una invocación a una máquina que no contesta puede tardar mucho. Si vence, Ice eleva una excepción de timeout, que el provider captura como Ice.Exception."
+     "e": "Sin plazo, una invocación a una máquina que no contesta puede tardar mucho. Si vence, Ice eleva una excepción de timeout, que el provider captura como Ice.Exception.",
+     "g": "5"
     },
     {
-     "id": "lab-p2-58",
+     "id": "lab-p2-82",
+     "q": "Slice v5: interface MediaProvider extends MusicLibrary, StreamManager, MediaFinder. ¿Qué proxy usa el provider para suscribirse al topic?",
+     "o": [
+      "Su propio proxy de MediaProvider",
+      "Un proxy nuevo creado con addWithUUID solo para la búsqueda",
+      "El del publicador",
+      "El proxy del listener del control, que recibe así las búsquedas"
+     ],
+     "e": "main() hace topic.subscribeAndGetPublisher({}, proxy) con el proxy devuelto por adapter.add(). IceStorm invoca find_track sobre ese objeto.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-83",
+     "q": "Slice v5: ¿por qué hay una declaración adelantada «interface MediaProvider;» antes de MediaFinderListener?",
+     "o": [
+      "Porque track_found usa MediaProvider*, definido después",
+      "Para que MediaFinderListener herede de MediaProvider",
+      "Para poder suscribir el provider al topic",
+      "Porque IceStorm solo admite interfaces declaradas por adelantado"
+     ],
+     "e": "MediaProvider extiende MediaFinder, que usa MediaFinderListener, que a su vez usa MediaProvider*: la declaración adelantada rompe el ciclo.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-84",
+     "q": "Ejercicio 5: ¿qué es un callback en Ice y qué necesita el cliente que lo usa?",
+     "o": [
+      "Pasar un proxy a un objeto propio; el cliente necesita un adaptador activo",
+      "Una invocación oneway; el cliente necesita un topic",
+      "Un valor de retorno diferido; el cliente necesita AMI",
+      "Una excepción que el servidor eleva más tarde en el cliente, cuando la invocación ya terminó"
+     ],
+     "e": "MediaControl pasa a ser también servidor: crea Spotifice.MediaControlAdapter, registra el listener y lo activa antes de publicar.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-85",
+     "q": "Ejercicio 5: la búsqueda no recibe ninguna respuesta. ¿Puede saber el control que ningún provider tiene la pista?",
+     "o": [
+      "No: es indistinguible de respuestas que aún no han llegado",
+      "Sí: IceStorm devuelve el número de suscriptores que respondieron",
+      "Sí: cada provider sin la pista responde con track_found(None, None)",
+      "Sí: find_track lanza TrackError cuando ningún suscriptor tiene la pista"
+     ],
+     "e": "Por eso el control decide un criterio de fin: la primera respuesta con un plazo máximo (SEARCH_TIMEOUT_SECS = 3).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-86",
+     "q": "Ejercicio 5: cuando finder.find_track(...) retorna en el control, ¿han recibido ya la búsqueda los providers?",
+     "o": [
+      "No necesariamente: IceStorm entrega de forma asíncrona",
+      "Sí: el publicador espera a que todos los suscriptores respondan",
+      "Sí, pero solo los providers del mismo nodo",
+      "No: IceStorm acumula las búsquedas y las entrega cada 15 s"
+     ],
+     "e": "La invocación al publicador termina al llegar a IceStorm, que reparte el evento por su cuenta. Las respuestas llegan después al listener.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-87",
+     "q": "Ejercicio 5: un provider arranca justo después de que el control publique la búsqueda. ¿Recibe ese find_track?",
+     "o": [
+      "No: IceStorm no guarda los eventos",
+      "Sí: IceStorm le entrega las búsquedas pendientes al suscribirse",
+      "Sí, con persistencia LMDB",
+      "Solo si el control repite la búsqueda con el mismo listener"
+     ],
+     "e": "IceStorm desacopla en espacio (el publicador no conoce a los suscriptores), pero no guarda eventos para quien se suscribe después.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-88",
+     "q": "Ejercicio 5: en get_finder() del control, el topic no existe todavía (no ha arrancado ningún provider). ¿Qué hace y qué pasa con la búsqueda?",
+     "o": [
+      "Lo crea, pero la búsqueda no llega a nadie",
+      "Lanza NoSuchTopic y el control termina",
+      "Espera a que un provider cree el topic",
+      "Lo crea y IceStorm guarda la búsqueda hasta que se suscriba alguien"
+     ],
+     "e": "retrieve → NoSuchTopic → create. Publicar en un topic sin suscriptores es válido, pero nadie responde: el control imprime \"Track ... not found\".",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-89",
+     "q": "¿Qué arranca «make run-icestorm» en el ejercicio 5?",
+     "o": [
+      "icebox con icebox.config, que carga IceStorm",
+      "icestormadmin con el topic FinderTopic ya creado",
+      "Un icegridnode con IceStorm como servidor de la aplicación",
+      "icestorm --Ice.Config=icestorm.config, un ejecutable independiente de IceBox"
+     ],
+     "e": "IceStorm es un servicio IceBox: IceBox.Service.IceStorm=IceStormService,37:createIceStorm --Ice.Config=icestorm.config. Guarda los topics en IceStorm.LMDB.Path = db.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-90",
+     "q": "En icestorm.config hay IceStorm.TopicManager.Endpoints = tcp -p 5000 e IceStorm.Publish.Endpoints = tcp. ¿Para qué sirve cada uno?",
+     "o": [
+      "El primero gestiona topics; el segundo recibe los eventos",
+      "El primero, para los suscriptores; el segundo, para icestormadmin",
+      "Los dos sirven para lo mismo; el segundo es un respaldo",
+      "El primero, para publicar; el segundo, para entregar a los suscriptores"
+     ],
+     "e": "Los clientes contactan con el TopicManager (retrieve, create) en un puerto conocido. Los proxies que devuelve getPublisher() apuntan a los endpoints de publicación.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-91",
+     "q": "Ejercicio 5: dos providers tienen la pista buscada y un tercero no. ¿Qué recibe el listener?",
+     "o": [
+      "Dos track_found, cada uno con el proxy de su provider",
+      "Uno solo: IceStorm descarta las respuestas duplicadas",
+      "Tres: el que no la tiene responde con TrackInfo vacío",
+      "Uno, del provider que se suscribió primero"
+     ],
+     "e": "Es la prueba test_two_providers_only_owners_answer. El control usa results[0], la primera en llegar.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-92",
+     "q": "Las pruebas del ejercicio 5 lanzan un icebox privado por prueba, con base de datos temporal y un puerto libre. ¿Por qué?",
+     "o": [
+      "Para que cada prueba empiece sin topics heredados",
+      "Porque IceStorm no admite más de un topic por proceso",
+      "Porque el 5000 está reservado",
+      "Para medir el tiempo de arranque de IceStorm en cada prueba"
+     ],
+     "e": "icestorm_server.py usa free_port() y TemporaryDirectory para IceStorm.LMDB.Path, y espera a que el puerto acepte conexiones antes de seguir.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-93",
+     "q": "Ejercicio 5: tras recibir track_found(track, provider), ¿qué proxy pasa el control a render.bind_media_provider()?",
+     "o": [
+      "El provider que llegó en track_found",
+      "El de Spotifice.MediaProvider.Proxy de control.config",
+      "El publicador del topic, que llega a todos los providers",
+      "Un proxy indirecto al grupo de providers"
+     ],
+     "e": "El control solo usa Spotifice.MediaProvider.Proxy para elegir un id de pista en la demo cuando no se le pasa uno por la línea de órdenes.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-94",
+     "q": "Ejercicio 5: el control crea su adaptador con Spotifice.MediaControlAdapter.Endpoints = tcp, sin puerto. ¿Es un problema para los providers?",
+     "o": [
+      "No: el puerto viaja en el proxy del listener",
+      "Sí: los providers necesitan un puerto fijo para responder",
+      "Sí, salvo que el listener se suscriba al topic",
+      "No, porque las respuestas pasan por IceStorm"
+     ],
+     "e": "Ni el puerto ni la identidad (addWithUUID) tienen que conocerse de antemano: el proxy del listener se pasa como parámetro.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-95",
+     "q": "Ejercicio 5: un provider recibe un listener inalcanzable. Después llega otra búsqueda con un listener correcto. ¿Qué ocurre?",
+     "o": [
+      "La primera falla con un aviso; la segunda se responde",
+      "El provider se da de baja del topic tras el primer fallo",
+      "La segunda también falla, porque la conexión quedó rota",
+      "El provider se bloquea esperando al primer listener"
+     ],
+     "e": "Es test_bad_listener_does_not_break_provider: el try de find_track captura Ice.Exception, y ice_timeout(1000) limita la espera.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-96",
+     "q": "Ejercicio 5: ¿qué desacoplamiento proporciona IceStorm entre el control y los providers?",
+     "o": [
+      "En espacio: el publicador no sabe quiénes ni cuántos son los suscriptores",
+      "En tiempo: los eventos esperan a los suscriptores que arranquen después",
+      "En tiempo y en espacio, porque guarda los eventos en LMDB",
+      "Ninguno: el control tiene que conocer los proxies de los providers"
+     ],
+     "e": "IceStorm guarda en LMDB los topics y las suscripciones, no los eventos. Sin IceStorm, el control tendría que conocer y consultar a cada provider.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-97",
+     "q": "Ejercicio 5: el provider arranca sin IceStorm configurado. ¿Siguen funcionando el resto de sus operaciones?",
+     "o": [
+      "Sí: catálogo y streaming funcionan; solo no recibe búsquedas",
+      "No: main() aborta porque no puede suscribirse",
+      "Sí, pero find_track lanza una excepción al invocarlo directamente",
+      "No: el adaptador no se activa hasta que IceStorm responda"
+     ],
+     "e": "Es test_provider_works_without_icestorm. Así las pruebas del proyecto base no dependen de tener IceStorm en marcha.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-98",
+     "q": "Ejercicio 6: Announcer.run() hace «server_up(self.proxy)» y luego «if self.stopped.wait(self.interval): break». ¿Cuándo se publica el primer server_up?",
+     "o": [
+      "Nada más arrancar el hilo, antes de la primera espera",
+      "Tras el primer intervalo de 15 s",
+      "Cuando el directorio se suscribe al topic",
+      "Cuando llega la primera invocación remota al servidor que se anuncia"
+     ],
+     "e": "El bucle publica y después espera. stop() hace stopped.set(), join(2) y un único server_down(self.proxy).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-99",
+     "q": "MediaDirectoryI.server_down hace:\n  removed = self.providers.pop(key, None) or self.renders.pop(key, None)\nUn provider y un render comparten por error la identidad «foo» y los dos están en el directorio. Llega server_down del render. ¿Qué ocurre?",
+     "o": [
+      "Se elimina el provider «foo» y el render sigue en la lista",
+      "Se eliminan los dos, porque comparten clave",
+      "Se elimina solo el render, porque el proxy del anuncio es de tipo render",
+      "No se elimina nada, porque la clave está duplicada"
+     ],
+     "e": "server_down no comprueba el tipo: el or hace primero el pop de providers y, como devuelve un proxy (verdadero), no evalúa el de renders. Las identidades deben ser únicas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-100",
+     "q": "Ejercicio 6: un provider anuncia server_up cada 15 s durante una hora. ¿Cuántas entradas tiene en get_media_providers()?",
+     "o": [
+      "Una: el diccionario se indexa por id2str(identidad)",
+      "240, una por anuncio, hasta que el directorio purgue las viejas",
+      "Una por cada conexión distinta que haya usado",
+      "Dos: la del primer anuncio y la del último"
+     ],
+     "e": "table[key] = typed sobrescribe la entrada. El directorio solo registra \"Server up\" en el log la primera vez (is_new).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-101",
+     "q": "Ejercicio 6: llega un server_up con un proxy inalcanzable (el servidor murió justo después de anunciarse). ¿Qué hace el directorio?",
+     "o": [
+      "Lo ignora con un aviso \"unreachable\" y sigue atendiendo",
+      "Lo guarda y lo marca como inactivo",
+      "Lanza la excepción a IceStorm, que reintenta la entrega",
+      "Lo añade a las dos listas hasta que pueda averiguar su tipo con ice_isA"
+     ],
+     "e": "server_up hace ice_timeout(1000).ice_isA(...) dentro de un try; cualquier Ice.Exception hace return con un aviso. Solo se guardan los proxies cuyo tipo se ha comprobado.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-102",
+     "q": "Ejercicio 6: un provider muere con kill -9. ¿Qué devuelve después get_media_providers()?",
+     "o": [
+      "Sigue incluyéndolo: nunca envió server_down y no hay caducidad",
+      "Ya no lo incluye: IceStorm notifica la baja del publicador",
+      "Lo incluye solo hasta el siguiente intervalo de 15 s, cuando falta su anuncio",
+      "Lanza una excepción hasta que el provider vuelva"
+     ],
+     "e": "El directorio de la solución no purga entradas. El control podría elegir un provider muerto y fallar al invocarlo. La mejora sería guardar la hora del último anuncio y purgar tras varios intervalos.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-103",
+     "q": "MediaControl del ejercicio 6 invoca render.stop() justo antes de load_track() y play(). ¿Para qué?",
+     "o": [
+      "Para que play() no lance \"Already playing\"",
+      "Porque load_track() exige el render en STOPPED en el Slice v6",
+      "Para que el directorio sepa que el render está libre",
+      "Para cerrar la sesión anterior del render con el provider"
+     ],
+     "e": "Si el render estaba sonando, keep_playing_state mantendría la reproducción tras load_track y el play() siguiente lanzaría PlayerError(\"Already playing\").",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-104",
+     "q": "MediaControl del ejercicio 6: wait_for_servers(query, what, timeout=RETRY_SECS, interval=1). ¿Qué hace si el directorio devuelve una lista vacía?",
+     "o": [
+      "Reintenta cada 1 s hasta 20 s y, si sigue vacía, la devuelve",
+      "Lanza RuntimeError en el primer intento",
+      "Espera un intervalo de anuncio (15 s) y lo intenta una sola vez más",
+      "Se suscribe al topic de descubrimiento para recibir los anuncios"
+     ],
+     "e": "Los anuncios son periódicos y el directorio puede no conocer aún a nadie. Si al final no hay providers o renders, el control imprime \"Giving up\" y termina.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-105",
+     "q": "media_directory.py: si directory.config no define Spotifice.MediaDirectoryAdapter.Endpoints, ¿qué hace main()?",
+     "o": [
+      "Le asigna «tcp -p 10002» con setProperty",
+      "Crea el adaptador con un puerto aleatorio",
+      "Termina con InitializationException",
+      "Lee el puerto de Spotifice.MediaDirectory.Proxy"
+     ],
+     "e": "main() hace properties.setProperty('Spotifice.MediaDirectoryAdapter.Endpoints', 'tcp -p 10002') si la propiedad está vacía. La identidad por defecto es 'directory'.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-106",
+     "q": "En los ejercicios 5 y 6, ¿quién publica y quién está suscrito al topic?",
+     "o": [
+      "Ej. 5: publica el control. Ej. 6: publican providers y renders",
+      "Ej. 5: publican los providers y se suscribe el control. Ej. 6: publica el directorio y se suscriben providers y renders",
+      "En los dos ejercicios publican los providers y se suscribe al topic quien hace la consulta",
+      "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
+     ],
+     "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-107",
      "q": "Ice: en el directorio (ej. 6), server_up recibe un Object* y hace ice_isA('::Spotifice::MediaProvider'). ¿Qué tipo tiene el proxy que guarda?",
      "o": [
-      "MediaProviderPrx, obtenido con uncheckedCast tras comprobar el tipo",
+      "MediaProviderPrx, con uncheckedCast tras ice_isA",
       "ObjectPrx: el directorio devuelve proxies sin tipo",
       "MediaProviderPrx, obtenido con un segundo checkedCast",
       "Un proxy directo nuevo creado con createProxy"
      ],
-     "e": "ice_isA ya hizo la comprobación remota; después un uncheckedCast local da el tipo sin repetir la invocación. Las operaciones del Directory devuelven secuencias tipadas."
+     "e": "ice_isA ya hizo la comprobación remota; después un uncheckedCast local da el tipo sin repetir la invocación. Las operaciones del Directory devuelven secuencias tipadas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-108",
+     "q": "¿Qué añade el Slice v6?",
+     "o": [
+      "AnnounceListener, Directory y MediaDirectory, que extiende las dos",
+      "Operaciones server_up y server_down en MediaProvider y MediaRender",
+      "Un MediaFinder que devuelve la lista de providers",
+      "Una excepción DirectoryError para servidores que no están en el directorio"
+     ],
+     "e": "MediaProvider y MediaRender no tienen operaciones nuevas en el v6: son los que publican en el topic, no los que reciben.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-109",
+     "q": "Slice v6: Directory devuelve MediaProviderPrxSeq y MediaRenderPrxSeq. ¿Qué gana el cliente con secuencias tipadas?",
+     "o": [
+      "Recibe proxies ya tipados, sin tener que hacer casts",
+      "Las secuencias tipadas se envían por IceStorm",
+      "Puede recibir los proxies aunque el directorio no esté activo",
+      "Nada: Ice convierte cualquier Object* al tipo pedido al recibirlo"
+     ],
+     "e": "El directorio comprobó el tipo con ice_isA al recibir el anuncio y guarda proxies tipados. El control usa providers[0] directamente.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-110",
+     "q": "Ejercicio 6: ¿qué interfaz Slice usan provider y render en bind_media_provider y en el streaming?",
+     "o": [
+      "La del proyecto base (v0), sin sesiones",
+      "La del ejercicio 4, con sesiones y renovación",
+      "La del ejercicio 3, con authenticate",
+      "La del ejercicio 5, con find_track"
+     ],
+     "e": "El v6 parte del v0 y añade solo el descubrimiento. Por eso el control hace render.bind_media_provider(provider) sin sesión.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-111",
+     "q": "En main() del provider del ejercicio 6, el Announcer se crea y arranca después de adapter.activate(). ¿Qué pasaría si se anunciara antes?",
+     "o": [
+      "El directorio podría ignorar el anuncio por inalcanzable",
+      "Nada: el directorio guarda el anuncio y comprueba el tipo más tarde",
+      "IceStorm rechazaría el anuncio de un adaptador inactivo",
+      "El provider se bloquearía hasta que el directorio le respondiera"
+     ],
+     "e": "server_up hace ice_isA sobre el proxy anunciado. Si el adaptador aún no atiende, el directorio lo trata como inalcanzable y lo ignora.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-112",
+     "q": "Announcer.stop() hace stopped.set(), thread.join(2) y después server_down(proxy). ¿Por qué server_down va después del join?",
+     "o": [
+      "Para que no se cuele un server_up tardío después del server_down",
+      "Porque el join es lo que envía el server_down",
+      "Para dar tiempo a IceStorm a entregar el último server_up a todos los suscriptores",
+      "Porque server_down solo se puede invocar desde el hilo principal"
+     ],
+     "e": "Si el hilo estuviera a mitad de un server_up y se enviara antes el server_down, el servidor volvería a aparecer en el directorio aunque ya hubiera terminado.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-113",
+     "q": "Announcer.run() espera con self.stopped.wait(self.interval) y no con sleep(self.interval). ¿Qué ventaja tiene?",
+     "o": [
+      "stop() despierta al hilo al instante, sin esperar hasta 15 s",
+      "wait() mide el tiempo con monotonic y sleep() usa el reloj del sistema",
+      "wait() libera el GIL y sleep() no",
+      "Ninguna: es solo una cuestión de estilo"
+     ],
+     "e": "wait() devuelve True en cuanto se hace set(), y el bucle termina. Con sleep el apagado tardaría hasta un intervalo completo.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-114",
+     "q": "Ejercicio 6: el publicador de IceStorm no responde durante un server_up periódico. ¿Qué hace el Announcer?",
+     "o": [
+      "Registra un aviso y lo reintenta en el siguiente intervalo",
+      "Termina el hilo de anuncios",
+      "Detiene el servidor, porque ya no es localizable",
+      "Envía server_down para que el directorio lo retire"
+     ],
+     "e": "run() envuelve cada server_up en un try que captura Ice.Exception. El servidor sigue funcionando aunque no se anuncie.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-115",
+     "q": "Ejercicio 6: ¿por qué el código de anuncio está en un módulo discovery.py común?",
+     "o": [
+      "Porque provider y render se anuncian igual",
+      "Porque IceStorm exige un módulo separado",
+      "Para que el directorio lo importe y anuncie a los demás",
+      "Porque discovery.py se ejecuta como un proceso aparte"
+     ],
+     "e": "discovery.py importa Spotifice, que antes ha cargado con loadSlice el programa que lo importa. Contiene get_topic, get_discovery_topic y Announcer.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-116",
+     "q": "Ejercicio 6: el directorio arranca 10 s después que el provider, con AnnounceIntervalSecs = 15. ¿Cuándo aparece el provider en get_media_providers()?",
+     "o": [
+      "En el siguiente anuncio periódico, como mucho unos 5 s después",
+      "Nunca: solo se registran los servidores que se anuncian después",
+      "Al instante: IceStorm reenvía los anuncios anteriores",
+      "Cuando el control pide la lista por primera vez"
+     ],
+     "e": "Para eso sirve el anuncio periódico. Es la prueba test_directory_started_later_learns_existing_servers.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-117",
+     "q": "Variación del ejercicio 6: AnnounceIntervalSecs = 60 y el directorio se reinicia justo antes de lanzar el control (que reintenta 20 s). ¿Qué puede pasar?",
+     "o": [
+      "El control se rinde con \"Giving up\" antes del siguiente anuncio",
+      "Nada: el directorio guarda la lista en disco",
+      "El control se suscribe al topic y espera los anuncios",
+      "El control usa los proxies de control.config"
+     ],
+     "e": "Los 20 s de wait_for_servers son menos que un intervalo de 60 s. El directorio guarda su inventario solo en memoria.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-118",
+     "q": "Ejercicio 6: el propio directorio se anuncia por error en el topic con server_up(su_proxy). ¿Qué ocurre?",
+     "o": [
+      "Se ignora con el aviso \"not a MediaProvider nor a MediaRender\"",
+      "Aparece en la lista de providers",
+      "El directorio entra en un bucle infinito de anuncios",
+      "Aparece en las dos listas, porque implementa las dos interfaces"
+     ],
+     "e": "MediaDirectory no es MediaProvider ni MediaRender: los dos ice_isA devuelven False y server_up retorna.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-119",
+     "q": "MediaControl del ejercicio 6: get_proxy() reintenta ice_ping 5 veces cada 0,5 s y hace checkedCast. ¿Qué pasa si el proxy apunta a algo que no es un Directory?",
+     "o": [
+      "checkedCast da None y se lanza RuntimeError",
+      "checkedCast lanza OperationNotExistException",
+      "El control sigue y falla en get_media_providers()",
+      "Reintenta 5 veces más y luego usa el proxy sin tipo"
+     ],
+     "e": "Solo ConnectionRefusedException hace reintentar el ping, por si el servidor aún está arrancando. Un tipo incorrecto se detecta enseguida con checkedCast.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-120",
+     "q": "Ejercicio 6: ¿qué proxy necesita conocer el control en control.config?",
+     "o": [
+      "Solo Spotifice.MediaDirectory.Proxy = directory:tcp -p 10002",
+      "Los del provider, el render y el directorio",
+      "El del TopicManager de IceStorm, para escuchar los anuncios",
+      "El del provider; el render lo obtiene del directorio"
+     ],
+     "e": "Es la idea del ejercicio: el cliente solo conoce el directorio y le pide los providers y renders. No necesita IceStorm.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-121",
+     "q": "Ejercicio 6: alternativa al directorio, que el control se suscriba él mismo al topic de descubrimiento. ¿Qué inconveniente tiene?",
+     "o": [
+      "Solo vería anuncios posteriores y sería servidor",
+      "No recibiría los server_down",
+      "IceStorm no permite más de un suscriptor por topic",
+      "Recibiría los anuncios duplicados de cada servidor"
+     ],
+     "e": "Tendría que esperar al menos un intervalo y cada cliente repetiría el trabajo. El directorio mantiene un inventario permanente y lo comparte con una invocación normal.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-122",
+     "q": "Ejercicio 6: dos providers en marcha y uno termina con normalidad (SIGINT). ¿Qué devuelve después get_media_providers()?",
+     "o": [
+      "Solo el que sigue en marcha: el otro envió server_down al terminar",
+      "Los dos, hasta que el directorio se reinicie",
+      "Ninguno, porque server_down vacía la lista",
+      "Los dos, pero el que terminó aparece marcado como inactivo"
+     ],
+     "e": "Con SIGINT, main() sale del bucle y announcer.stop() publica server_down. Es la prueba test_two_providers_and_one_goes_down. Con kill -9 no habría server_down.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-123",
+     "q": "Mejora propuesta para el ejercicio 6: que el directorio olvide a los servidores muertos sin server_down. ¿Cómo?",
+     "o": [
+      "Purgar a quien lleve varios intervalos sin anunciarse",
+      "Hacer ice_ping a todos los servidores en cada get_media_providers()",
+      "Pedir a IceStorm la lista de publicadores activos",
+      "Que cada servidor envíe server_down también al arrancar"
+     ],
+     "e": "Es la misma idea que el lease del ejercicio 4. El enunciado no la exige; el anuncio periódico la hace posible.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-124",
+     "q": "Las pruebas del ejercicio 6 usan AnnounceIntervalSecs = 0.5 y suscriben un AnnounceListener propio al topic. ¿Para qué el listener propio?",
+     "o": [
+      "Para ver los anuncios periódicos y el de cierre",
+      "Para sustituir al directorio en todas las pruebas",
+      "Para que IceStorm no borre el topic entre pruebas",
+      "Para medir el retardo de entrega de IceStorm"
+     ],
+     "e": "test_provider_announces_periodically_and_on_shutdown cuenta los server_up y el server_down recibidos. La suscripción del directorio se comprueba con getSubscribers().",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-125",
+     "q": "Ejercicio 6: un provider anuncia server_up con un proxy nulo. ¿Qué hace server_up y qué hace server_down con un nulo?",
+     "o": [
+      "Los dos lo ignoran; server_up además deja un aviso en el log",
+      "server_up lanza BadReference; server_down lo ignora",
+      "Los dos lanzan AttributeError, que llega como UnknownException",
+      "server_up lo guarda con la clave «None» y server_down la borra"
+     ],
+     "e": "Ambos empiezan con if proxy is None: return; server_up registra \"server_up() with a null proxy: ignored\".",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-126",
+     "q": "Ejercicio 6: ¿quién se suscribe al topic DiscoveryTopic y cuándo se da de baja?",
+     "o": [
+      "Solo el directorio: al arrancar, y se da de baja al terminar",
+      "Providers y renders, al arrancar",
+      "El control, durante los 20 s de reintentos",
+      "El directorio y el control, que comparten la suscripción"
+     ],
+     "e": "main() del directorio activa el adaptador, obtiene el topic con get_discovery_topic y hace subscribeAndGetPublisher({}, proxy). Tras el bucle hace topic.unsubscribe(proxy).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-127",
+     "q": "Ejercicio 6: ¿qué devuelve get_media_providers() a dos clientes que lo invocan a la vez mientras llega un server_up?",
+     "o": [
+      "Una copia de la lista hecha con el cerrojo tomado",
+      "Una vista del diccionario que puede cambiar mientras se serializa",
+      "La lista vacía, para evitar condiciones de carrera",
+      "Lanza una excepción a uno de los dos"
+     ],
+     "e": "get_media_providers hace with self.lock: return list(self.providers.values()). Los anuncios llegan en hilos del adaptador, a la vez que las consultas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-128",
+     "q": "Ejercicio 6: el render de la solución, ¿qué anuncia y con qué identidad por defecto en render.config?",
+     "o": [
+      "server_up con su propio proxy, identidad mediaRender0",
+      "Nada: solo se anuncian los providers",
+      "server_up con el proxy del provider al que está vinculado",
+      "server_up con un proxy nuevo creado con addWithUUID para cada anuncio"
+     ],
+     "e": "render.config fija Spotifice.MediaRender.Identity = mediaRender0 y el endpoint tcp -p 10001. El render usa el mismo Announcer que el provider.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-129",
+     "q": "¿Cuál es la diferencia de fondo entre el uso de IceStorm en el ejercicio 5 y en el 6?",
+     "o": [
+      "En el 5, consulta con callback; en el 6, estado mantenido",
+      "En el 5 los eventos son oneway y en el 6 son twoway",
+      "En el 6 no se usa IceStorm: los servidores invocan al directorio directamente",
+      "En los dos casos el control publica y los servidores responden por callback"
+     ],
+     "e": "En el 6 el cliente no participa en IceStorm: hace una invocación normal al directorio, que ya tiene el inventario.",
+     "g": "6"
+    }
+   ],
+   "balanced": true
+  },
+  {
+   "id": "lab-p2-e3",
+   "section": "Laboratorio",
+   "title": "Laboratorio · Parcial 2: ejercicio 3",
+   "subtitle": "Autenticación y sesiones: authenticate, SecureStreamManager y credenciales",
+   "perExam": 30,
+   "questions": [
+    {
+     "id": "lab-p2-01",
+     "q": "Ejercicio 3: authenticate(None, 'user', 'mala') con una contraseña incorrecta. ¿Qué excepción recibe el control?",
+     "o": [
+      "BadReference(\"Invalid MediaRender reference\")",
+      "AuthError(\"user\", \"Invalid credentials\")",
+      "AuthError, porque las credenciales se comprueban antes que el render",
+      "Ninguna: se crea la sesión y falla después el bind"
+     ],
+     "e": "authenticate() comprueba primero media_render is None y solo después llama a check_credentials(). El orden decide qué excepción ve el cliente.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-02",
+     "q": "Ejercicio 3: check_credentials() lanza el mismo AuthError(username, \"Invalid credentials\") tanto si el usuario no existe como si la contraseña es mala. ¿Por qué?",
+     "o": [
+      "Para no revelar a un atacante qué usuarios existen",
+      "Porque el Slice solo permite un mensaje por excepción",
+      "Porque users.json no distingue entre los dos casos",
+      "Para que el control pueda reintentar sin distinguir el motivo del fallo de autenticación"
+     ],
+     "e": "Con mensajes distintos se podría enumerar usuarios válidos probando nombres. La solución unifica la condición: user is None or not verify_password(...).",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-03",
+     "q": "verify_password calcula hashlib.md5((password + salt).encode()).hexdigest(). Variación: un compañero genera users.json con md5(salt + password). ¿Qué ocurre?",
+     "o": [
+      "Todos los logins fallan con AuthError",
+      "Funciona igual: MD5 no depende del orden de la entrada",
+      "Funciona solo para los usuarios cuyo salt está vacío o es un palíndromo",
+      "load_users descarta esos usuarios al arrancar con un aviso"
+     ],
+     "e": "El digest depende del orden de concatenación. load_users no valida el digest, solo lo guarda; la discrepancia aparece al autenticar.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-04",
+     "q": "¿Por qué verify_password compara con secrets.compare_digest(calc, digest) y no con calc == digest?",
+     "o": [
+      "Para comparar en tiempo constante y evitar ataques por tiempos",
+      "Porque == no funciona con cadenas hexadecimales",
+      "Porque compare_digest además vuelve a calcular el MD5 con el salt",
+      "Porque == distingue mayúsculas y los digest se guardan en mayúsculas"
+     ],
+     "e": "== puede terminar en el primer carácter distinto, y el tiempo de respuesta filtra cuántos caracteres coinciden. compare_digest tarda lo mismo siempre.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-05",
+     "q": "Ejercicio 3: el fichero de Spotifice.MediaProvider.UsersFile no existe. ¿Qué pasa?",
+     "o": [
+      "El provider arranca sin usuarios y todo authenticate da AuthError",
+      "El provider no arranca: load_users propaga FileNotFoundError hasta main()",
+      "Se crean los usuarios de ejemplo user/secret y jdoe/jdoe123",
+      "Arranca y acepta cualquier contraseña hasta que exista"
+     ],
+     "e": "load_users captura (OSError, ValueError), registra \"Cannot load users file\" y devuelve un diccionario vacío.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-06",
+     "q": "Ejercicio 3: en users.json, un usuario no tiene la clave \"email\". ¿Qué hace load_users?",
+     "o": [
+      "Lo salta con un aviso y carga el resto",
+      "Lo carga con email = ''",
+      "Descarta el fichero entero y el provider arranca sin usuarios",
+      "Lo carga, pero authenticate lanza AuthError para él"
+     ],
+     "e": "Cada entrada se procesa en un try que captura (KeyError, ValueError, TypeError, AttributeError) y registra \"Skipping user\". fullname, email, created_at, salt y digest son obligatorios.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-07",
+     "q": "iso_to_epoch hace datetime.fromisoformat(text.replace('Z', '+00:00')). ¿Por qué el replace?",
+     "o": [
+      "Porque fromisoformat no acepta el sufijo Z antes de Python 3.11",
+      "Para convertir la hora local del provider a UTC",
+      "Porque Ice no puede serializar fechas que terminan en Z",
+      "Para que la hora se interprete en la zona horaria del cliente que se autentica"
+     ],
+     "e": "\"2025-01-01T00:00:00Z\" es ISO-8601 válido, pero fromisoformat solo acepta la Z desde Python 3.11. Con +00:00 funciona en versiones anteriores.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-08",
+     "q": "Ejercicio 3: SecureStreamManagerI.close() hace close_stream() y current.adapter.remove(current.id). ¿Qué recibe un cliente que invoca close() por segunda vez sobre el mismo proxy?",
+     "o": [
+      "Ice.ObjectNotExistException",
+      "Nada: close() es idempotent y el NotRegisteredException se captura",
+      "StreamError(\"No open stream for session\")",
+      "AuthError, porque la sesión ya no pertenece al usuario"
+     ],
+     "e": "Tras el remove() no hay sirviente con esa identidad, y el adaptador responde ObjectNotExist sin llegar a ejecutar close(). El except NotRegisteredException solo cubre carreras dentro del propio sirviente.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-09",
+     "q": "Ejercicio 3: SecureStreamManagerI usa threading.RLock(). ¿Qué pasaría con un Lock normal?",
+     "o": [
+      "open_stream() se bloquearía al llamar a close_stream()",
+      "Nada: cada sesión es un objeto distinto y nunca hay concurrencia",
+      "get_chunk() devolvería bloques repetidos",
+      "Dos sesiones del mismo usuario se bloquearían entre sí"
+     ],
+     "e": "open_stream hace with self.lock: self.close_stream(), y close_stream también hace with self.lock. Con RLock el mismo hilo puede volver a entrar.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-10",
+     "q": "En get_chunk() de SecureStreamManagerI el cerrojo se toma solo para leer self.stream, y read(chunk_size) se hace fuera. ¿Qué excepción da get_chunk() sin flujo abierto?",
+     "o": [
+      "StreamError(username, \"No open stream for session\")",
+      "StreamError(render, \"No open stream for render\")",
+      "Ice.ObjectNotExistException",
+      "IOError con el id de la última pista reproducida en esa sesión"
+     ],
+     "e": "En el ejercicio 3 el item de StreamError es self.user.username y el mensaje cambia a \"...for session\". El mensaje \"...for render\" es del proyecto base.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-11",
+     "q": "Ejercicio 3: el mismo usuario llama dos veces a authenticate() con el mismo render. ¿Qué obtiene?",
+     "o": [
+      "Dos sesiones independientes, con identidades UUID distintas",
+      "La misma sesión: authenticate es idempotente por usuario",
+      "AuthError, porque el usuario ya tiene una sesión abierta",
+      "Una sesión nueva, y la anterior se cierra automáticamente para liberar su flujo"
+     ],
+     "e": "Cada authenticate() crea un SecureStreamManagerI nuevo y lo registra con addWithUUID. El provider no lleva la cuenta de sesiones por usuario en el ejercicio 3.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-12",
+     "q": "Ejercicio 3: el control pasa la MISMA sesión a dos renders con bind_media_provider y los dos reproducen. ¿Qué ocurre?",
+     "o": [
+      "Comparten el único flujo de la sesión",
+      "Cada render obtiene su propio flujo dentro de la sesión",
+      "El segundo bind lanza BadReference porque la sesión ya está vinculada",
+      "El segundo open_stream lanza StreamError hasta que el primero termine"
+     ],
+     "e": "La sesión guarda un único self.stream. open_stream lo cierra y crea uno nuevo, y los get_chunk de ambos renders leen de él. El render_name solo se usa en los logs.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-13",
+     "q": "¿Qué proxy devuelve authenticate() si el adaptador del provider tiene endpoints fijos y no tiene AdapterId?",
+     "o": [
+      "Un proxy directo: identidad UUID y endpoints del adaptador",
+      "Un proxy indirecto uuid@adaptador",
+      "Un proxy bien conocido: solo la identidad UUID",
+      "El proxy del provider con una faceta nueva, distinta para cada sesión creada"
+     ],
+     "e": "addWithUUID crea el proxy según la configuración del adaptador. Con AdapterId (por ejemplo bajo IceGrid) sería indirecto, uuid@adapterId.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-14",
+     "q": "Ejercicio 3: bind_media_provider(provider, sesion_cerrada). ¿Qué hace el render?",
+     "o": [
+      "Lanza BadReference(\"Session does not exist\")",
+      "Acepta el bind y falla en play() con BadReference",
+      "Lanza Ice.ObjectNotExistException, que se propaga tal cual al control",
+      "Acepta el bind, porque solo hace ping al provider"
+     ],
+     "e": "El render hace ice_timeout(500).ice_ping() sobre los dos proxies. ObjectNotExistException se traduce a BadReference(f\"{name} does not exist\") con name = \"Session\".",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-15",
+     "q": "Ejercicio 3: alguien cierra la sesión y después el control invoca play() en el render. ¿Qué excepción recibe?",
+     "o": [
+      "BadReference(\"Session closed or expired\")",
+      "Ice.ObjectNotExistException",
+      "StreamError(\"No open stream for session\")",
+      "PlayerError(\"Failed to confirm playback\"), porque el player no recibe ningún bloque de audio"
+     ],
+     "e": "play() captura ObjectNotExistException de session.open_stream() y la traduce a BadReference, que sí está en el throws de play().",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-16",
+     "q": "Ejercicio 3: render reproduciendo con una sesión que alguien cierra; después el control invoca stop(). ¿Qué ocurre?",
+     "o": [
+      "Registra un aviso y para el player sin lanzar nada",
+      "stop() lanza BadReference al no poder cerrar el flujo",
+      "stop() lanza ObjectNotExistException y el player sigue sonando",
+      "stop() no hace nada porque el flujo ya estaba cerrado"
+     ],
+     "e": "stop() captura ObjectNotExistException (y LocalException) de close_stream() con un aviso y después llama a player.stop(). Así siempre se puede parar.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-17",
+     "q": "Ice: ¿por qué el render captura Ice.ObjectNotExistException aunque ninguna operación del Slice la declare en su throws?",
+     "o": [
+      "Porque es una excepción local que puede llegar en cualquier invocación",
+      "Porque el Slice v3 la declara implícitamente en Session",
+      "Porque Ice la convierte en BadReference si no se captura",
+      "No hace falta capturarla: Ice nunca la eleva en el cliente"
+     ],
+     "e": "Las excepciones locales (de Ice) no se declaran: cualquier invocación puede elevarlas. Solo las de usuario deben estar en el throws.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-18",
+     "q": "Ice: el control crea un proxy oneway del provider con ice_oneway() e invoca get_chunk(). ¿Qué ocurre?",
+     "o": [
+      "TwowayOnlyException: get_chunk devuelve datos y no puede ser oneway",
+      "Se envía la petición y los datos se descartan",
+      "Devuelve un bloque vacío, porque oneway no espera respuesta",
+      "La invocación se convierte en twoway de forma automática"
+     ],
+     "e": "Una invocación oneway no tiene respuesta, así que solo sirve para operaciones void, sin parámetros de salida ni excepciones. find_track (v5) cumple esas condiciones.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-19",
+     "q": "Ice: se pierde la conexión justo después de enviar una petición. ¿Qué hace el runtime de Ice si la operación es idempotent y si no lo es?",
+     "o": [
+      "Reintenta la idempotent; la otra solo si sabe que no llegó a enviarse",
+      "Reintenta las dos, porque Ice garantiza exactamente una ejecución",
+      "No reintenta ninguna: el reintento lo hace siempre la aplicación",
+      "Reintenta solo la no idempotente, porque la idempotente no cambia el estado"
+     ],
+     "e": "Ice preserva la semántica como mucho una vez: una operación no idempotente solo se repite si es seguro que no se ejecutó. Marcar idempotent le permite reintentar aunque dude.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-20",
+     "q": "Ice: authenticate() hace current.adapter.addWithUUID(servant). ¿Qué identidad tiene el objeto sesión?",
+     "o": [
+      "Un UUID aleatorio como nombre, con categoría vacía",
+      "El nombre del usuario autenticado",
+      "La identidad del render más un sufijo con el usuario",
+      "La identidad del provider, con una faceta distinta por sesión"
+     ],
+     "e": "addWithUUID genera la identidad y devuelve el proxy. Como no se puede adivinar, el proxy funciona como una capacidad: solo quien lo recibe puede usar la sesión.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-21",
+     "q": "Ice: tras current.adapter.remove(identidad) en close(), ¿qué pasa con los proxies a esa sesión que tenga el render?",
+     "o": [
+      "Siguen siendo válidos como proxies, pero invocarlos da ObjectNotExistException",
+      "Ice los anula y pasan a ser None",
+      "Lanzan ConnectionRefusedException, porque el adaptador cierra la conexión",
+      "Siguen funcionando hasta que el render cierre su conexión"
+     ],
+     "e": "Un proxy es solo una referencia (identidad + endpoints); quitar el sirviente no lo cambia. El adaptador sigue escuchando y responde que el objeto no existe.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-22",
+     "q": "Slice v3: StreamManager pasa a ser «[\"deprecate:...\"] interface StreamManager {};». ¿Qué significa?",
+     "o": [
+      "Sigue existiendo, vacía y marcada como obsoleta: el flujo pasa a SecureStreamManager",
+      "Se elimina del módulo y el código que la use deja de compilar",
+      "Conserva sus operaciones, pero Ice avisa en cada invocación",
+      "Se convierte en un alias de SecureStreamManager, con las mismas operaciones y la misma identidad"
+     ],
+     "e": "La metadata deprecate hace que slice2py avise al usarla. Las operaciones de flujo se mueven a SecureStreamManager, sin el parámetro de identidad del render.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-23",
+     "q": "Slice v3: ¿en qué interfaz se declaran get_user_info() y close()?",
+     "o": [
+      "En Session, de la que hereda SecureStreamManager",
+      "En AuthManager, junto a authenticate()",
+      "En SecureStreamManager, junto a open_stream()",
+      "En MediaProvider, que las implementa para todas las sesiones de cada usuario"
+     ],
+     "e": "interface SecureStreamManager extends Session. Session tiene get_user_info y close; SecureStreamManager añade open_stream, close_stream y get_chunk.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-24",
+     "q": "En users.json cada usuario tiene is_premium. ¿Lo ve el control al llamar a get_user_info()?",
+     "o": [
+      "No: UserInfo solo tiene username, fullname, email y created_at",
+      "Sí, como un campo opcional del struct UserInfo",
+      "Sí, pero solo si el usuario es premium",
+      "Solo si el provider se configura con Spotifice.MediaProvider.ExposePremium"
+     ],
+     "e": "UserInfo es un struct de Slice con cuatro miembros; load_users construye UserInfo solo con esos campos, convirtiendo created_at a epoch.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-25",
+     "q": "En el Slice v3, authenticate() no es idempotent, mientras que open_stream() sí. ¿Por qué tiene sentido?",
+     "o": [
+      "Repetir authenticate crearía otra sesión, otro objeto distinto",
+      "Porque authenticate lanza excepciones y open_stream no",
+      "Porque authenticate devuelve un proxy, y Ice no reintenta operaciones que devuelven proxies",
+      "Porque las operaciones de AuthManager no pueden ser idempotentes"
+     ],
+     "e": "Si Ice reintentara authenticate tras perder la conexión, podría dejar una sesión huérfana. open_stream repetida deja el mismo estado: un flujo abierto con esa pista.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-26",
+     "q": "Ejercicio 3: MediaProvider extends MusicLibrary, AuthManager. ¿Puede un cliente sin autenticar invocar get_all_tracks()?",
+     "o": [
+      "Sí: MusicLibrary sigue siendo pública; solo el flujo exige sesión",
+      "No: todas las operaciones exigen pasar antes por authenticate",
+      "Sí, pero devuelve solo las pistas gratuitas",
+      "No: lanza AuthError(\"Invalid credentials\")"
+     ],
+     "e": "La autenticación protege el streaming, que solo es posible con el objeto sesión. El catálogo se puede consultar sin credenciales.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-27",
+     "q": "¿Por qué el Slice v3 tiene la declaración adelantada «interface MediaRender;» antes de AuthManager?",
+     "o": [
+      "authenticate recibe un MediaRender* y MediaRender se define más abajo",
+      "Para que MediaRender herede de AuthManager",
+      "Para que el render pueda autenticarse sin proxy",
+      "Porque Slice exige declarar todas las interfaces al principio del módulo, antes de los structs"
+     ],
+     "e": "MediaRender usa SecureStreamManager en bind_media_provider, y AuthManager usa MediaRender*. La declaración adelantada rompe esa dependencia circular.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-28",
+     "q": "Se crea la contraseña con: digest=$(echo \"${password}${salt}\" | md5sum | awk '{print $1}'). Variación respecto al enunciado: falta -n en echo. ¿Qué pasa al autenticar?",
+     "o": [
+      "AuthError: el digest incluye el salto de línea final de echo",
+      "Funciona igual, porque md5sum ignora el salto de línea",
+      "Funciona, porque verify_password quita los espacios finales",
+      "load_users descarta el usuario por un digest con formato inválido"
+     ],
+     "e": "Sin -n, echo añade «\\n» y se calcula MD5(password + salt + \"\\n\"). verify_password calcula MD5(password + salt) y no coincide.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-29",
+     "q": "MediaControl del ejercicio 3 envuelve bind, load_track y play en try ... finally: stream_mng.close(). ¿Para qué el finally?",
+     "o": [
+      "Para destruir la sesión en el provider aunque algo falle",
+      "Para reintentar la reproducción si falla play()",
+      "Porque close() debe llamarse antes de unbind_media_provider()",
+      "Para que el render libere el player antes de salir"
+     ],
+     "e": "Si no se cerrara, el objeto sesión (y su flujo) quedaría en la memoria del provider. En el ejercicio 4 lo resuelve el lease.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-30",
+     "q": "MediaControl del ejercicio 3 lee el usuario y la contraseña de propiedades. ¿Cuáles y con qué valores por defecto?",
+     "o": [
+      "Spotifice.User.Name y Spotifice.User.Password: «user» y «secret»",
+      "Spotifice.MediaProvider.User y .Password, sin valor por defecto",
+      "Ice.Default.User e Ice.Default.Password, con «admin»",
+      "Los lee de users.json, el mismo fichero que usa el provider"
+     ],
+     "e": "getPropertyWithDefault('Spotifice.User.Name', 'user') y ('Spotifice.User.Password', 'secret'); user/secret es uno de los usuarios de ejemplo.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-31",
+     "q": "Ejercicio 3: el control llama a authenticate(render, ...) con un render apagado. ¿Qué ocurre?",
+     "o": [
+      "Se crea la sesión: authenticate solo usa la identidad del proxy",
+      "BadReference, porque el provider hace ping al render",
+      "AuthError, porque el render no confirma las credenciales",
+      "ConnectionRefusedException en el control, que reenvía la del provider"
+     ],
+     "e": "authenticate solo comprueba que el proxy no sea None y guarda id2str(media_render.ice_getIdentity()) como render_name, que se usa en los logs.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-32",
+     "q": "Ejercicio 3: el render hace self.player.play(partial(self.read_chunk, self.session)). ¿Qué se consigue fijando la sesión con partial?",
+     "o": [
+      "El lector sigue usando la sesión que abrió el flujo aunque cambie self.session",
+      "Que el player pueda autenticarse por su cuenta si la sesión caduca",
+      "Que read_chunk se ejecute en el hilo de Ice y no en el del player",
+      "Nada: partial solo evita escribir una lambda"
+     ],
+     "e": "El argumento se evalúa al llamar a play(). Un bind posterior cambia self.session, pero el lector de bloques no lo ve.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-33",
+     "q": "Ejercicio 3: el control invoca bind_media_provider(provider, sesion_nueva) mientras el render reproduce con la sesión anterior. ¿Qué hace el render?",
+     "o": [
+      "Para la reproducción y después guarda el provider y la sesión nuevos",
+      "Lanza PlayerError(\"Already playing\")",
+      "Cambia de sesión sin parar; el flujo sigue con la vieja",
+      "Cierra la sesión anterior con close() y guarda la nueva"
+     ],
+     "e": "Tras los pings: if self.player.is_playing(): self.stop(current), para no mezclar el flujo de la sesión anterior. No cierra la sesión vieja: eso es cosa del control.",
+     "g": "3"
+    },
+    {
+     "id": "lab-p2-34",
+     "q": "Ejercicio 3: verify_password usa un salt aleatorio de 8 bytes por usuario. ¿Qué aporta el salt?",
+     "o": [
+      "Dos contraseñas iguales dan digests distintos y no sirven tablas precalculadas",
+      "Hace que MD5 sea tan lento como bcrypt",
+      "Cifra la contraseña mientras viaja por TCP",
+      "Permite recuperar la contraseña original a partir del digest guardado en users.json"
+     ],
+     "e": "El salt no arregla que MD5 sea rápido ni que la contraseña viaje en claro (haría falta IceSSL). En producción se usaría bcrypt, scrypt, Argon2 o PBKDF2.",
+     "g": "3"
+    }
+   ]
+  },
+  {
+   "id": "lab-p2-e4",
+   "section": "Laboratorio",
+   "title": "Laboratorio · Parcial 2: ejercicio 4",
+   "subtitle": "Caducidad de sesiones: lease, renovación y hilo revisor",
+   "perExam": 30,
+   "questions": [
+    {
+     "id": "lab-p2-35",
+     "q": "Ejercicio 4: ¿qué operaciones de la sesión renuevan el alquiler (llaman a touch())?",
+     "o": [
+      "renew(), open_stream() y get_chunk()",
+      "Todas, incluidas get_user_info() e is_alive()",
+      "Solo renew()",
+      "renew(), is_alive() y close_stream()"
+     ],
+     "e": "touch() aparece en renew, open_stream y get_chunk. is_alive y get_user_info no renuevan: una consulta no debe mantener viva la sesión.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-36",
+     "q": "Ejercicio 4: una sesión ha superado su plazo, pero el hilo revisor aún no ha pasado. El render invoca get_chunk(). ¿Qué ocurre?",
+     "o": [
+      "La destruye y lanza ObjectNotExistException",
+      "Devuelve el bloque y renueva, porque el objeto aún existe",
+      "Lanza StreamError, porque el flujo de una sesión caducada se cierra",
+      "Devuelve un bloque vacío para que el player termine la pista"
+     ],
+     "e": "touch() comprueba expired() antes de renovar. Si caducó, destroy() y raise Ice.ObjectNotExistException(): el cliente ve lo mismo que si el revisor ya la hubiera borrado.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-37",
+     "q": "Ejercicio 4: el periodo del revisor es max(0.05, min(session_timeout / 4, 5.0)). ¿Cada cuánto revisa con el valor por defecto SessionTimeoutSecs = 300?",
+     "o": [
+      "Cada 5 s",
+      "Cada 75 s",
+      "Cada 0,05 s",
+      "Cada 300 s, una vez por cada plazo completo de sesión"
+     ],
+     "e": "300/4 = 75, pero min(75, 5.0) = 5. Con plazos cortos de prueba (1 s) revisa cada 0,25 s, y nunca por debajo de 0,05 s.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-38",
+     "q": "reap_sessions hace:\n  with self.sessions_lock:\n      expired = [s for s in self.sessions.values() if s.expired()]\n  for session in expired:\n      session.destroy()\n¿Por qué destroy() se llama fuera del with?",
+     "o": [
+      "Porque destroy() acaba tomando sessions_lock, que no es reentrante",
+      "Porque destroy() es una invocación remota y no puede hacerse con un cerrojo tomado",
+      "Para que el revisor no destruya sesiones nuevas creadas mientras recorre la lista",
+      "Por eficiencia: el comportamiento sería el mismo dentro del with"
+     ],
+     "e": "sessions_lock es threading.Lock(). Si destroy() se llamara dentro, forget_session() intentaría tomarlo otra vez desde el mismo hilo: interbloqueo. Además así no se modifica el diccionario mientras se recorre.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-39",
+     "q": "¿Por qué el ejercicio 4 mide el plazo con time.monotonic() y no con time.time()?",
+     "o": [
+      "Porque monotonic no salta si se cambia la hora del sistema",
+      "Porque time.time() solo tiene resolución de segundos",
+      "Porque monotonic se sincroniza entre provider y render",
+      "Porque Ice exige monotonic para los timeouts de sus proxies"
+     ],
+     "e": "Un ajuste de NTP o un cambio manual de la hora podría caducar o alargar sesiones de golpe con time.time().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-40",
+     "q": "Ejercicio 4: is_valid_session(None) e is_valid_session(proxy_de_una_sesion_que_no_existe). ¿Qué devuelve cada una?",
+     "o": [
+      "BadReference(\"Null session\") y False",
+      "False en los dos casos",
+      "BadReference en los dos casos",
+      "False y, para la segunda, ObjectNotExistException"
+     ],
+     "e": "is_valid_session lanza BadReference si session es None; si no, busca la identidad en self.sessions y devuelve servant is not None and not servant.expired(). Nunca lanza ObjectNotExist.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-41",
+     "q": "renew_session_loop del render hace «while not self.renew_stop.wait(self.renew_secs):». ¿Cuándo es la primera renovación tras un bind?",
+     "o": [
+      "Como mucho renew_secs después del bind",
+      "Inmediatamente, dentro de bind_media_provider()",
+      "Justo después del bind, porque el hilo empieza por renovar",
+      "En el primer play(), que es cuando arranca el hilo"
+     ],
+     "e": "El hilo se arranca en el constructor del sirviente y renueva al final de cada espera. Si en ese momento self.session es None, hace continue.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-42",
+     "q": "Variación del ejercicio 4: SessionTimeoutSecs = 300 en el provider y SessionRenewSecs = 400 en el render. El render queda vinculado y parado. ¿Qué ocurre?",
+     "o": [
+      "La sesión caduca; en la siguiente renovación el render recibe ObjectNotExist y se desvincula",
+      "Nada: el hilo renovador mantiene viva la sesión indefinidamente",
+      "El provider rechaza el bind porque el periodo es mayor que el plazo",
+      "La sesión caduca y el render vuelve a autenticarse solo con el usuario y la contraseña guardados"
+     ],
+     "e": "Sin get_chunk nadie renueva durante 400 s. renew() lanza ObjectNotExistException y on_session_lost() pone session y provider a None. El render no tiene credenciales para reautenticarse.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-43",
+     "q": "Ejercicio 4: después de que on_session_lost() desvincule el render, el control invoca play(). ¿Qué excepción recibe?",
+     "o": [
+      "BadReference(\"No MediaProvider bound\")",
+      "BadReference(\"Session closed or expired\")",
+      "Ice.ObjectNotExistException",
+      "TrackError(\"No track loaded\")"
+     ],
+     "e": "on_session_lost pone self.provider = None, y play() empieza con ensure_provider_bound(), así que falla antes de usar la sesión.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-44",
+     "q": "on_session_lost(session) empieza con «if session is not self.session: return». ¿Qué caso cubre?",
+     "o": [
+      "Que el render se haya vinculado a otra sesión mientras caducaba la vieja",
+      "Que dos hilos renovadores detecten la misma caducidad",
+      "Que la sesión sea None porque el render nunca se vinculó",
+      "Que el provider se haya reiniciado y la sesión renovada tenga ahora otra identidad"
+     ],
+     "e": "El renovador captura session = self.session antes de invocar renew(). Si mientras tanto llegó un bind nuevo, la pérdida de la sesión vieja no debe desvincular la nueva.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-45",
+     "q": "Ejercicio 4: el renovador captura Ice.ObjectNotExistException y, aparte, Ice.LocalException. ¿Qué hace con un ConnectionRefusedException (provider caído momentáneamente)?",
+     "o": [
+      "Registra \"Could not renew session\" y sigue intentándolo",
+      "Desvincula el render, igual que con ObjectNotExist",
+      "Termina el hilo renovador para no saturar la red",
+      "Cierra la sesión remota con close()"
+     ],
+     "e": "Solo ObjectNotExist significa que la sesión ya no existe. Un fallo de red puede ser pasajero, y el siguiente intento podría funcionar si la sesión no ha caducado.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-46",
+     "q": "Ice: en el ejercicio 4, touch() hace raise Ice.ObjectNotExistException() dentro del sirviente de la sesión. Es una excepción local de Ice. ¿Qué recibe el render que invocó get_chunk()?",
+     "o": [
+      "ObjectNotExistException, porque esa excepción local sí se transmite",
+      "UnknownLocalException, como cualquier excepción local de un sirviente",
+      "StreamError, porque get_chunk no declara ObjectNotExist",
+      "UnknownUserException, porque no está en el throws de get_chunk"
+     ],
+     "e": "ObjectNotExist, FacetNotExist y OperationNotExist (RequestFailedException) se envían al cliente tal cual. Así el render ve lo mismo que si la sesión ya se hubiera borrado del adaptador.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-47",
+     "q": "¿Qué añade el Slice v4 respecto al v3?",
+     "o": [
+      "is_alive() y renew() en Session, e is_valid_session() en AuthManager",
+      "Una operación expire() que el provider invoca sobre el render",
+      "Un parámetro timeout en authenticate()",
+      "Una interfaz LeaseManager nueva, separada de AuthManager y con su propio objeto"
+     ],
+     "e": "Las tres son idempotent; is_valid_session(SecureStreamManager* session) declara BadReference. El plazo no viaja en el Slice: lo fija una propiedad del provider.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-48",
+     "q": "Patrón lease (alquiler) del ejercicio 4: ¿qué problema resuelve?",
+     "o": [
+      "Liberar sesiones de clientes caídos sin detectar su caída",
+      "Limitar cuántas sesiones puede abrir un mismo usuario a la vez en cada provider",
+      "Repartir las sesiones entre varios providers",
+      "Evitar que dos renders compartan la misma sesión"
+     ],
+     "e": "El servidor concede la sesión por un plazo y el cliente la renueva. Si deja de renovar, el servidor la libera con solo mirar su reloj local.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-49",
+     "q": "¿Por qué el provider revisa las sesiones con un hilo propio en vez de comprobarlas al recibir invocaciones?",
+     "o": [
+      "Porque una sesión abandonada no recibe invocaciones",
+      "Porque Ice no permite consultar la hora dentro de un sirviente",
+      "Para no bloquear el único hilo del pool del adaptador",
+      "Porque el hilo de Ice no puede quitar objetos del adaptador"
+     ],
+     "e": "Aun así, touch() también comprueba la caducidad al recibir una invocación: las dos comprobaciones se complementan.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-50",
+     "q": "¿Por qué el render no puede renovar la sesión desde bind_media_provider()?",
+     "o": [
+      "Porque esa invocación termina enseguida",
+      "Porque bind_media_provider es idempotent y una operación idempotent no puede tener efectos",
+      "Porque el render no conoce el plazo de la sesión",
+      "Porque solo el control tiene permiso para renovar"
+     ],
+     "e": "Por eso el render arranca renew_session_loop en su constructor; el hilo no hace nada mientras self.session sea None.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-51",
+     "q": "Plazo 300 s y renovación 60 s. Un render reproduce una pista, pero su hilo renovador está roto. ¿Caduca la sesión?",
+     "o": [
+      "No mientras reproduce; sí si luego queda parado",
+      "Sí, a los 300 s, aunque esté reproduciendo",
+      "No, nunca: un render vinculado no caduca",
+      "Sí, a los 60 s, porque falla la primera renovación del hilo y el provider la cierra"
+     ],
+     "e": "get_chunk llama a touch(). Un render parado ya no pide bloques: sin el hilo renovador, nadie renueva.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-52",
+     "q": "Con SessionTimeoutSecs = 1, un cliente llama a get_user_info() cada 0,5 s y a nada más. ¿Qué pasa con la sesión?",
+     "o": [
+      "Caduca: get_user_info no renueva el alquiler",
+      "Sobrevive: cualquier invocación renueva",
+      "Sobrevive solo si el render está vinculado a ella",
+      "Caduca la primera vez y get_user_info la renueva desde cero"
+     ],
+     "e": "Es una de las pruebas de test_lease.py (test_get_user_info_does_not_renew). Solo renew, open_stream y get_chunk llaman a touch().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-53",
+     "q": "Ejercicio 4: se invoca is_alive() sobre una sesión que el revisor ya destruyó. ¿Qué recibe el cliente?",
+     "o": [
+      "ObjectNotExistException: el objeto ya no está en el adaptador",
+      "False, porque is_alive informa de la caducidad",
+      "BadReference(\"Null session\")",
+      "True, porque is_alive no comprueba el plazo"
+     ],
+     "e": "is_alive() devuelve False solo en el intervalo en que la sesión caducó pero aún existe. Para no tener que capturar ObjectNotExist está is_valid_session en el provider.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-54",
+     "q": "destroy() empieza con «if self.closed and self.identity is None: return». ¿Qué caso cubre?",
+     "o": [
+      "Que se destruya dos veces (revisor y touch, o close y revisor) sin errores",
+      "Que se destruya una sesión que nunca llegó a autenticarse",
+      "Que el render intente renovar una sesión cerrada",
+      "Que el provider se apague mientras quedan sesiones abiertas de algún usuario"
+     ],
+     "e": "Al final de destroy() se pone self.identity = None. Una segunda llamada encuentra closed = True e identity = None y retorna sin volver a quitarla del adaptador.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-55",
+     "q": "destroy() captura Ice.NotRegisteredException e Ice.ObjectAdapterDeactivatedException al hacer adapter.remove(). ¿Cuándo aparece la segunda?",
+     "o": [
+      "Si el revisor destruye una sesión mientras el provider se apaga",
+      "Cuando el render renueva una sesión que ya caducó",
+      "Cuando dos usuarios cierran sus sesiones a la vez",
+      "Cuando la sesión se creó con add() en lugar de addWithUUID()"
+     ],
+     "e": "Al apagarse, el adaptador se desactiva y remove() falla. El revisor es un hilo propio y puede seguir hasta que shutdown() lo para.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-56",
+     "q": "Ejercicio 4: en authenticate(), tras addWithUUID, se hace servant.identity = proxy.ice_getIdentity() y se añade a self.sessions bajo sessions_lock. ¿Para qué guarda la sesión su adaptador y su identidad?",
+     "o": [
+      "Para que el revisor pueda destruirla fuera de una invocación, sin current",
+      "Para que el render pueda pedir la identidad con get_user_info()",
+      "Para que is_alive() compruebe que el proxy del cliente coincide",
+      "Para poder migrar la sesión a otro adaptador del mismo provider si el proceso se reinicia"
+     ],
+     "e": "En el ejercicio 3, close() usaba current.adapter.remove(current.id). El revisor no tiene current, así que la sesión guarda su adaptador e identidad.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-57",
+     "q": "En main() del provider: session_timeout = float(getPropertyWithDefault('Spotifice.MediaProvider.SessionTimeoutSecs', '300')). Variación: provider.config pone SessionTimeoutSecs = 5m. ¿Qué ocurre?",
+     "o": [
+      "El provider no arranca: float('5m') lanza ValueError",
+      "Las sesiones duran 5 minutos",
+      "Se usa el valor por defecto de 300 s",
+      "Las sesiones duran 5 segundos y se ignora la m"
+     ],
+     "e": "La propiedad se lee como texto y se convierte con float(). Un valor no numérico rompe main() antes de crear el sirviente.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-58",
+     "q": "Con SessionTimeoutSecs = 0.1, ¿cada cuánto revisa el hilo del provider?",
+     "o": [
+      "Cada 0,05 s, el mínimo",
+      "Cada 0,025 s (plazo / 4)",
+      "Cada 5 s",
+      "Cada 0,1 s, igual que el plazo configurado para las sesiones"
+     ],
+     "e": "max(0.05, min(0.1 / 4, 5.0)) = max(0.05, 0.025) = 0.05. El mínimo evita un bucle que consuma CPU.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-59",
+     "q": "Variación del ejercicio 4: el revisor usa time.time() y alguien adelanta una hora el reloj del sistema. ¿Qué pasa?",
+     "o": [
+      "Todas las sesiones caducan de golpe en la siguiente revisión",
+      "Nada: time.time() no depende del reloj del sistema",
+      "Las sesiones duran una hora más",
+      "Solo caducan las sesiones que no están reproduciendo en ese momento"
+     ],
+     "e": "monotonic() - last_renewal mediría lo mismo, pero con time.time() la diferencia salta una hora y supera cualquier plazo. Por eso la solución usa monotonic().",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-60",
+     "q": "on_session_lost() pone self.session = None y self.provider = None antes de llamar a self.player.stop(). ¿Por qué no llama a self.stop(current)?",
+     "o": [
+      "stop() intentaría cerrar el flujo en una sesión que ya no existe",
+      "Porque on_session_lost no tiene cerrojo y stop() sí",
+      "Porque stop() lanzaría BadReference sin provider",
+      "Porque self.stop() desvincularía también al control"
+     ],
+     "e": "Se ejecuta en el hilo renovador, sin current, y la sesión remota ya no existe. Basta con parar el player local.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-61",
+     "q": "Ejercicio 4: play() del render recibe ObjectNotExistException de session.open_stream(). ¿Qué hace?",
+     "o": [
+      "Se desvincula y lanza BadReference",
+      "Reintenta open_stream con una sesión nueva",
+      "Propaga ObjectNotExistException al control",
+      "Lanza StreamError y sigue vinculado a esa sesión hasta que el control haga unbind"
+     ],
+     "e": "Igual que el renovador: al descubrir que la sesión no existe, el render se desvincula solo. El control tendrá que autenticarse otra vez.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-62",
+     "q": "¿Qué relación conviene entre Spotifice.MediaRender.SessionRenewSecs y Spotifice.MediaProvider.SessionTimeoutSecs?",
+     "o": [
+      "Renovar varias veces por plazo (por ejemplo 60 s frente a 300 s)",
+      "Que sean iguales, para renovar justo al caducar",
+      "Que la renovación sea mayor, para no saturar al provider",
+      "Da igual: el render nunca necesita renovar si hace streaming"
+     ],
+     "e": "Así una renovación retrasada o perdida no hace caducar la sesión. Los valores por defecto son 60 y 300; las pruebas usan 0,3 y 1.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-63",
+     "q": "Las pruebas del ejercicio 4 usan wait_for(condition, timeout) en vez de un sleep() fijo. ¿Por qué?",
+     "o": [
+      "Terminan en cuanto se cumple la condición, sin esperas largas ni frágiles",
+      "Porque sleep() bloquea el hilo revisor del provider",
+      "Porque unittest no permite sleep()",
+      "Para que el plazo de la sesión se mida con la hora del sistema y no con monotonic"
+     ],
+     "e": "Con plazo 1 s y renovación 0,3 s, la espera acotada es rápida cuando todo va bien y aun así tiene un límite si algo falla.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-64",
+     "q": "En las pruebas del ejercicio 4, un render vinculado y parado y otro desvinculado tienen sesiones con plazo de 1 s. ¿Qué se espera de cada una?",
+     "o": [
+      "La del vinculado sobrevive; la del desvinculado caduca",
+      "Las dos caducan, porque ninguno reproduce",
+      "Las dos sobreviven, porque el hilo renovador siempre corre",
+      "La del vinculado caduca y la otra sobrevive"
+     ],
+     "e": "El renovador solo renueva self.session; tras unbind es None y hace continue. Son test_bound_stopped_render_keeps_session_alive y test_unbound_render_lets_session_expire.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-65",
+     "q": "Ejercicio 4: el control cierra con close() una sesión que ya había caducado y destruido el revisor. ¿Qué recibe?",
+     "o": [
+      "ObjectNotExistException: el objeto ya no existe",
+      "Nada: cerrar una sesión caducada es lo mismo que close()",
+      "AuthError, porque la sesión caducada ya no pertenece al usuario",
+      "False, porque close() devuelve si la sesión estaba viva"
+     ],
+     "e": "Caducar y cerrar tienen el mismo efecto en el provider (destroy). Pero una vez quitada del adaptador, cualquier invocación sobre su proxy da ObjectNotExist.",
+     "g": "4"
+    },
+    {
+     "id": "lab-p2-66",
+     "q": "Ejercicio 4: is_valid_session() de un proxy de sesión que se cerró con close(). ¿Qué devuelve?",
+     "o": [
+      "False: ya no está en el registro",
+      "True hasta que pase el revisor",
+      "Lanza ObjectNotExistException",
+      "Lanza BadReference(\"Null session\")"
+     ],
+     "e": "destroy() llama a forget_session(), que hace pop del diccionario sessions. Es la prueba test_closed_session_is_not_valid.",
+     "g": "4"
+    }
+   ]
+  },
+  {
+   "id": "lab-p2-e5",
+   "section": "Laboratorio",
+   "title": "Laboratorio · Parcial 2: ejercicio 5",
+   "subtitle": "Búsqueda de pistas con IceStorm: callback y MediaFinderListener",
+   "perExam": 30,
+   "questions": [
+    {
+     "id": "lab-p2-67",
+     "q": "Ejercicio 5: find_track(track_id, listener) en un provider que NO tiene la pista. ¿Qué hace?",
+     "o": [
+      "Retorna sin responder ni registrar nada",
+      "Invoca track_found(None, None) para indicar que no la tiene",
+      "Lanza TrackError, que IceStorm devuelve al control",
+      "Responde con track_found(None, su_proxy) y un aviso en el log"
+     ],
+     "e": "track = self.tracks.get(track_id); if track is None: return. No tener la pista es no responder, y el buscador no puede distinguirlo de una respuesta que tarda.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-68",
+     "q": "Ejercicio 5: antes de responder, find_track hace listener.ice_timeout(1000) e ice_isA('::Spotifice::MediaFinderListener'). ¿Qué pasa si el listener es un proxy a un objeto de otro tipo?",
+     "o": [
+      "No responde y deja un aviso en el log",
+      "Invoca track_found igualmente y captura el OperationNotExistException",
+      "Lanza BadReference a IceStorm, que se da de baja del topic",
+      "Se bloquea hasta que venza el timeout de 1000 ms"
+     ],
+     "e": "Si ice_isA devuelve False, se registra el aviso y return. Cualquier Ice.Exception (inalcanzable, timeout) se captura para que un listener roto no bloquee al provider.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-69",
+     "q": "En find_track el provider se responde con myself = MediaProviderPrx.uncheckedCast(current.adapter.createProxy(current.id)). ¿Por qué no con un proxy leído de la configuración?",
+     "o": [
+      "Porque refleja los endpoints reales del objeto invocado",
+      "Porque la configuración del provider no tiene ninguna propiedad Proxy",
+      "Porque createProxy devuelve un proxy oneway, más rápido",
+      "Porque uncheckedCast solo admite proxies creados por el adaptador"
+     ],
+     "e": "createProxy(current.id) da la identidad y los endpoints publicados por el adaptador (o el adapter id bajo IceGrid). No duplica configuración que podría estar mal, como «-p 10000» sin host.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-70",
+     "q": "En get_topic() del ejercicio 5, si topic_manager.create(name) lanza IceStorm.TopicExists, ¿qué hace?",
+     "o": [
+      "Vuelve a hacer retrieve(name): otro proceso lo creó a la vez",
+      "Lanza la excepción y el provider termina",
+      "Crea un topic con otro nombre, añadiendo un sufijo aleatorio para no chocar con el existente",
+      "Devuelve None y desactiva la búsqueda"
+     ],
+     "e": "El patrón es retrieve → NoSuchTopic → create → TopicExists → retrieve. Cubre la carrera en la que dos providers arrancan a la vez.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-71",
+     "q": "Ejercicio 5: en provider.config falta IceStorm.TopicManager.Proxy. ¿Qué hace el provider?",
+     "o": [
+      "Arranca sin búsqueda, con el aviso \"track search disabled\"",
+      "Usa IceStorm/TopicManager:tcp -p 5000 por defecto",
+      "No arranca: el topic es obligatorio en el ejercicio 5",
+      "Arranca y reintenta conectarse a IceStorm cada 15 s hasta que el servicio esté disponible"
+     ],
+     "e": "get_topic usa getProperty (sin valor por defecto). Si está vacía, devuelve None, y main() no se suscribe. Así las pruebas que no usan IceStorm no dependen de él.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-72",
+     "q": "Ejercicio 5: el provider se suscribe con topic.subscribeAndGetPublisher({}, proxy) al arrancar. ¿Qué hace si lanza IceStorm.AlreadySubscribed (por ejemplo, tras un reinicio sin baja)?",
+     "o": [
+      "La ignora (pass) y sigue: ya está suscrito",
+      "Hace unsubscribe y se vuelve a suscribir",
+      "Termina con un error, porque IceStorm tiene otra suscripción",
+      "Crea un topic nuevo para evitar el duplicado"
+     ],
+     "e": "La solución captura AlreadySubscribed con pass. Al terminar, tras el bucle principal, hace topic.unsubscribe(proxy).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-73",
+     "q": "MediaControl del ejercicio 5 hace adapter.activate() ANTES de finder.find_track(...). Variación: si se activara después, ¿qué pasaría?",
+     "o": [
+      "Las respuestas inmediatas fallarían en el provider y se perderían",
+      "Nada: IceStorm guarda las respuestas hasta que el adaptador se active",
+      "find_track lanzaría NoEndpointException en el control",
+      "El listener recibiría las respuestas dos veces"
+     ],
+     "e": "track_found va directamente del provider al listener, no por IceStorm. Si el adaptador no está activo, la conexión falla; el provider captura la excepción y la respuesta se pierde.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-74",
+     "q": "MediaControl del ejercicio 5: tras servant.found.wait(3), ¿qué hace antes de usar los resultados?",
+     "o": [
+      "Espera 0,2 s más y usa results[0]",
+      "Espera los 3 s completos y elige el provider con más pistas",
+      "Usa el último resultado recibido, que es el más reciente",
+      "Invoca ice_ping sobre cada provider y se queda con el más rápido"
+     ],
+     "e": "found es un Event que se activa con la primera respuesta. El margen de 0,2 s deja llegar otras, pero el control usa la primera (results[0]).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-75",
+     "q": "¿Por qué MediaFinderListenerI protege self.results con un Lock y usa un Event?",
+     "o": [
+      "Porque track_found llega en otros hilos y quizá varias veces",
+      "Porque IceStorm entrega los eventos en orden inverso",
+      "Para impedir que dos providers respondan a la vez a la misma búsqueda del control",
+      "Porque el Event sustituye al timeout de 1000 ms del provider"
+     ],
+     "e": "Las respuestas llegan en el pool del adaptador del control, en paralelo con el hilo principal que espera. El Event despierta al hilo principal y el Lock protege la lista.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-76",
+     "q": "En el ejercicio 5, ¿cómo conoce el provider la dirección del listener del control, que usa Endpoints = tcp (puerto aleatorio) y addWithUUID?",
+     "o": [
+      "El proxy del listener viaja como parámetro de find_track",
+      "Lo consulta en IceStorm con getSubscribers()",
+      "Lo lee de la propiedad Spotifice.MediaControl.Proxy",
+      "El control se suscribe al topic y el provider lo encuentra allí"
+     ],
+     "e": "Es un callback: ni el puerto ni la identidad tienen que ser conocidos. El listener no está suscrito al topic, recibe invocaciones directas.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-77",
+     "q": "Ice: find_track(track_id, listener) se invoca sobre el publicador de IceStorm. Si un provider eleva una excepción al procesarla, ¿la recibe el control?",
+     "o": [
+      "No: el publicador no espera resultados",
+      "Sí, IceStorm la reenvía al publicador como UnknownUserException",
+      "Sí, como la primera excepción de todos los suscriptores",
+      "Solo si el control usa checkedCast sobre el publicador"
+     ],
+     "e": "Para el control, la invocación termina al llegar a IceStorm. Por eso find_track es void y sin excepciones, y los providers capturan sus propios errores.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-78",
+     "q": "Ice: el control pasa un proxy como parámetro (bind_media_provider(provider) o find_track(id, listener)). ¿Qué viaja realmente?",
+     "o": [
+      "La referencia: identidad, modo y endpoints o adapter id",
+      "Una copia del sirviente, que se ejecuta en el receptor",
+      "Solo la identidad; el receptor busca los endpoints en el registry",
+      "La conexión abierta del emisor, que el receptor reutiliza"
+     ],
+     "e": "El receptor obtiene un proxy equivalente y abre su propia conexión. Ajustes locales como LocatorCacheTimeout o ConnectionCached no viajan, como se vio en el ejercicio 7.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-79",
+     "q": "Ice: ¿por qué el publicador de un topic se convierte con MediaFinderPrx.uncheckedCast(topic.getPublisher()) y no con checkedCast?",
+     "o": [
+      "Porque no es un MediaFinder, sino un objeto de IceStorm",
+      "Porque checkedCast no existe para proxies de IceStorm",
+      "Porque uncheckedCast se suscribe al topic automáticamente",
+      "Para que el publicador compruebe el tipo en cada invocación"
+     ],
+     "e": "checkedCast haría una invocación remota ice_isA a un objeto que no implementa el tipo. uncheckedCast solo cambia el tipo estático del proxy, sin comunicarse.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-80",
+     "q": "Ice: en el ejercicio 5 el control usa MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant)). ¿Por qué ahí basta uncheckedCast?",
+     "o": [
+      "Porque el sirviente es local y su tipo se conoce",
+      "Porque addWithUUID ya devuelve un proxy oneway",
+      "Porque checkedCast fallaría con el adaptador aún sin activar",
+      "Porque el provider hará después el checkedCast al recibirlo"
+     ],
+     "e": "addWithUUID devuelve un ObjectPrx genérico; el tipo se conoce porque el sirviente lo acabamos de crear. Hacer una invocación remota para comprobarlo sería inútil.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-81",
+     "q": "Ice: en find_track el provider llama a listener.ice_timeout(1000) antes de ice_isA y track_found. ¿Qué evita?",
+     "o": [
+      "Que un listener que no responde bloquee al provider sin límite",
+      "Que IceStorm reenvíe la búsqueda más de una vez",
+      "Que el listener reciba la respuesta antes de 1000 ms",
+      "Que el control cierre su adaptador antes de recibir la respuesta"
+     ],
+     "e": "Sin plazo, una invocación a una máquina que no contesta puede tardar mucho. Si vence, Ice eleva una excepción de timeout, que el provider captura como Ice.Exception.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-82",
+     "q": "Slice v5: interface MediaProvider extends MusicLibrary, StreamManager, MediaFinder. ¿Qué proxy usa el provider para suscribirse al topic?",
+     "o": [
+      "Su propio proxy de MediaProvider",
+      "Un proxy nuevo creado con addWithUUID solo para la búsqueda",
+      "El del publicador",
+      "El proxy del listener del control, que recibe así las búsquedas"
+     ],
+     "e": "main() hace topic.subscribeAndGetPublisher({}, proxy) con el proxy devuelto por adapter.add(). IceStorm invoca find_track sobre ese objeto.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-83",
+     "q": "Slice v5: ¿por qué hay una declaración adelantada «interface MediaProvider;» antes de MediaFinderListener?",
+     "o": [
+      "Porque track_found usa MediaProvider*, definido después",
+      "Para que MediaFinderListener herede de MediaProvider",
+      "Para poder suscribir el provider al topic",
+      "Porque IceStorm solo admite interfaces declaradas por adelantado"
+     ],
+     "e": "MediaProvider extiende MediaFinder, que usa MediaFinderListener, que a su vez usa MediaProvider*: la declaración adelantada rompe el ciclo.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-84",
+     "q": "Ejercicio 5: ¿qué es un callback en Ice y qué necesita el cliente que lo usa?",
+     "o": [
+      "Pasar un proxy a un objeto propio; el cliente necesita un adaptador activo",
+      "Una invocación oneway; el cliente necesita un topic",
+      "Un valor de retorno diferido; el cliente necesita AMI",
+      "Una excepción que el servidor eleva más tarde en el cliente, cuando la invocación ya terminó"
+     ],
+     "e": "MediaControl pasa a ser también servidor: crea Spotifice.MediaControlAdapter, registra el listener y lo activa antes de publicar.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-85",
+     "q": "Ejercicio 5: la búsqueda no recibe ninguna respuesta. ¿Puede saber el control que ningún provider tiene la pista?",
+     "o": [
+      "No: es indistinguible de respuestas que aún no han llegado",
+      "Sí: IceStorm devuelve el número de suscriptores que respondieron",
+      "Sí: cada provider sin la pista responde con track_found(None, None)",
+      "Sí: find_track lanza TrackError cuando ningún suscriptor tiene la pista"
+     ],
+     "e": "Por eso el control decide un criterio de fin: la primera respuesta con un plazo máximo (SEARCH_TIMEOUT_SECS = 3).",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-86",
+     "q": "Ejercicio 5: cuando finder.find_track(...) retorna en el control, ¿han recibido ya la búsqueda los providers?",
+     "o": [
+      "No necesariamente: IceStorm entrega de forma asíncrona",
+      "Sí: el publicador espera a que todos los suscriptores respondan",
+      "Sí, pero solo los providers del mismo nodo",
+      "No: IceStorm acumula las búsquedas y las entrega cada 15 s"
+     ],
+     "e": "La invocación al publicador termina al llegar a IceStorm, que reparte el evento por su cuenta. Las respuestas llegan después al listener.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-87",
+     "q": "Ejercicio 5: un provider arranca justo después de que el control publique la búsqueda. ¿Recibe ese find_track?",
+     "o": [
+      "No: IceStorm no guarda los eventos",
+      "Sí: IceStorm le entrega las búsquedas pendientes al suscribirse",
+      "Sí, con persistencia LMDB",
+      "Solo si el control repite la búsqueda con el mismo listener"
+     ],
+     "e": "IceStorm desacopla en espacio (el publicador no conoce a los suscriptores), pero no guarda eventos para quien se suscribe después.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-88",
+     "q": "Ejercicio 5: en get_finder() del control, el topic no existe todavía (no ha arrancado ningún provider). ¿Qué hace y qué pasa con la búsqueda?",
+     "o": [
+      "Lo crea, pero la búsqueda no llega a nadie",
+      "Lanza NoSuchTopic y el control termina",
+      "Espera a que un provider cree el topic",
+      "Lo crea y IceStorm guarda la búsqueda hasta que se suscriba alguien"
+     ],
+     "e": "retrieve → NoSuchTopic → create. Publicar en un topic sin suscriptores es válido, pero nadie responde: el control imprime \"Track ... not found\".",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-89",
+     "q": "¿Qué arranca «make run-icestorm» en el ejercicio 5?",
+     "o": [
+      "icebox con icebox.config, que carga IceStorm",
+      "icestormadmin con el topic FinderTopic ya creado",
+      "Un icegridnode con IceStorm como servidor de la aplicación",
+      "icestorm --Ice.Config=icestorm.config, un ejecutable independiente de IceBox"
+     ],
+     "e": "IceStorm es un servicio IceBox: IceBox.Service.IceStorm=IceStormService,37:createIceStorm --Ice.Config=icestorm.config. Guarda los topics en IceStorm.LMDB.Path = db.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-90",
+     "q": "En icestorm.config hay IceStorm.TopicManager.Endpoints = tcp -p 5000 e IceStorm.Publish.Endpoints = tcp. ¿Para qué sirve cada uno?",
+     "o": [
+      "El primero gestiona topics; el segundo recibe los eventos",
+      "El primero, para los suscriptores; el segundo, para icestormadmin",
+      "Los dos sirven para lo mismo; el segundo es un respaldo",
+      "El primero, para publicar; el segundo, para entregar a los suscriptores"
+     ],
+     "e": "Los clientes contactan con el TopicManager (retrieve, create) en un puerto conocido. Los proxies que devuelve getPublisher() apuntan a los endpoints de publicación.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-91",
+     "q": "Ejercicio 5: dos providers tienen la pista buscada y un tercero no. ¿Qué recibe el listener?",
+     "o": [
+      "Dos track_found, cada uno con el proxy de su provider",
+      "Uno solo: IceStorm descarta las respuestas duplicadas",
+      "Tres: el que no la tiene responde con TrackInfo vacío",
+      "Uno, del provider que se suscribió primero"
+     ],
+     "e": "Es la prueba test_two_providers_only_owners_answer. El control usa results[0], la primera en llegar.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-92",
+     "q": "Las pruebas del ejercicio 5 lanzan un icebox privado por prueba, con base de datos temporal y un puerto libre. ¿Por qué?",
+     "o": [
+      "Para que cada prueba empiece sin topics heredados",
+      "Porque IceStorm no admite más de un topic por proceso",
+      "Porque el 5000 está reservado",
+      "Para medir el tiempo de arranque de IceStorm en cada prueba"
+     ],
+     "e": "icestorm_server.py usa free_port() y TemporaryDirectory para IceStorm.LMDB.Path, y espera a que el puerto acepte conexiones antes de seguir.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-93",
+     "q": "Ejercicio 5: tras recibir track_found(track, provider), ¿qué proxy pasa el control a render.bind_media_provider()?",
+     "o": [
+      "El provider que llegó en track_found",
+      "El de Spotifice.MediaProvider.Proxy de control.config",
+      "El publicador del topic, que llega a todos los providers",
+      "Un proxy indirecto al grupo de providers"
+     ],
+     "e": "El control solo usa Spotifice.MediaProvider.Proxy para elegir un id de pista en la demo cuando no se le pasa uno por la línea de órdenes.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-94",
+     "q": "Ejercicio 5: el control crea su adaptador con Spotifice.MediaControlAdapter.Endpoints = tcp, sin puerto. ¿Es un problema para los providers?",
+     "o": [
+      "No: el puerto viaja en el proxy del listener",
+      "Sí: los providers necesitan un puerto fijo para responder",
+      "Sí, salvo que el listener se suscriba al topic",
+      "No, porque las respuestas pasan por IceStorm"
+     ],
+     "e": "Ni el puerto ni la identidad (addWithUUID) tienen que conocerse de antemano: el proxy del listener se pasa como parámetro.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-95",
+     "q": "Ejercicio 5: un provider recibe un listener inalcanzable. Después llega otra búsqueda con un listener correcto. ¿Qué ocurre?",
+     "o": [
+      "La primera falla con un aviso; la segunda se responde",
+      "El provider se da de baja del topic tras el primer fallo",
+      "La segunda también falla, porque la conexión quedó rota",
+      "El provider se bloquea esperando al primer listener"
+     ],
+     "e": "Es test_bad_listener_does_not_break_provider: el try de find_track captura Ice.Exception, y ice_timeout(1000) limita la espera.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-96",
+     "q": "Ejercicio 5: ¿qué desacoplamiento proporciona IceStorm entre el control y los providers?",
+     "o": [
+      "En espacio: el publicador no sabe quiénes ni cuántos son los suscriptores",
+      "En tiempo: los eventos esperan a los suscriptores que arranquen después",
+      "En tiempo y en espacio, porque guarda los eventos en LMDB",
+      "Ninguno: el control tiene que conocer los proxies de los providers"
+     ],
+     "e": "IceStorm guarda en LMDB los topics y las suscripciones, no los eventos. Sin IceStorm, el control tendría que conocer y consultar a cada provider.",
+     "g": "5"
+    },
+    {
+     "id": "lab-p2-97",
+     "q": "Ejercicio 5: el provider arranca sin IceStorm configurado. ¿Siguen funcionando el resto de sus operaciones?",
+     "o": [
+      "Sí: catálogo y streaming funcionan; solo no recibe búsquedas",
+      "No: main() aborta porque no puede suscribirse",
+      "Sí, pero find_track lanza una excepción al invocarlo directamente",
+      "No: el adaptador no se activa hasta que IceStorm responda"
+     ],
+     "e": "Es test_provider_works_without_icestorm. Así las pruebas del proyecto base no dependen de tener IceStorm en marcha.",
+     "g": "5"
+    }
+   ]
+  },
+  {
+   "id": "lab-p2-e6",
+   "section": "Laboratorio",
+   "title": "Laboratorio · Parcial 2: ejercicio 6",
+   "subtitle": "Servicio de directorio: anuncios server_up/server_down y MediaDirectory",
+   "perExam": 30,
+   "questions": [
+    {
+     "id": "lab-p2-98",
+     "q": "Ejercicio 6: Announcer.run() hace «server_up(self.proxy)» y luego «if self.stopped.wait(self.interval): break». ¿Cuándo se publica el primer server_up?",
+     "o": [
+      "Nada más arrancar el hilo, antes de la primera espera",
+      "Tras el primer intervalo de 15 s",
+      "Cuando el directorio se suscribe al topic",
+      "Cuando llega la primera invocación remota al servidor que se anuncia"
+     ],
+     "e": "El bucle publica y después espera. stop() hace stopped.set(), join(2) y un único server_down(self.proxy).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-99",
+     "q": "MediaDirectoryI.server_down hace:\n  removed = self.providers.pop(key, None) or self.renders.pop(key, None)\nUn provider y un render comparten por error la identidad «foo» y los dos están en el directorio. Llega server_down del render. ¿Qué ocurre?",
+     "o": [
+      "Se elimina el provider «foo» y el render sigue en la lista",
+      "Se eliminan los dos, porque comparten clave",
+      "Se elimina solo el render, porque el proxy del anuncio es de tipo render",
+      "No se elimina nada, porque la clave está duplicada"
+     ],
+     "e": "server_down no comprueba el tipo: el or hace primero el pop de providers y, como devuelve un proxy (verdadero), no evalúa el de renders. Las identidades deben ser únicas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-100",
+     "q": "Ejercicio 6: un provider anuncia server_up cada 15 s durante una hora. ¿Cuántas entradas tiene en get_media_providers()?",
+     "o": [
+      "Una: el diccionario se indexa por id2str(identidad)",
+      "240, una por anuncio, hasta que el directorio purgue las viejas",
+      "Una por cada conexión distinta que haya usado",
+      "Dos: la del primer anuncio y la del último"
+     ],
+     "e": "table[key] = typed sobrescribe la entrada. El directorio solo registra \"Server up\" en el log la primera vez (is_new).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-101",
+     "q": "Ejercicio 6: llega un server_up con un proxy inalcanzable (el servidor murió justo después de anunciarse). ¿Qué hace el directorio?",
+     "o": [
+      "Lo ignora con un aviso \"unreachable\" y sigue atendiendo",
+      "Lo guarda y lo marca como inactivo",
+      "Lanza la excepción a IceStorm, que reintenta la entrega",
+      "Lo añade a las dos listas hasta que pueda averiguar su tipo con ice_isA"
+     ],
+     "e": "server_up hace ice_timeout(1000).ice_isA(...) dentro de un try; cualquier Ice.Exception hace return con un aviso. Solo se guardan los proxies cuyo tipo se ha comprobado.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-102",
+     "q": "Ejercicio 6: un provider muere con kill -9. ¿Qué devuelve después get_media_providers()?",
+     "o": [
+      "Sigue incluyéndolo: nunca envió server_down y no hay caducidad",
+      "Ya no lo incluye: IceStorm notifica la baja del publicador",
+      "Lo incluye solo hasta el siguiente intervalo de 15 s, cuando falta su anuncio",
+      "Lanza una excepción hasta que el provider vuelva"
+     ],
+     "e": "El directorio de la solución no purga entradas. El control podría elegir un provider muerto y fallar al invocarlo. La mejora sería guardar la hora del último anuncio y purgar tras varios intervalos.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-103",
+     "q": "MediaControl del ejercicio 6 invoca render.stop() justo antes de load_track() y play(). ¿Para qué?",
+     "o": [
+      "Para que play() no lance \"Already playing\"",
+      "Porque load_track() exige el render en STOPPED en el Slice v6",
+      "Para que el directorio sepa que el render está libre",
+      "Para cerrar la sesión anterior del render con el provider"
+     ],
+     "e": "Si el render estaba sonando, keep_playing_state mantendría la reproducción tras load_track y el play() siguiente lanzaría PlayerError(\"Already playing\").",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-104",
+     "q": "MediaControl del ejercicio 6: wait_for_servers(query, what, timeout=RETRY_SECS, interval=1). ¿Qué hace si el directorio devuelve una lista vacía?",
+     "o": [
+      "Reintenta cada 1 s hasta 20 s y, si sigue vacía, la devuelve",
+      "Lanza RuntimeError en el primer intento",
+      "Espera un intervalo de anuncio (15 s) y lo intenta una sola vez más",
+      "Se suscribe al topic de descubrimiento para recibir los anuncios"
+     ],
+     "e": "Los anuncios son periódicos y el directorio puede no conocer aún a nadie. Si al final no hay providers o renders, el control imprime \"Giving up\" y termina.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-105",
+     "q": "media_directory.py: si directory.config no define Spotifice.MediaDirectoryAdapter.Endpoints, ¿qué hace main()?",
+     "o": [
+      "Le asigna «tcp -p 10002» con setProperty",
+      "Crea el adaptador con un puerto aleatorio",
+      "Termina con InitializationException",
+      "Lee el puerto de Spotifice.MediaDirectory.Proxy"
+     ],
+     "e": "main() hace properties.setProperty('Spotifice.MediaDirectoryAdapter.Endpoints', 'tcp -p 10002') si la propiedad está vacía. La identidad por defecto es 'directory'.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-106",
+     "q": "En los ejercicios 5 y 6, ¿quién publica y quién está suscrito al topic?",
+     "o": [
+      "Ej. 5: publica el control. Ej. 6: publican providers y renders",
+      "Ej. 5: publican los providers y se suscribe el control. Ej. 6: publica el directorio y se suscriben providers y renders",
+      "En los dos ejercicios publican los providers y se suscribe al topic quien hace la consulta",
+      "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
+     ],
+     "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-107",
+     "q": "Ice: en el directorio (ej. 6), server_up recibe un Object* y hace ice_isA('::Spotifice::MediaProvider'). ¿Qué tipo tiene el proxy que guarda?",
+     "o": [
+      "MediaProviderPrx, con uncheckedCast tras ice_isA",
+      "ObjectPrx: el directorio devuelve proxies sin tipo",
+      "MediaProviderPrx, obtenido con un segundo checkedCast",
+      "Un proxy directo nuevo creado con createProxy"
+     ],
+     "e": "ice_isA ya hizo la comprobación remota; después un uncheckedCast local da el tipo sin repetir la invocación. Las operaciones del Directory devuelven secuencias tipadas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-108",
+     "q": "¿Qué añade el Slice v6?",
+     "o": [
+      "AnnounceListener, Directory y MediaDirectory, que extiende las dos",
+      "Operaciones server_up y server_down en MediaProvider y MediaRender",
+      "Un MediaFinder que devuelve la lista de providers",
+      "Una excepción DirectoryError para servidores que no están en el directorio"
+     ],
+     "e": "MediaProvider y MediaRender no tienen operaciones nuevas en el v6: son los que publican en el topic, no los que reciben.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-109",
+     "q": "Slice v6: Directory devuelve MediaProviderPrxSeq y MediaRenderPrxSeq. ¿Qué gana el cliente con secuencias tipadas?",
+     "o": [
+      "Recibe proxies ya tipados, sin tener que hacer casts",
+      "Las secuencias tipadas se envían por IceStorm",
+      "Puede recibir los proxies aunque el directorio no esté activo",
+      "Nada: Ice convierte cualquier Object* al tipo pedido al recibirlo"
+     ],
+     "e": "El directorio comprobó el tipo con ice_isA al recibir el anuncio y guarda proxies tipados. El control usa providers[0] directamente.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-110",
+     "q": "Ejercicio 6: ¿qué interfaz Slice usan provider y render en bind_media_provider y en el streaming?",
+     "o": [
+      "La del proyecto base (v0), sin sesiones",
+      "La del ejercicio 4, con sesiones y renovación",
+      "La del ejercicio 3, con authenticate",
+      "La del ejercicio 5, con find_track"
+     ],
+     "e": "El v6 parte del v0 y añade solo el descubrimiento. Por eso el control hace render.bind_media_provider(provider) sin sesión.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-111",
+     "q": "En main() del provider del ejercicio 6, el Announcer se crea y arranca después de adapter.activate(). ¿Qué pasaría si se anunciara antes?",
+     "o": [
+      "El directorio podría ignorar el anuncio por inalcanzable",
+      "Nada: el directorio guarda el anuncio y comprueba el tipo más tarde",
+      "IceStorm rechazaría el anuncio de un adaptador inactivo",
+      "El provider se bloquearía hasta que el directorio le respondiera"
+     ],
+     "e": "server_up hace ice_isA sobre el proxy anunciado. Si el adaptador aún no atiende, el directorio lo trata como inalcanzable y lo ignora.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-112",
+     "q": "Announcer.stop() hace stopped.set(), thread.join(2) y después server_down(proxy). ¿Por qué server_down va después del join?",
+     "o": [
+      "Para que no se cuele un server_up tardío después del server_down",
+      "Porque el join es lo que envía el server_down",
+      "Para dar tiempo a IceStorm a entregar el último server_up a todos los suscriptores",
+      "Porque server_down solo se puede invocar desde el hilo principal"
+     ],
+     "e": "Si el hilo estuviera a mitad de un server_up y se enviara antes el server_down, el servidor volvería a aparecer en el directorio aunque ya hubiera terminado.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-113",
+     "q": "Announcer.run() espera con self.stopped.wait(self.interval) y no con sleep(self.interval). ¿Qué ventaja tiene?",
+     "o": [
+      "stop() despierta al hilo al instante, sin esperar hasta 15 s",
+      "wait() mide el tiempo con monotonic y sleep() usa el reloj del sistema",
+      "wait() libera el GIL y sleep() no",
+      "Ninguna: es solo una cuestión de estilo"
+     ],
+     "e": "wait() devuelve True en cuanto se hace set(), y el bucle termina. Con sleep el apagado tardaría hasta un intervalo completo.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-114",
+     "q": "Ejercicio 6: el publicador de IceStorm no responde durante un server_up periódico. ¿Qué hace el Announcer?",
+     "o": [
+      "Registra un aviso y lo reintenta en el siguiente intervalo",
+      "Termina el hilo de anuncios",
+      "Detiene el servidor, porque ya no es localizable",
+      "Envía server_down para que el directorio lo retire"
+     ],
+     "e": "run() envuelve cada server_up en un try que captura Ice.Exception. El servidor sigue funcionando aunque no se anuncie.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-115",
+     "q": "Ejercicio 6: ¿por qué el código de anuncio está en un módulo discovery.py común?",
+     "o": [
+      "Porque provider y render se anuncian igual",
+      "Porque IceStorm exige un módulo separado",
+      "Para que el directorio lo importe y anuncie a los demás",
+      "Porque discovery.py se ejecuta como un proceso aparte"
+     ],
+     "e": "discovery.py importa Spotifice, que antes ha cargado con loadSlice el programa que lo importa. Contiene get_topic, get_discovery_topic y Announcer.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-116",
+     "q": "Ejercicio 6: el directorio arranca 10 s después que el provider, con AnnounceIntervalSecs = 15. ¿Cuándo aparece el provider en get_media_providers()?",
+     "o": [
+      "En el siguiente anuncio periódico, como mucho unos 5 s después",
+      "Nunca: solo se registran los servidores que se anuncian después",
+      "Al instante: IceStorm reenvía los anuncios anteriores",
+      "Cuando el control pide la lista por primera vez"
+     ],
+     "e": "Para eso sirve el anuncio periódico. Es la prueba test_directory_started_later_learns_existing_servers.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-117",
+     "q": "Variación del ejercicio 6: AnnounceIntervalSecs = 60 y el directorio se reinicia justo antes de lanzar el control (que reintenta 20 s). ¿Qué puede pasar?",
+     "o": [
+      "El control se rinde con \"Giving up\" antes del siguiente anuncio",
+      "Nada: el directorio guarda la lista en disco",
+      "El control se suscribe al topic y espera los anuncios",
+      "El control usa los proxies de control.config"
+     ],
+     "e": "Los 20 s de wait_for_servers son menos que un intervalo de 60 s. El directorio guarda su inventario solo en memoria.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-118",
+     "q": "Ejercicio 6: el propio directorio se anuncia por error en el topic con server_up(su_proxy). ¿Qué ocurre?",
+     "o": [
+      "Se ignora con el aviso \"not a MediaProvider nor a MediaRender\"",
+      "Aparece en la lista de providers",
+      "El directorio entra en un bucle infinito de anuncios",
+      "Aparece en las dos listas, porque implementa las dos interfaces"
+     ],
+     "e": "MediaDirectory no es MediaProvider ni MediaRender: los dos ice_isA devuelven False y server_up retorna.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-119",
+     "q": "MediaControl del ejercicio 6: get_proxy() reintenta ice_ping 5 veces cada 0,5 s y hace checkedCast. ¿Qué pasa si el proxy apunta a algo que no es un Directory?",
+     "o": [
+      "checkedCast da None y se lanza RuntimeError",
+      "checkedCast lanza OperationNotExistException",
+      "El control sigue y falla en get_media_providers()",
+      "Reintenta 5 veces más y luego usa el proxy sin tipo"
+     ],
+     "e": "Solo ConnectionRefusedException hace reintentar el ping, por si el servidor aún está arrancando. Un tipo incorrecto se detecta enseguida con checkedCast.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-120",
+     "q": "Ejercicio 6: ¿qué proxy necesita conocer el control en control.config?",
+     "o": [
+      "Solo Spotifice.MediaDirectory.Proxy = directory:tcp -p 10002",
+      "Los del provider, el render y el directorio",
+      "El del TopicManager de IceStorm, para escuchar los anuncios",
+      "El del provider; el render lo obtiene del directorio"
+     ],
+     "e": "Es la idea del ejercicio: el cliente solo conoce el directorio y le pide los providers y renders. No necesita IceStorm.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-121",
+     "q": "Ejercicio 6: alternativa al directorio, que el control se suscriba él mismo al topic de descubrimiento. ¿Qué inconveniente tiene?",
+     "o": [
+      "Solo vería anuncios posteriores y sería servidor",
+      "No recibiría los server_down",
+      "IceStorm no permite más de un suscriptor por topic",
+      "Recibiría los anuncios duplicados de cada servidor"
+     ],
+     "e": "Tendría que esperar al menos un intervalo y cada cliente repetiría el trabajo. El directorio mantiene un inventario permanente y lo comparte con una invocación normal.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-122",
+     "q": "Ejercicio 6: dos providers en marcha y uno termina con normalidad (SIGINT). ¿Qué devuelve después get_media_providers()?",
+     "o": [
+      "Solo el que sigue en marcha: el otro envió server_down al terminar",
+      "Los dos, hasta que el directorio se reinicie",
+      "Ninguno, porque server_down vacía la lista",
+      "Los dos, pero el que terminó aparece marcado como inactivo"
+     ],
+     "e": "Con SIGINT, main() sale del bucle y announcer.stop() publica server_down. Es la prueba test_two_providers_and_one_goes_down. Con kill -9 no habría server_down.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-123",
+     "q": "Mejora propuesta para el ejercicio 6: que el directorio olvide a los servidores muertos sin server_down. ¿Cómo?",
+     "o": [
+      "Purgar a quien lleve varios intervalos sin anunciarse",
+      "Hacer ice_ping a todos los servidores en cada get_media_providers()",
+      "Pedir a IceStorm la lista de publicadores activos",
+      "Que cada servidor envíe server_down también al arrancar"
+     ],
+     "e": "Es la misma idea que el lease del ejercicio 4. El enunciado no la exige; el anuncio periódico la hace posible.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-124",
+     "q": "Las pruebas del ejercicio 6 usan AnnounceIntervalSecs = 0.5 y suscriben un AnnounceListener propio al topic. ¿Para qué el listener propio?",
+     "o": [
+      "Para ver los anuncios periódicos y el de cierre",
+      "Para sustituir al directorio en todas las pruebas",
+      "Para que IceStorm no borre el topic entre pruebas",
+      "Para medir el retardo de entrega de IceStorm"
+     ],
+     "e": "test_provider_announces_periodically_and_on_shutdown cuenta los server_up y el server_down recibidos. La suscripción del directorio se comprueba con getSubscribers().",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-125",
+     "q": "Ejercicio 6: un provider anuncia server_up con un proxy nulo. ¿Qué hace server_up y qué hace server_down con un nulo?",
+     "o": [
+      "Los dos lo ignoran; server_up además deja un aviso en el log",
+      "server_up lanza BadReference; server_down lo ignora",
+      "Los dos lanzan AttributeError, que llega como UnknownException",
+      "server_up lo guarda con la clave «None» y server_down la borra"
+     ],
+     "e": "Ambos empiezan con if proxy is None: return; server_up registra \"server_up() with a null proxy: ignored\".",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-126",
+     "q": "Ejercicio 6: ¿quién se suscribe al topic DiscoveryTopic y cuándo se da de baja?",
+     "o": [
+      "Solo el directorio: al arrancar, y se da de baja al terminar",
+      "Providers y renders, al arrancar",
+      "El control, durante los 20 s de reintentos",
+      "El directorio y el control, que comparten la suscripción"
+     ],
+     "e": "main() del directorio activa el adaptador, obtiene el topic con get_discovery_topic y hace subscribeAndGetPublisher({}, proxy). Tras el bucle hace topic.unsubscribe(proxy).",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-127",
+     "q": "Ejercicio 6: ¿qué devuelve get_media_providers() a dos clientes que lo invocan a la vez mientras llega un server_up?",
+     "o": [
+      "Una copia de la lista hecha con el cerrojo tomado",
+      "Una vista del diccionario que puede cambiar mientras se serializa",
+      "La lista vacía, para evitar condiciones de carrera",
+      "Lanza una excepción a uno de los dos"
+     ],
+     "e": "get_media_providers hace with self.lock: return list(self.providers.values()). Los anuncios llegan en hilos del adaptador, a la vez que las consultas.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-128",
+     "q": "Ejercicio 6: el render de la solución, ¿qué anuncia y con qué identidad por defecto en render.config?",
+     "o": [
+      "server_up con su propio proxy, identidad mediaRender0",
+      "Nada: solo se anuncian los providers",
+      "server_up con el proxy del provider al que está vinculado",
+      "server_up con un proxy nuevo creado con addWithUUID para cada anuncio"
+     ],
+     "e": "render.config fija Spotifice.MediaRender.Identity = mediaRender0 y el endpoint tcp -p 10001. El render usa el mismo Announcer que el provider.",
+     "g": "6"
+    },
+    {
+     "id": "lab-p2-129",
+     "q": "¿Cuál es la diferencia de fondo entre el uso de IceStorm en el ejercicio 5 y en el 6?",
+     "o": [
+      "En el 5, consulta con callback; en el 6, estado mantenido",
+      "En el 5 los eventos son oneway y en el 6 son twoway",
+      "En el 6 no se usa IceStorm: los servidores invocan al directorio directamente",
+      "En los dos casos el control publica y los servidores responden por callback"
+     ],
+     "e": "En el 6 el cliente no participa en IceStorm: hace una invocación normal al directorio, que ya tiene el inventario.",
+     "g": "6"
     }
    ]
   },

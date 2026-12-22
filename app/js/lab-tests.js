@@ -12,7 +12,7 @@ const SECTION_META = {
   Laboratorio: {
     color: "#0f766e",
     blurb:
-      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6.",
+      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. El parcial 2 tiene el test completo y un test por cada ejercicio.",
   },
   "Problemas y Casos": {
     color: "#9333ea",
@@ -179,7 +179,9 @@ function renderLabCard(test) {
       <h3>${esc(label)}</h3>
       <div class="card-meta">
         <span>${esc(test.subtitle)}</span>
-        <span>${test.perExam} preguntas al azar de ${test.questions.length} · cada 3 fallos restan 1</span>
+        <span>${test.perExam} preguntas al azar de ${test.questions.length}${
+          test.balanced ? ", repartidas por ejercicio" : ""
+        } · cada 3 fallos restan 1</span>
         ${
           best === null
             ? ""
@@ -201,8 +203,26 @@ function renderLabCard(test) {
    Vista del test
    -------------------------------------------------------------------------- */
 
+/* Test completo de un parcial con varios ejercicios: reparte las preguntas entre los
+   grupos (q.g) a partes iguales; el resto va a grupos elegidos al azar. */
+function pickQuestions(test) {
+  if (!test.balanced) return shuffle(test.questions).slice(0, test.perExam);
+  const groups = new Map();
+  for (const q of test.questions) {
+    if (!groups.has(q.g)) groups.set(q.g, []);
+    groups.get(q.g).push(q);
+  }
+  const keys = [...groups.keys()];
+  const base = Math.floor(test.perExam / keys.length);
+  const extra = new Set(shuffle(keys).slice(0, test.perExam - base * keys.length));
+  const picked = keys.flatMap((key) =>
+    shuffle(groups.get(key)).slice(0, base + (extra.has(key) ? 1 : 0)),
+  );
+  return shuffle(picked);
+}
+
 function newSession(test) {
-  const picked = shuffle(test.questions).slice(0, test.perExam);
+  const picked = pickQuestions(test);
   return {
     startedAt: new Date().toISOString(),
     items: picked.map((q) => ({ qid: q.id, order: shuffle(q.o.map((_, i) => i)) })),
@@ -294,7 +314,9 @@ function renderQuiz() {
         <a class="back-link" href="#/laboratorio">← Tests de laboratorio</a>
         <h1>${esc(test.title)}</h1>
         <p class="lab-rules">
-          ${test.perExam} preguntas elegidas al azar de un banco de ${test.questions.length}.
+          ${test.perExam} preguntas elegidas al azar de un banco de ${test.questions.length}${
+            test.balanced ? ", con 7 u 8 de cada ejercicio" : ""
+          }.
           Una sola respuesta correcta por pregunta. Acierto +1, en blanco 0 y
           <strong>cada 3 fallos restan 1</strong>. Para quitar una respuesta, vuelve a pulsarla.
         </p>

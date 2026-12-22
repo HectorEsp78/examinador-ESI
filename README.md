@@ -39,10 +39,11 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   lectura solo aparecen en «Todos».
 - **Explicación sobre el PDF**: con el examen corregido, cada pregunta muestra un
   botón «?» que abre tu respuesta, la correcta y la explicación disponible.
-- **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tres
-  tests de 30 preguntas de Sistemas Distribuidos (parcial 1 y parcial 2 del laboratorio
-  y trabajo de IceGrid), elegidas al azar de bancos más grandes y con las opciones
-  barajadas. Al terminar se muestra la nota y todas las preguntas corregidas con una
+- **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tests
+  de 30 preguntas de Sistemas Distribuidos, elegidas al azar de bancos más grandes y
+  con las opciones barajadas: parcial 1, parcial 2 completo (7 u 8 preguntas de cada
+  ejercicio, del 3 al 6), un test por cada ejercicio del parcial 2 y el trabajo de
+  IceGrid. Al terminar se muestra la nota y todas las preguntas corregidas con una
   explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
@@ -284,7 +285,10 @@ python3 tools/build_lab_tests.py
 ```
 
 En los ficheros fuente de `tools/lab_tests/`, la primera opción de cada pregunta es la
-correcta. La app nunca la muestra en esa posición fija.
+correcta. En `parcial2.json` cada pregunta lleva además `"ex"` (3, 4, 5 o 6): el script
+genera con ellas un test por ejercicio, comprueba que cada uno tenga al menos 30
+preguntas sin sesgo de longitud, y marca el test completo para que la app reparta
+las 30 preguntas a partes iguales entre los ejercicios. La app nunca la muestra en esa posición fija.
 
 Como el profesorado ha avisado de que en las pruebas se pregunta por detalles concretos
 de la implementación y por variaciones de los ejercicios, las preguntas del laboratorio
