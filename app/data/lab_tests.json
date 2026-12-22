@@ -4,7 +4,7 @@
   "kind": "notes",
   "title": "Apuntes del laboratorio",
   "file": "temario/lab/apuntes_laboratorio.pdf",
-  "pages": 60,
+  "pages": 223,
   "slides": [
    {
     "page": 1,
@@ -245,6 +245,658 @@
    {
     "page": 60,
     "title": "Repaso final: tablas para el último día · Tiempos que conviene recordar"
+   },
+   {
+    "page": 61,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 62,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 63,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 64,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 65,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 66,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 67,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 68,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 69,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 70,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 71,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 72,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 73,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 74,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 75,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 76,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 77,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 78,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 79,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 80,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 81,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 82,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 83,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 84,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 85,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 86,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 87,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 88,
+    "title": "Anexo: el código de cada pregunta"
+   },
+   {
+    "page": 89,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 90,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 91,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 92,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 93,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 94,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 95,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 96,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 97,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 98,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 99,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 100,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 101,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 102,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 103,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 104,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 105,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 106,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 107,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 108,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 2"
+   },
+   {
+    "page": 109,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 110,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 111,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 112,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 113,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 114,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 115,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 116,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 117,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 118,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 119,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 120,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 121,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 122,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 123,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 124,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 125,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 126,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 127,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 128,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 129,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 130,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 131,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 3"
+   },
+   {
+    "page": 132,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 133,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 134,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 135,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 136,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 137,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 138,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 139,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 140,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 141,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 142,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 143,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 144,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 145,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 146,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 147,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 148,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 149,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 150,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 151,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 152,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 4"
+   },
+   {
+    "page": 153,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 154,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 155,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 156,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 157,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 158,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 159,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 160,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 161,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 162,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 163,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 164,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 165,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 166,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 167,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 168,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 169,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 170,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 171,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 172,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 5"
+   },
+   {
+    "page": 173,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 174,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 175,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 176,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 177,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 178,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 179,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 180,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 181,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 182,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 183,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 184,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 185,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 186,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 187,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 188,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 189,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 190,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 191,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 192,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 193,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 194,
+    "title": "Anexo: el código de cada pregunta · Código del ejercicio 6"
+   },
+   {
+    "page": 195,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 196,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 197,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 198,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 199,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 200,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 201,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 202,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 203,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 204,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 205,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 206,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 207,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 208,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 209,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 210,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 211,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 212,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 213,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 214,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 215,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 216,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 217,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 218,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 219,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 220,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 221,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 222,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
+   },
+   {
+    "page": 223,
+    "title": "Anexo: el código de cada pregunta · Código de IceGrid y del ejercicio 7"
    }
   ]
  },

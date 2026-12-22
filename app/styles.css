@@ -3065,7 +3065,7 @@ a {
   --size: 108px;
   left: calc(clamp(0.9rem, 2.2vw, 2rem) + env(safe-area-inset-left, 0px));
   top: calc(50% - var(--size) / 2);
-  z-index: 40;
+  z-index: 65; /* por delante de la cabecera (60), detrás de los diálogos */
 }
 
 .note-bubble[data-tier="going"] {
@@ -3101,9 +3101,21 @@ a {
   border-radius: 50%;
   background: none;
   color: var(--ink);
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none; /* arrastrar con el dedo mueve la pompa, no la página */
+  user-select: none;
+  -webkit-user-select: none;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
+}
+
+.note-bubble.dragging .note-orb {
+  cursor: grabbing;
+}
+
+/* Pegada arriba, el «+1» sale por debajo */
+.note-bubble.near-top .note-delta {
+  bottom: -34px;
 }
 
 .note-orb:focus-visible {

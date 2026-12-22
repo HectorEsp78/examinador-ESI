@@ -31,6 +31,8 @@ Cada capítulo sigue el mismo esquema: qué añade el ejercicio, cómo lo implem
 > [PREGUNTA]
 > Cómo aparece ese contenido en una pregunta, con la respuesta y el motivo.
 
+Al final hay un **anexo con el código de cada pregunta**: los trozos reales que responden a las 700 preguntas de los tests, con las líneas importantes marcadas. Úsalo para repasar un ejercicio mirando el código.
+
 ## Un consejo para las preguntas tipo test
 
 En las opciones, la respuesta correcta **no** es necesariamente la más larga ni la más detallada. Desconfía de opciones que «suenan bien» porque añaden una justificación plausible («porque Ice lo hace automáticamente», «porque el registry lo guarda»): muchas veces esa justificación es precisamente lo que está mal. Busca el detalle concreto del código.

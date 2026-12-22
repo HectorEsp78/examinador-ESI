@@ -3,7 +3,8 @@
  * La superficie se dibuja con WebGL: interferencia de película fina (los colores cambian
  * con el grosor del jabón), borde por Fresnel y reflejos de una ventana. El movimiento es
  * una simulación de muelles: al desplazar la página, el aire arrastra la pompa, que se
- * estira, se retrasa y vuelve temblando a su sitio.
+ * estira, se retrasa y vuelve temblando a su sitio. Se puede arrastrar a cualquier parte
+ * de la ventana, y recuerda dónde se ha dejado.
  */
 
 const MARGIN = 1.16; // el lienzo sobra un 16 % para que el borde pueda ondular
@@ -137,6 +138,129 @@ function createSurface(canvas) {
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const random = (min, max) => min + Math.random() * (max - min);
 
+const PLACE_KEY = "examinador:v1:bubble"; // {x, y}: fracción del hueco libre de la ventana
+const EDGE = 8;
+const DRAG_START = 5; // px: menos que eso es un clic, que abre el detalle
+
+function savedPlace() {
+  try {
+    const { x, y } = JSON.parse(localStorage.getItem(PLACE_KEY));
+    if (Number.isFinite(x) && Number.isFinite(y)) return { x: clamp(x, 0, 1), y: clamp(y, 0, 1) };
+  } catch {
+    /* sin posición guardada: se queda en su sitio */
+  }
+  return null;
+}
+
+/* Arrastre con ratón, dedo o lápiz. onMove(dx, dy) recibe cada desplazamiento. */
+function makeDraggable(root, orb, onMove) {
+  const panel = root.querySelector(".note-panel");
+  let spot = savedPlace();
+  let grab = null;
+  let dragged = false;
+
+  const free = () => ({
+    w: Math.max(1, document.documentElement.clientWidth - root.offsetWidth - EDGE * 2),
+    h: Math.max(1, window.innerHeight - root.offsetHeight - EDGE * 2),
+  });
+
+  // El detalle se abre hacia el lado en el que cabe; si no cabe en ninguno, encima o debajo
+  function placePanel() {
+    if (panel.hidden) return;
+    const box = root.getBoundingClientRect();
+    const w = panel.offsetWidth;
+    const h = panel.offsetHeight;
+    const gap = 16;
+    const maxX = document.documentElement.clientWidth - w - EDGE;
+    const maxY = window.innerHeight - h - EDGE;
+    let x = box.right + gap;
+    let y = box.top + (box.height - h) / 2;
+    if (x > maxX) x = box.left - gap - w;
+    if (x < EDGE) {
+      x = box.left + (box.width - w) / 2;
+      y = box.bottom + gap > maxY ? box.top - gap - h : box.bottom + gap;
+    }
+    panel.style.left = `${clamp(x, EDGE, Math.max(EDGE, maxX)) - box.left}px`;
+    panel.style.top = `${clamp(y, EDGE, Math.max(EDGE, maxY)) - box.top}px`;
+  }
+
+  function apply() {
+    if (spot) {
+      const { w, h } = free();
+      root.style.left = `${EDGE + spot.x * w}px`;
+      root.style.top = `${EDGE + spot.y * h}px`;
+      root.classList.toggle("near-top", spot.y * h < 40);
+    }
+    placePanel();
+  }
+
+  orb.addEventListener("pointerdown", (event) => {
+    dragged = false;
+    if (event.button !== 0 || !event.isPrimary) return;
+    // Captura inmediata: con un tirón rápido el ratón ya está fuera en el primer movimiento
+    orb.setPointerCapture(event.pointerId);
+    const box = root.getBoundingClientRect();
+    grab = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      dx: event.clientX - box.left,
+      dy: event.clientY - box.top,
+      x: event.clientX,
+      y: event.clientY,
+    };
+  });
+  orb.addEventListener("pointermove", (event) => {
+    if (!grab || event.pointerId !== grab.id) return;
+    if (!dragged) {
+      if (Math.hypot(event.clientX - grab.startX, event.clientY - grab.startY) < DRAG_START) return;
+      dragged = true;
+      root.classList.add("dragging");
+    }
+    const { w, h } = free();
+    spot = {
+      x: clamp((event.clientX - grab.dx - EDGE) / w, 0, 1),
+      y: clamp((event.clientY - grab.dy - EDGE) / h, 0, 1),
+    };
+    apply();
+    onMove(event.clientX - grab.x, event.clientY - grab.y);
+    grab.x = event.clientX;
+    grab.y = event.clientY;
+  });
+  const release = (event) => {
+    if (!grab || event.pointerId !== grab.id) return;
+    grab = null;
+    root.classList.remove("dragging");
+    if (!dragged) return;
+    try {
+      localStorage.setItem(PLACE_KEY, JSON.stringify(spot));
+    } catch {
+      /* sin almacenamiento: vale para esta visita */
+    }
+  };
+  orb.addEventListener("pointerup", release);
+  orb.addEventListener("pointercancel", release);
+  // Soltar tras arrastrar no debe abrir el detalle
+  root.addEventListener(
+    "click",
+    (event) => {
+      if (!dragged || event.detail === 0) return; // detail 0: teclado
+      dragged = false;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true
+  );
+  orb.addEventListener("click", placePanel);
+
+  const onResize = () => {
+    if (root.isConnected) apply();
+    else window.removeEventListener("resize", onResize);
+  };
+  window.addEventListener("resize", onResize);
+  apply();
+}
+
 /* root: .note-bubble. Devuelve las reacciones que dispara el test. */
 export function createBubble(root) {
   const orb = root.querySelector(".note-orb");
@@ -152,6 +276,7 @@ export function createBubble(root) {
   const paint = (time, flow, wobble) => surface?.draw({ time, flow, wobble, tone });
 
   if (still) {
+    makeDraggable(root, orb, () => {});
     const setTone = (tier) => {
       tone.splice(0, 3, ...(TONES[tier] || TONES.empty));
       paint(3, 0, 0);
@@ -177,7 +302,7 @@ export function createBubble(root) {
   function step(dt) {
     s.vx += (-95 * s.x - 7 * s.vx) * dt;
     s.vy += (-95 * s.y - 7.5 * s.vy) * dt;
-    s.x = clamp(s.x + s.vx * dt, -12, 60);
+    s.x = clamp(s.x + s.vx * dt, root.style.left ? -45 : -12, 60);
     s.y = clamp(s.y + s.vy * dt, -120, 120);
     // El estiramiento sigue a la velocidad y rebota por su cuenta, como una gelatina
     const pull = clamp(Math.abs(s.vy) / 1500, 0, 0.3) - clamp(Math.abs(s.vx) / 2200, 0, 0.16);
@@ -317,6 +442,7 @@ export function createBubble(root) {
 
   // Al tocarla con el puntero, se hunde y se aparta
   orb.addEventListener("pointerenter", (event) => {
+    if (root.classList.contains("dragging")) return;
     const box = orb.getBoundingClientRect();
     s.vx += clamp((box.left + box.width / 2 - event.clientX) * 3, -160, 160);
     s.vy += clamp((box.top + box.height / 2 - event.clientY) * 3, -160, 160);
@@ -326,6 +452,18 @@ export function createBubble(root) {
   orb.addEventListener("pointerdown", () => {
     s.vq -= 6;
     s.energy = 1;
+  });
+  // Al arrastrarla se queda un poco atrás, se estira y deja burbujitas por el camino
+  makeDraggable(root, orb, (dx, dy) => {
+    s.vx = clamp(s.vx - dx * 7, -650, 650);
+    s.vy = clamp(s.vy - dy * 7, -650, 650);
+    s.vflow = clamp(s.vflow - dy * 0.012, -2.2, 2.2);
+    s.energy = Math.min(1, s.energy + Math.hypot(dx, dy) / 300);
+    travelled += Math.hypot(dx, dy);
+    if (travelled > 220) {
+      travelled = 0;
+      spawn(1);
+    }
   });
   window.addEventListener("scroll", onScroll, { passive: true });
 

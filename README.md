@@ -48,7 +48,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   abre los apuntes del laboratorio en la página que la explica, y muestra el trozo de
   código real que da la respuesta. Una pompa de jabón
   flotante muestra la nota hasta el momento sobre el total del test (lo pendiente cuenta
-  como en blanco); al pulsarla se ve el detalle. Al terminar se muestra la nota y todas las
+  como en blanco); al pulsarla se ve el detalle, y se arrastra adonde se quiera. Al terminar se muestra la nota y todas las
   preguntas corregidas con una explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
@@ -80,6 +80,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── tools/lab_tests/          # Bancos fuente: parcial1, parcial2 y problemas (IceGrid)
 ├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
 ├── tools/lab_codigo.py       # Extrae el código que responde a cada pregunta
+├── tools/lab_anexo.py        # Anexo de los apuntes: el código de cada pregunta
 ├── tools/lab_fragmentos.json # Fragmentos de código extraídos (generado)
 ├── past-exams/               # Clon original de UCLM-ESI/past-exams (no se sube)
 ├── .github/workflows/pages.yml
@@ -344,6 +345,11 @@ El segundo paso recalcula los enlaces: `tools/lab_apuntes.py` compara cada pregu
 ejercicio y guarda en `"a"` la página y el título del apartado más parecido. Las páginas
 salen de buscar cada título en el texto del PDF, así que hay que regenerar los enlaces
 siempre que cambien los apuntes.
+
+Al final va un anexo con **el código que responde a cada pregunta** (`tools/lab_anexo.py`),
+que sale de los bancos y de `tools/lab_fragmentos.json`: por cada ejercicio, cada trozo de
+código con las preguntas que contesta. Si cambian las preguntas o sus referencias hay que
+volver a generar el PDF.
 
 Como el profesorado ha avisado de que en las pruebas se pregunta por detalles concretos
 de la implementación y por variaciones de los ejercicios, las preguntas del laboratorio

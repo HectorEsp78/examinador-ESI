@@ -14,6 +14,8 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+import lab_anexo
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools/apuntes_lab"
 PDF = ROOT / "app/temario/lab/apuntes_laboratorio.pdf"
@@ -79,12 +81,10 @@ def sections():
 
 
 def page_texts():
-    n = int(re.search(r"Pages:\s+(\d+)", subprocess.run(
-        ["pdfinfo", str(PDF)], capture_output=True, text=True, check=True).stdout).group(1))
+    text = subprocess.run(["pdftotext", str(PDF), "-"],
+                          capture_output=True, text=True, check=True).stdout
     pages = []
-    for p in range(1, n + 1):
-        t = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), str(PDF), "-"],
-                           capture_output=True, text=True, check=True).stdout
+    for t in text.split("\f")[:-1]:   # pdftotext acaba cada página con un salto de página
         # cada página como lista de líneas sin espacios: un título ocupa su propia línea
         # (o dos, si es largo), así no se confunde con una mención en el texto
         lines = [re.sub(r"\s+", "", norm(line)) for line in t.splitlines()]
@@ -96,6 +96,9 @@ def page_texts():
 def build():
     """Devuelve (deck, enlazar) donde enlazar(fname, ex, q) -> {"p": página, "t": título}."""
     secs = sections()
+    theory = len(secs)
+    # el anexo da título a sus páginas, pero las preguntas enlazan con la explicación
+    secs += [("anexo", lab_anexo.TITLE, title, "") for title in lab_anexo.titles()]
     pages = page_texts()
     # índice en la página 2: los títulos se buscan desde la 3, siempre hacia delante
     page_of, p = [], 2
@@ -109,7 +112,7 @@ def build():
         p = q
         page_of.append(p + 1)
 
-    docs = [Counter(tokens(text)) for *_, text in secs]
+    docs = [Counter(tokens(text)) for *_, text in secs[:theory]]
     avg = sum(sum(d.values()) for d in docs) / len(docs)
     df = Counter(t for d in docs for t in d)
     idf = {t: math.log(1 + (len(docs) - n + 0.5) / (n + 0.5)) for t, n in df.items()}
@@ -127,7 +130,7 @@ def build():
         main = CHAPTERS[(fname, ex)]
         query = set(tokens(" ".join([q["q"], q["o"][0], q["e"]])))
         best, best_score = None, -1.0
-        for i, (f, *_rest) in enumerate(secs):
+        for i, (f, *_rest) in enumerate(secs[:theory]):
             if f in main:
                 w = 1.0
             elif f == SECONDARY:

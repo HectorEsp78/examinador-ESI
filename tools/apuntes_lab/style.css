@@ -46,8 +46,8 @@ body {
 .toc { break-after: page; }
 .toc ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 10mm; }
 .toc li.l1 { break-after: avoid; }
-.toc li { margin: 1.2mm 0; }
-.toc li.l1 { font-weight: 700; margin-top: 3.5mm; font-size: 10.5pt; }
+.toc li { margin: .8mm 0; }
+.toc li.l1 { font-weight: 700; margin-top: 2.4mm; font-size: 10.5pt; }
 .toc li.l1:first-child { margin-top: 0; }
 .toc li.l2 { padding-left: 6mm; color: #374151; }
 .toc a { color: inherit; text-decoration: none; }
@@ -121,3 +121,34 @@ tbody tr:nth-child(even) td { background: #f9fafb; }
 
 .pb { break-after: page; }
 th code { background: rgba(255,255,255,.2); color: #fff; }
+
+/* anexo: el código de cada pregunta (fondo claro: son muchas páginas y se puede imprimir) */
+.anexo .part + .part { break-before: page; }
+.anexo .frag { margin: 0 0 6mm; }
+.anexo .keep, .anexo .qa { break-inside: avoid; }
+.anexo .cap {
+  display: flex; gap: 3mm; align-items: baseline;
+  background: #0f766e; color: #fff; font-size: 8.5pt;
+  padding: 1.2mm 3mm; border-radius: 4px 4px 0 0;
+}
+.anexo .cap b { color: #fff; }
+.anexo .cap span { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; }
+.anexo .cap em { margin-left: auto; font-style: normal; opacity: .85; }
+.anexo .src {
+  border: 1px solid #cbd5e1; border-top: 0; border-radius: 0 0 4px 4px;
+  background: #f8fafc; padding: 1mm 0; margin-bottom: 2.5mm;
+  font: 7.6pt/1.42 "DejaVu Sans Mono", monospace;
+}
+.anexo .ln { display: flex; padding: 0 2mm 0 0; border-left: 3px solid transparent; }
+.anexo .ln i { flex: 0 0 9mm; text-align: right; padding-right: 2.5mm; color: #94a3b8; font-style: normal; }
+.anexo .ln b { flex: 1; min-width: 0; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; }
+.anexo .ln.hit { background: #fef3c7; border-color: #d97706; }
+.anexo .ln.hit i { color: #92400e; }
+.anexo .qa { margin: 0 0 2.8mm; padding-left: 3mm; border-left: 2px solid #99f6e4; font-size: 9pt; line-height: 1.42; }
+.anexo .qa p { margin: 0 0 .6mm; text-align: left; hyphens: manual; }
+.anexo .q { font-weight: 700; color: #111827; }
+.anexo .q span { color: #0f766e; }
+.anexo .a b { color: #15803d; }
+.anexo .r { color: #374151; }
+.anexo .l { color: #92400e; font-size: 8pt; font-weight: 600; }
+.anexo .helps { font-size: 8.3pt; color: #6b7280; text-align: left; }

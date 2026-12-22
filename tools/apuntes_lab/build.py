@@ -9,6 +9,9 @@ vuelve a ejecutar ese script para recalcular los enlaces.
 Markdown mínimo: # ## ###, párrafos, listas (- y 1.), ```código```, tablas |..|,
 recuadros «> [TIPO] Título» (CLAVE, TRAMPA, EJEMPLO, PREGUNTA, NOTA) y **negrita**,
 *cursiva*, `código`. «---pagina---» fuerza un salto de página.
+
+Al final se añade el anexo con el código de cada pregunta (tools/lab_anexo.py), que sale de
+los bancos de preguntas, no de los .md.
 """
 import html
 import re
@@ -18,6 +21,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE.parent))
+import lab_anexo  # noqa: E402
+
 PDF = ROOT / "app/temario/lab/apuntes_laboratorio.pdf"
 CHROME = Path.home() / ".cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell"
 
@@ -53,6 +59,13 @@ def slug(text, n=[0]):
     return f"s{n[0]}"
 
 
+def heading(level, title):
+    sid = slug(title)
+    if level <= 2:
+        toc.append((level, title, sid))
+    return f'<h{level} id="{sid}">{inline(title)}</h{level}>'
+
+
 def convert(lines):
     out = []
     i = 0
@@ -78,12 +91,7 @@ def convert(lines):
             continue
         m = re.match(r"^(#{1,3})\s+(.*)$", s)
         if m:
-            level = len(m.group(1))
-            title = m.group(2)
-            sid = slug(title)
-            if level <= 2:
-                toc.append((level, title, sid))
-            out.append(f'<h{level} id="{sid}">{inline(title)}</h{level}>')
+            out.append(heading(len(m.group(1)), m.group(2)))
             i += 1
             continue
         if s.startswith(">"):
@@ -150,6 +158,7 @@ def main():
     files = sorted(HERE.glob("[0-9]*.md"))
     body = "".join(f'<section class="chapter">{convert(f.read_text(encoding="utf-8").splitlines())}</section>'
                    for f in files)
+    body += lab_anexo.build(heading)
     toc_html = "".join(
         f'<li class="l{lvl}"><a href="#{sid}">{inline(t)}</a></li>' for lvl, t, sid in toc)
     css = (HERE / "style.css").read_text(encoding="utf-8")
