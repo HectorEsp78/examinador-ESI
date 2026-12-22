@@ -374,10 +374,21 @@ apuntes y las soluciones del laboratorio y esas pruebas**, y **no están revisad
 
 ## Simulador de Spotifice
 
-`#/simulador/e0` … `e7` (proyecto base, ejercicios 1 a 6 e IceGrid). Se puede ver un caso
-preparado, lanzar operaciones y averías a mano, o abrir la tabla con todas las acciones
-desde todas las situaciones. Cada paso guarda una copia del estado, por eso se puede
-avanzar y retroceder.
+`#/simulador/e0` … `e7` (proyecto base, ejercicios 1 a 6 e IceGrid). El menú tiene cuatro
+pestañas:
+
+- **Interfaz:** una aplicación de música sencilla, con los botones y listas de cada
+  ejercicio. Incluye casos preparados: dejan el sistema en un punto difícil de alcanzar
+  (un servidor caído, una sesión caducada…) y las pulsaciones las da el usuario. Las
+  pantallas y los casos están en `app/js/sim/interfaz.js`.
+- **Demos:** ejecuciones completas que se reproducen solas.
+- **A mano:** todas las operaciones y averías, desde cualquier situación.
+- **Todo:** la tabla con todas las acciones desde todas las situaciones.
+
+Cada paso guarda una copia del estado, por eso se puede avanzar y retroceder. En pantallas
+grandes los paneles se redimensionan arrastrando sus bordes, y las tarjetas se mueven y se
+estiran (`app/js/sim-layout.js`, guardado en `localStorage`). Los mensajes se pueden
+apartar, o atenuar con el botón del ojo.
 
 Los modelos de `app/js/sim` repiten en JavaScript la lógica de las soluciones. Para saber
 que no mienten, se ejecutan las mismas acciones sobre los sirvientes reales con ZeroC Ice
@@ -385,6 +396,7 @@ e IceStorm y se comparan resultado y estado:
 
 ```bash
 python3 tools/sim_contraste.py    # ejercicios base a 6; necesita recursos/ e Ice instalado
+node tools/sim_trazas.mjs codigo > /dev/null  # comprueba también los casos de la interfaz
 python3 tools/sim_codigo.py       # copia a app/data/sim_code.json el código que se enseña
 ```
 

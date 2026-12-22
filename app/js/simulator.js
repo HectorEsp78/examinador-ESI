@@ -3,6 +3,8 @@
  * completo, así que avanzar, retroceder o saltar es solo pintar otro paso.
  */
 import { snippetHtml } from "./code.js";
+import { createLayout, splitter } from "./sim-layout.js";
+import { INTERFACES, dock } from "./sim/interfaz.js";
 
 const EXERCISES = [
   ["e0", "Base", "Proyecto base"],
@@ -41,14 +43,20 @@ const ICONS = {
 const esc = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg>';
+
 let sim = null; // simulador abierto
 let codeCache = null;
+let pane = "app"; // pestaña del menú: se conserva al cambiar de ejercicio
+let autoAudio = true;
+let faded = false; // mensajes atenuados para ver lo que tapan
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function closeSimulator() {
   if (!sim) return;
   clearTimeout(sim.timer);
   sim.observer?.disconnect();
+  sim.layout?.destroy();
   document.removeEventListener("keydown", onKey);
   document.body.classList.remove("sim-open");
   sim = null;
@@ -85,6 +93,9 @@ function start(ex) {
     speed: 1,
     playing: false,
     pos: -1,
+    ui: INTERFACES[ex.id],
+    picks: {},
+    drawn: {},
   });
   document.title = `Simulador · ${ex.title}`;
   document.body.classList.add("sim-open");
@@ -94,6 +105,7 @@ function start(ex) {
   <section class="sim" aria-labelledby="sim-title">
     <header class="sim-head">
       <h1 id="sim-title">${ex.num.length > 2 ? "" : `Ejercicio ${esc(ex.num)}: `}${esc(ex.title)}</h1>
+      <button type="button" class="sim-reset" id="sim-reset" hidden title="Vuelve a los tamaños y posiciones originales">Restablecer la vista</button>
       <nav class="sim-tabs" aria-label="Ejercicios">
         ${EXERCISES.map(([id, num, title]) => `<a href="#/simulador/${id}" title="${esc(title)}" ${id === ex.id ? 'class="active" aria-current="page"' : ""}>${num.length > 2 ? num : `Ej. ${num}`}</a>`).join("")}
       </nav>
@@ -101,11 +113,21 @@ function start(ex) {
     <div class="sim-grid">
       <aside class="sim-menu" aria-label="Qué ejecutar">
         <div class="sim-switch" role="tablist">
-          <button type="button" role="tab" data-pane="cases" aria-selected="true">Casos <b>${ex.cases.length}</b></button>
-          <button type="button" role="tab" data-pane="free" aria-selected="false">A mano</button>
-          <button type="button" role="tab" data-pane="all" aria-selected="false">Todo <b>${combos}</b></button>
+          <button type="button" role="tab" data-pane="app" title="Usa la aplicación tú">Interfaz</button>
+          <button type="button" role="tab" data-pane="cases" title="Ejecuciones completas que se reproducen solas">Demos</button>
+          <button type="button" role="tab" data-pane="free" title="Todas las operaciones y averías">A mano</button>
+          <button type="button" role="tab" data-pane="all" title="Tabla con todas las combinaciones">Todo</button>
         </div>
-        <div class="sim-pane" data-body="cases">
+        <div class="sim-app" data-body="app">
+          <div class="app-top"></div>
+          <div class="app-body"></div>
+          <div class="app-extra">
+            <details><summary>Provocar una avería</summary><div class="sim-group env">${ex.actions.filter((a) => a.env).map((a) => `<button type="button" data-act="${a.id}">${esc(a.label)}</button>`).join("")}</div></details>
+          </div>
+          <div class="app-toast" role="status"></div>
+          <div class="app-dock"></div>
+        </div>
+        <div class="sim-pane" data-body="cases" hidden>
           ${ex.cases.map((c, i) => `<button type="button" class="sim-case" data-case="${i}"><strong>${esc(c.t)}</strong><span>${esc(c.d)}</span></button>`).join("")}
         </div>
         <div class="sim-pane" data-body="free" hidden>
@@ -121,11 +143,13 @@ function start(ex) {
       </aside>
 
       <div class="sim-center">
+        ${splitter("left")}
         <div class="sim-stage" id="sim-stage" data-rows="${ex.areas.length}" ${ex.areas[0].split(/\s+/).length > 3 ? "data-dense" : ""} style="--cols:${ex.areas[0].split(/\s+/).length};--rows:${ex.areas.length}">
           <svg class="sim-wires" aria-hidden="true"></svg>
           <div class="sim-cards"></div>
-          <div class="sim-token" hidden></div>
+          <div class="sim-token" hidden><span></span><button type="button" data-eye>${EYE}</button></div>
         </div>
+        ${splitter("caption")}
         <div class="sim-caption" aria-live="polite"></div>
         <div class="sim-bar">
           <button type="button" data-go="first" aria-label="Ir al principio" title="Ir al principio">⏮</button>
@@ -140,7 +164,9 @@ function start(ex) {
       </div>
 
       <aside class="sim-side">
+        ${splitter("right")}
         <section class="sim-log" aria-label="Mensajes"><h2>Mensajes</h2><ol id="sim-log"></ol></section>
+        ${splitter("code")}
         <section class="sim-code" aria-label="Código"><h2>Código que se ejecuta</h2><div id="sim-code"></div></section>
       </aside>
     </div>
@@ -155,20 +181,45 @@ function start(ex) {
     show(Number(event.target.value));
   });
   $("#sim-from").addEventListener("change", (event) => runFrom(ex.situations[Number(event.target.value)]));
+  $(".sim-app").addEventListener("change", (event) => {
+    if (event.target.dataset.pick) sim.picks[event.target.dataset.pick] = event.target.value;
+    if (event.target.id === "app-auto") autoAudio = event.target.checked;
+    drawApp();
+  });
   document.addEventListener("keydown", onKey);
-  sim.observer = new ResizeObserver(() => drawWires());
+  $(".sim-token").addEventListener("pointerdown", dragToken);
+  sim.layout = createLayout($(".sim"), ex.id, redraw);
+  sim.observer = new ResizeObserver(() => {
+    sim.layout.fit();
+    redraw();
+  });
   sim.observer.observe($("#sim-stage"));
-  runCase(0, false);
+  sim.observer.observe($(".sim-side"));
+  openPane(pane);
+  if (pane === "cases") runCase(0, false);
+  else runFrom(ex.situations[0]);
+}
+
+function openPane(name) {
+  pane = name;
+  sim.root.querySelectorAll("[data-pane]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pane === name)));
+  sim.root.querySelectorAll("[data-body]").forEach((b) => (b.hidden = b.dataset.body !== name));
 }
 
 function onClick(event) {
   const button = event.target.closest("button");
   if (!button || !sim?.ex) return;
-  const { pane, case: index, act, go, combo } = button.dataset;
-  if (pane) {
-    sim.root.querySelectorAll("[data-pane]").forEach((b) => b.setAttribute("aria-selected", String(b === button)));
-    sim.root.querySelectorAll("[data-body]").forEach((b) => (b.hidden = b.dataset.body !== pane));
-  } else if (index !== undefined) runCase(Number(index), true);
+  const { pane: tab, case: index, act, go, combo, test, app, send } = button.dataset;
+  if (tab) {
+    openPane(tab);
+    drawApp();
+  } else if (test !== undefined) runTest(Number(test));
+  else if (button.dataset.eye !== undefined) {
+    faded = !faded;
+    drawEye();
+  } else if (app) appCommand(app);
+  else if (send) addAction(sim.root.querySelector(`[data-pick="${send}"]`).value);
+  else if (index !== undefined) runCase(Number(index), true);
   else if (act) addAction(act);
   else if (go) transport(go);
   else if (button.id === "sim-open-matrix") openMatrix();
@@ -187,7 +238,7 @@ function onClick(event) {
 
 function onKey(event) {
   if (!sim?.ex || event.ctrlKey || event.metaKey || event.altKey || $(".sim-matrix").open) return;
-  if (event.target.closest?.("input, select, textarea")) return;
+  if (event.target.closest?.("input, select, textarea, .sim-split")) return;
   const go = { ArrowRight: "next", ArrowLeft: "prev", " ": "play" }[event.key];
   if (!go || (event.key === " " && event.target.closest?.("button, a"))) return;
   event.preventDefault();
@@ -204,7 +255,7 @@ function begin(title, pre = []) {
   for (const id of pre) world.act(() => sim.actions[id].run(world));
   world.quiet = false;
   world.last = null;
-  Object.assign(sim, { world, title, runs: [], base: structuredClone(world.s), pos: -1, pre });
+  Object.assign(sim, { world, title, runs: [], base: structuredClone(world.s), pos: -1, pre, test: null, done: 0, moved: null });
   sim.root.querySelectorAll("[data-case]").forEach((b) => b.classList.remove("active"));
 }
 
@@ -213,7 +264,7 @@ function perform(id) {
   const first = world.steps.length;
   const result = world.act(() => sim.actions[id].run(world));
   if (world.steps.length === first) return;
-  sim.runs.push({ label: sim.actions[id].label, env: sim.actions[id].env, first, last: world.steps.length - 1, result });
+  sim.runs.push({ id, label: sim.actions[id].label, env: sim.actions[id].env, first, last: world.steps.length - 1, result });
 }
 
 function runCase(index, autoplay) {
@@ -232,10 +283,48 @@ function runFrom(situation) {
   show(-1);
 }
 
+// Caso preparado: el sistema queda en ese punto y las pulsaciones las da el usuario
+function runTest(index) {
+  const test = sim.ui.tests[index];
+  begin(test.t, test.pre);
+  Object.assign(sim, { test, listing: false });
+  drawLog();
+  show(-1);
+}
+
+function appCommand(command) {
+  if (command === "list") sim.listing = !sim.listing;
+  else if (command === "reset") {
+    sim.listing = false;
+    if (sim.test) return runTest(sim.ui.tests.indexOf(sim.test));
+    return runFrom(sim.ex.situations[0]);
+  } else if (command === "leave") {
+    sim.listing = false;
+    return runFrom(sim.ex.situations[0]);
+  }
+  drawApp();
+}
+
+/* En la interfaz, mientras suena una canción el player pide el siguiente bloque él solo,
+ * como en la realidad. El límite evita que una repetición no acabe nunca. */
+const AUTO_BLOCKS = 12;
+const canContinue = () => pane === "app" && autoAudio && sim.runs.length > 0 && sim.autoLeft > 0 && sim.world.s.player.pipeline === "PLAYING";
+
+function nextBlock() {
+  const first = sim.world.steps.length;
+  sim.autoLeft -= 1;
+  perform("chunk");
+  if (sim.test?.run[sim.done] === "chunk") sim.done += 1;
+  drawLog();
+  return sim.world.steps.length > first;
+}
+
 function addAction(id) {
   pause();
   const first = sim.world.steps.length;
   perform(id);
+  sim.autoLeft = AUTO_BLOCKS;
+  if (sim.test?.run[sim.done] === id) sim.done += 1;
   drawLog();
   if (sim.world.steps.length > first) {
     show(first);
@@ -273,6 +362,7 @@ function pause() {
   sim.playing = false;
   clearTimeout(sim.timer);
   playButton();
+  drawApp();
 }
 
 function playButton() {
@@ -290,12 +380,97 @@ function duration() {
 function schedule(delay = duration()) {
   clearTimeout(sim.timer);
   sim.timer = setTimeout(() => {
-    if (sim.pos >= last()) return pause();
+    if (sim.pos >= last() && !(canContinue() && nextBlock())) return pause();
     show(sim.pos + 1);
-    if (sim.pos >= last()) pause();
+    if (sim.pos >= last() && !canContinue()) pause();
     else schedule();
   }, delay);
 }
+
+/* ---------- Interfaz tipo aplicación ---------- */
+
+// Solo se toca lo que cambia: así no se pierde un clic, el foco ni el desplazamiento
+function paint(selector, html) {
+  if (sim.drawn[selector] === html) return;
+  sim.drawn[selector] = html;
+  const target = $(selector);
+  const focused = target.contains(document.activeElement) ? document.activeElement : null;
+  const same = focused && ["act", "send", "pick", "app"].map((k) => focused.dataset[k] && `[data-${k}="${focused.dataset[k]}"]`).find(Boolean);
+  const scroll = target.scrollTop;
+  target.innerHTML = html;
+  target.scrollTop = scroll;
+  if (same) target.querySelector(same)?.focus({ preventScroll: true });
+}
+
+function drawApp() {
+  if (!sim?.world || pane !== "app") return;
+  const state = sim.pos >= 0 ? sim.world.steps[sim.pos].snap : sim.base;
+  const { test, ui } = sim;
+  $(".sim-app").classList.toggle("listing", !!sim.listing);
+  paint(".app-top", topHtml(test, ui));
+  if (sim.listing) return;
+
+  const next = test?.run[sim.done];
+  const hint = (act) => (act === next ? " hint" : "");
+  const visible = (i) => !i.only || test?.show?.includes(i.act);
+  const press = (i, cls, body) => `<button type="button" class="${cls}${i.on ? " on" : ""}${hint(i.act)}" data-act="${i.act}" title="${esc(sim.actions[i.act].label)}">${body}</button>`;
+  paint(".app-body", ui.view(state).map((b) => {
+    if (b.kind === "facts") return `<dl class="app-facts">${b.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+    if (b.kind === "pick") {
+      const wanted = b.options.some(([act]) => act === next);
+      const value = wanted ? next : sim.picks[b.id] || b.options[0][0];
+      return `<section><h3>${esc(b.title)}</h3><div class="app-pick"><select data-pick="${b.id}" aria-label="${esc(b.title)}">${b.options.map(([act, text]) => `<option value="${act}"${act === value ? " selected" : ""}>${esc(text)}</option>`).join("")}</select><button type="button" class="app-btn${wanted ? " hint" : ""}" data-send="${b.id}">${esc(b.button)}</button></div></section>`;
+    }
+    const items = b.items.filter(visible);
+    if (!items.length) return "";
+    const html = b.kind === "list"
+      ? `<div class="app-list">${items.map((i) => press(i, "app-row", `<strong>${esc(i.t)}</strong><small>${esc(i.d)}</small>`)).join("")}</div>`
+      : `<div class="app-btns">${items.map((i) => press(i, "app-btn", esc(i.t))).join("")}</div>`;
+    return `<section><h3>${esc(b.title)}</h3>${html}</section>`;
+  }).join(""));
+
+  if (next && sim.hinted !== `${test.t}/${sim.done}`) {
+    sim.hinted = `${test.t}/${sim.done}`;
+    const body = $(".app-body");
+    const target = body.querySelector(".hint");
+    if (target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - body.clientHeight / 2 + 16;
+  }
+
+  const d = dock(state, sim.ex);
+  const waiting = sim.playing && canContinue();
+  paint(".app-dock", `
+    <div class="app-now"><strong>${esc(d.title)}</strong><span class="${d.playing ? "playing" : ""}">${esc(d.state)}</span></div>
+    <div class="app-progress" aria-hidden="true"><i style="width:${Math.round(d.progress * 100)}%"></i></div>
+    ${d.note ? `<p class="app-note">${esc(d.note)}</p>` : ""}
+    <div class="app-keys">${d.buttons.map(([act, icon, label]) => `<button type="button" class="${act === "play" ? "main" : ""}${hint(act)}" data-act="${act}" aria-label="${label}" title="${label}: ${esc(sim.actions[act].label)}">${icon}</button>`).join("")}
+      ${d.repeat === undefined ? "" : `<button type="button" class="${d.repeat ? "on" : ""}" data-act="${d.repeat ? "repeatOff" : "repeatOn"}" aria-pressed="${d.repeat}" aria-label="Repetir" title="Repetir">🔁</button>`}</div>
+    <div class="app-audio"><label><input type="checkbox" id="app-auto"${autoAudio ? " checked" : ""} /> El audio avanza solo</label>
+      ${d.playing && !waiting ? `<span><button type="button" class="${hint("chunk")}" data-act="chunk" title="El player pide el siguiente bloque">Que siga</button><button type="button" class="${hint("finish")}" data-act="finish" title="Pedir bloques hasta que acabe la canción">Hasta el final</button></span>` : ""}</div>`);
+
+  // Respuesta que recibe la aplicación. Mientras la invocación no vuelve, está esperando
+  const own = (r) => r && !r.env && !["chunk", "finish"].includes(r.id);
+  const current = sim.pos >= 0 ? runAt(sim.pos) : null;
+  const run = own(current) ? current : sim.runs.filter((r) => own(r) && r.last <= sim.pos).pop();
+  paint(".app-toast", !run ? "" : sim.pos < run.last
+    ? `<p class="wait"><b>${esc(run.label)}</b> esperando respuesta…</p>`
+    : `<p class="${run.result.ok ? "ok" : "bad"}"><b>${esc(run.label)}</b> ${resultText(run.result)}</p>`);
+}
+
+function topHtml(test, ui) {
+  const bar = `<div class="app-bar"><button type="button" class="app-btn" data-app="list" aria-expanded="${!!sim.listing}">${sim.listing ? "← Volver a la app" : `Casos preparados (${ui.tests.length})`}</button>${sim.listing ? "" : '<button type="button" class="app-btn" data-app="reset" title="Dejarlo todo como al empezar">↺ Reiniciar</button>'}</div>`;
+  if (sim.listing) {
+    return `${bar}<p class="app-lead">Te dejo el sistema en ese punto. Los botones los pulsas tú.</p>
+      ${ui.tests.map((t, i) => `<button type="button" class="sim-case${t === test ? " active" : ""}" data-test="${i}"><strong>${esc(t.t)}</strong><span>${esc(t.d)}</span></button>`).join("")}`;
+  }
+  if (!test) return bar;
+  const over = sim.done >= test.run.length && sim.pos >= last();
+  return `${bar}<div class="app-test"><p><strong>${esc(test.t)}</strong> ${esc(test.d)}</p>
+    <ol>${test.run.map((id, i) => `<li class="${i < sim.done ? "done" : i === sim.done ? "next" : ""}">${esc(tryLabel(id))}</li>`).join("")}</ol>
+    <details${over ? " open" : ""}><summary>Qué ocurre y por qué</summary><p>${esc(test.r)}</p></details>
+    <button type="button" class="app-link" data-app="leave">Salir del caso</button></div>`;
+}
+
+const tryLabel = (id) => ({ chunk: "Que siga sonando", finish: "Que suene hasta el final", swap: "Cambiar de sesión" })[id] || sim.actions[id].label;
 
 /* ---------- Pintar un paso ---------- */
 
@@ -309,11 +484,13 @@ function show(pos) {
   drawCaption(step);
   drawCode(step);
   if (step) fly(step);
+  else $(".sim-token").hidden = true;
   const range = $("#sim-pos");
   range.min = -1;
   range.max = last();
   range.value = pos;
   $("#sim-count").textContent = `${pos + 1} / ${last() + 1}`;
+  drawApp();
   markLog(pos);
 }
 
@@ -335,6 +512,7 @@ function drawCards(state, before, step) {
       </article>`;
   });
   $(".sim-cards").innerHTML = html.join("");
+  sim.layout.place();
 }
 
 const equalizer = ({ state }) =>
@@ -394,7 +572,47 @@ function drawWires(step = sim?.world?.steps[sim.pos]) {
   svg.innerHTML = html;
 }
 
-function fly(step) {
+function drawEye() {
+  $(".sim-token").classList.toggle("faded", faded);
+  const eye = $("[data-eye]");
+  eye.setAttribute("aria-pressed", String(faded));
+  eye.title = faded ? "Mostrar los mensajes" : "Atenuar los mensajes para ver lo que hay detrás";
+  eye.setAttribute("aria-label", eye.title);
+}
+
+// Apartar un mensaje con el ratón. La reproducción se pausa para que no lo sustituya otro
+function dragToken(event) {
+  if (event.button !== 0 || event.target.closest("button")) return;
+  const token = event.currentTarget;
+  const stage = $("#sim-stage");
+  const base = stage.getBoundingClientRect();
+  const r = token.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - base.left - event.clientX;
+  const dy = r.top + r.height / 2 - base.top - event.clientY;
+  event.preventDefault();
+  pause();
+  token.setPointerCapture(event.pointerId);
+  const move = (e) => {
+    sim.moved = { pos: sim.pos, x: e.clientX + dx, y: e.clientY + dy };
+    fly(sim.world.steps[sim.pos], true);
+  };
+  const stop = () => {
+    token.removeEventListener("pointermove", move);
+    token.removeEventListener("lostpointercapture", stop);
+  };
+  token.addEventListener("pointermove", move);
+  token.addEventListener("lostpointercapture", stop);
+}
+
+// Al cambiar tamaños se recolocan los cables y el mensaje, sin repetir su animación
+function redraw() {
+  if (!sim?.world) return;
+  drawWires();
+  const step = sim.world.steps[sim.pos];
+  if (step) fly(step, true);
+}
+
+function fly(step, still = false) {
   const token = $(".sim-token");
   token.getAnimations().forEach((a) => a.cancel());
   if (step.from === step.to) {
@@ -405,7 +623,8 @@ function fly(step) {
   if (!s) return;
   token.hidden = false;
   token.className = `sim-token ${KIND[step.type][1]}${step.chunk ? " chunk" : ""}`;
-  token.textContent = (step.type === "fail" ? "✗ " : step.type === "throw" ? "⚠ " : step.chunk ? "♪ " : "") + step.label;
+  drawEye();
+  token.firstElementChild.textContent = (step.type === "fail" ? "✗ " : step.type === "throw" ? "⚠ " : step.chunk ? "♪ " : "") + step.label;
   const stage = $("#sim-stage");
   const half = { w: token.offsetWidth / 2 + 4, h: token.offsetHeight / 2 + 4 };
   const at = (t) => ({
@@ -419,8 +638,13 @@ function fly(step) {
     const [a, b] = [box(step.from), box(step.to)];
     end.y = Math.min(stage.clientHeight - half.h, Math.max(a.y + a.h, b.y + b.h) + half.h + 2);
   }
+  // Si el usuario lo ha apartado en este paso, se queda donde lo dejó
+  if (sim.moved?.pos === sim.pos) {
+    end.x = Math.min(stage.clientWidth - half.w, Math.max(half.w, sim.moved.x));
+    end.y = Math.min(stage.clientHeight - half.h, Math.max(half.h, sim.moved.y));
+  }
   token.style.transform = css(end);
-  if (reduced()) return;
+  if (still || reduced()) return;
   const time = Math.min(900, duration() * 0.6);
   const frames = step.type === "fail"
     ? [{ transform: css(at(0)) }, { transform: css(at(0.7)), offset: 0.6 }, { transform: css(end) }]
