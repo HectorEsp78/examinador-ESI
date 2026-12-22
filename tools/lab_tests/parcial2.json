@@ -3417,14 +3417,14 @@
       "ex": 4
     },
     {
-      "q": "Ejercicio 4: el enunciado recomienda para las pruebas…",
+      "q": "Ejercicio 4: ¿cómo conviene escribir las pruebas de la caducidad de sesiones?",
       "o": [
         "Plazos cortos y esperas en función del plazo, no esperas fijas y largas",
         "Esperar siempre los 300 s por defecto",
         "Desactivar el hilo revisor en las pruebas",
         "Usar sleep(5) entre cada comprobación, para dar tiempo a que el revisor termine"
       ],
-      "e": "El Listado 2 del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
+      "e": "El ejemplo de pruebas del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
       "c": [
         "e4t 13-24 14-15,18-24"
       ],
@@ -3778,14 +3778,14 @@
       "ex": 4
     },
     {
-      "q": "Ejercicio 4: ¿qué propiedad cambian las pruebas del render del Listado 2?",
+      "q": "Ejercicio 4: para probar la caducidad sin esperar cinco minutos se acortan los plazos en la configuración. Con el provider a SessionTimeoutSecs = 1, ¿qué propiedad se le cambia al render?",
       "o": [
         "Spotifice.MediaRender.SessionRenewSecs = '0.3'",
         "Spotifice.MediaRender.SessionTimeoutSecs = '1'",
         "Spotifice.MediaProvider.SessionRenewSecs = '0.3'",
         "Spotifice.MediaRender.Timeout = '0.3'"
       ],
-      "e": "El Listado 2 define render_props con 'Spotifice.MediaRender.SessionRenewSecs': '0.3' y provider_props con 'Spotifice.MediaProvider.SessionTimeoutSecs': '1'. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
+      "e": "El provider decide cuándo caduca una sesión ('Spotifice.MediaProvider.SessionTimeoutSecs': '1') y el render, cada cuánto la renueva ('Spotifice.MediaRender.SessionRenewSecs': '0.3'). El intervalo de renovación tiene que ser menor que el plazo: con 0,3 s se renueva unas tres veces por segundo. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
       "c": [
         "e4t 13-15 15",
         "e4t 112-117 115"
@@ -4692,14 +4692,14 @@
       "ex": 5
     },
     {
-      "q": "Ejercicio 5: en el Listado 2, ¿qué parámetros recibe bind_media_provider?",
+      "q": "Ejercicio 5: cuando el control ya ha encontrado un provider con la pista, ¿qué parámetros le pasa a render.bind_media_provider()?",
       "o": [
         "Solo el provider: el ejercicio 5 no tiene sesiones",
         "El provider y la sesión obtenida con authenticate(), como en el ejercicio 3",
         "El provider y el listener",
         "El topic y el provider"
       ],
-      "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el Listado 2 hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
+      "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el control hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
       "c": [
         "e5s 54-57 55",
         "e5c 95-104 102"
@@ -5529,21 +5529,21 @@
         "Del primer anuncio que recibe",
         "Lo crea con addWithUUID"
       ],
-      "e": "Listado 2: provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
+      "e": "El control hace provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
       "c": [
         "e6c 43-54 47,54"
       ],
       "ex": 6
     },
     {
-      "q": "Ejercicio 6: en el Listado 2, ¿qué id de pista carga el render?",
+      "q": "Ejercicio 6: el control obtiene un provider y un render del directorio y pone a sonar una pista. ¿De dónde saca el id que pasa a load_track()?",
       "o": [
         "El primero de provider.get_all_tracks()",
         "Uno que se pasa por la línea de órdenes",
         "El que devuelve el directorio",
         "El que busca el ejercicio 5 en el topic"
       ],
-      "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el Listado 2 no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
+      "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el control de la solución no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
       "c": [
         "e6c 54-67 57,66"
       ],

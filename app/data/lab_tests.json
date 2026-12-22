@@ -6505,14 +6505,14 @@
     },
     {
      "id": "lab-p1-60",
-     "q": "Ejercicio 1, Cuadro 1: stop() con el reproductor en STOPPED. ¿Qué ocurre?",
+     "q": "Ejercicio 1: se invoca stop() cuando el reproductor ya está en STOPPED. ¿Qué ocurre?",
      "o": [
       "Nada: stop() es idempotente y no lanza excepción",
       "PlayerError(\"Already stopped\")",
       "Descarga la pista actual y deja current_track nulo",
       "Reinicia el histórico de pistas"
      ],
-     "e": "El Cuadro 1 del enunciado indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
+     "e": "El enunciado del ejercicio indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
      "a": {
       "p": 17,
       "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
@@ -6568,14 +6568,14 @@
     },
     {
      "id": "lab-p1-62",
-     "q": "Listado 2 del ejercicio 1: bind, load_track(t1), play(), load_track(t2), pause(), previous(). ¿En qué estado queda el render y con qué pista?",
+     "q": "Ejercicio 1: el control invoca bind_media_provider(), load_track(t1), play(), load_track(t2), pause() y previous(). ¿En qué estado queda el render y con qué pista?",
      "o": [
       "PAUSED con t1",
       "PLAYING con t1",
       "STOPPED con t1",
       "PAUSED con t2"
      ],
-     "e": "Recorre el Listado 2. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1. Es lo que indica el comentario del Listado 2.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
+     "e": "Recorre las llamadas una a una. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
      "a": {
       "p": 17,
       "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
@@ -6603,7 +6603,7 @@
     },
     {
      "id": "lab-p1-63",
-     "q": "Siguiendo el Listado 2 del ejercicio 1, tras «previous() # PAUSED, track1» se invoca play(). ¿Desde dónde suena track1?",
+     "q": "Ejercicio 1: suena track2, se invoca pause() y después previous(), que deja el render en PAUSED con track1. Si ahora se invoca play(), ¿desde dónde suena track1?",
      "o": [
       "Desde el principio: tras el cambio de pista no hay pipeline en pausa",
       "Desde el punto en el que se pausó track2",
@@ -6637,7 +6637,7 @@
     },
     {
      "id": "lab-p1-64",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -6670,7 +6670,7 @@
     },
     {
      "id": "lab-p1-65",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -6703,7 +6703,7 @@
     },
     {
      "id": "lab-p1-66",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -6805,8 +6805,8 @@
      ],
      "e": "previous() llama primero a get_track_info(history[-2]). Si lanza TrackError, la excepción sale antes de change_track y del pop(): el reproductor no se toca, B sigue sonando y el histórico sigue siendo [A, B]. El enunciado lo exige: si previous() falla, el histórico no cambia.\nPor qué no las otras: el pop() va al final justamente para esto, no antes de consultar. previous() no salta pistas inexistentes buscando otra. Y el error es TrackError, no StreamError; el render no se para.",
      "a": {
-      "p": 15,
-      "t": "Proyecto base y ejercicio 1 · El histórico y previous()"
+      "p": 17,
+      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
      },
      "c": [
       [
@@ -6884,8 +6884,8 @@
      ],
      "e": "Al agotarse la pista, el provider ya cerró el flujo en get_chunk, así que no se puede rebobinar: hay que pedir uno nuevo. on_track_end está en el hilo del player, fuera de cualquier invocación, y no hay current. Por eso llama a start_playback(self.render_id), con la identidad guardada, y el estado sigue en PLAYING.\nPor qué no las otras: play(current) no es posible porque no hay current, y además play() comprobaría el estado. No pasa a STOPPED, porque la repetición está activa. Y el pipeline no se rebobina: se destruyó al terminar y el flujo remoto ya no existe.",
      "a": {
-      "p": 17,
-      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
+      "p": 15,
+      "t": "Proyecto base y ejercicio 1 · Fin de pista y repetición: la «generación»"
      },
      "c": [
       [
@@ -7895,10 +7895,10 @@
       "\"Already stopped\"",
       "\"Player not started\""
      ],
-     "e": "El Cuadro 2 del enunciado fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del Cuadro 2, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar el Cuadro 2.",
+     "e": "El enunciado del ejercicio fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del enunciado, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar la tabla de errores del enunciado («Cannot pause when stopped», «No track loaded», «No MediaProvider bound», «Already playing»).",
      "a": {
-      "p": 14,
-      "t": "Proyecto base y ejercicio 1 · pause() y stop()"
+      "p": 17,
+      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
      },
      "c": [
       [
@@ -7920,7 +7920,7 @@
       "PlayerError(\"No track loaded\")",
       "StreamError(\"No open stream\")"
      ],
-     "e": "Según el Cuadro 2, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
+     "e": "Según la tabla de errores del enunciado, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
      "a": {
       "p": 14,
       "t": "Proyecto base y ejercicio 1 · play(): el orden de las comprobaciones"
@@ -8850,14 +8850,14 @@
     },
     {
      "id": "lab-p1-137",
-     "q": "Listado 2 del ejercicio 2: load_playlist(p0), play(), next(), stop(), previous(). ¿Cómo queda el render?",
+     "q": "Ejercicio 2: la playlist p0 empieza por track1 y track2. El control invoca load_playlist(p0), play(), next(), stop() y previous(). ¿Cómo queda el render?",
      "o": [
       "Parado con track1",
       "Parado con track2",
       "Reproduciendo track1",
       "Reproduciendo track2"
      ],
-     "e": "Recorre el Listado 2: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado. Es el comentario del Listado 2.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
+     "e": "Recorre las llamadas: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
      "a": {
       "p": 24,
       "t": "Ejercicio 2: playlists · Más casos del render"
@@ -9036,7 +9036,7 @@
       "Sí, pero conserva la pista actual",
       "Solo si la repetición está desactivada"
      ],
-     "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella, como muestra el Listado 2.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
+     "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
      "a": {
       "p": 24,
       "t": "Ejercicio 2: playlists · Más casos del render"
@@ -11609,7 +11609,7 @@
     },
     {
      "id": "lab-p1-227",
-     "q": "Ejercicio 1: se ejecuta el control del Listado 2 y, al terminar, se ejecuta otra vez sin reiniciar el render. ¿Qué muestra el primer get_status(), tras bind y stop()?",
+     "q": "Ejercicio 1: un control carga track1, la reproduce, invoca set_repeat(True) y stop(), y termina. Se ejecuta otro control sin reiniciar el render, que hace bind y stop(). ¿Qué muestra entonces get_status()?",
      "o": [
       "STOPPED, con la pista anterior y repeat=True",
       "STOPPED, sin pista y repeat=False",
@@ -14104,14 +14104,14 @@
     },
     {
      "id": "lab-p1-60",
-     "q": "Ejercicio 1, Cuadro 1: stop() con el reproductor en STOPPED. ¿Qué ocurre?",
+     "q": "Ejercicio 1: se invoca stop() cuando el reproductor ya está en STOPPED. ¿Qué ocurre?",
      "o": [
       "Nada: stop() es idempotente y no lanza excepción",
       "PlayerError(\"Already stopped\")",
       "Descarga la pista actual y deja current_track nulo",
       "Reinicia el histórico de pistas"
      ],
-     "e": "El Cuadro 1 del enunciado indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
+     "e": "El enunciado del ejercicio indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
      "a": {
       "p": 17,
       "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
@@ -14167,14 +14167,14 @@
     },
     {
      "id": "lab-p1-62",
-     "q": "Listado 2 del ejercicio 1: bind, load_track(t1), play(), load_track(t2), pause(), previous(). ¿En qué estado queda el render y con qué pista?",
+     "q": "Ejercicio 1: el control invoca bind_media_provider(), load_track(t1), play(), load_track(t2), pause() y previous(). ¿En qué estado queda el render y con qué pista?",
      "o": [
       "PAUSED con t1",
       "PLAYING con t1",
       "STOPPED con t1",
       "PAUSED con t2"
      ],
-     "e": "Recorre el Listado 2. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1. Es lo que indica el comentario del Listado 2.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
+     "e": "Recorre las llamadas una a una. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
      "a": {
       "p": 17,
       "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
@@ -14202,7 +14202,7 @@
     },
     {
      "id": "lab-p1-63",
-     "q": "Siguiendo el Listado 2 del ejercicio 1, tras «previous() # PAUSED, track1» se invoca play(). ¿Desde dónde suena track1?",
+     "q": "Ejercicio 1: suena track2, se invoca pause() y después previous(), que deja el render en PAUSED con track1. Si ahora se invoca play(), ¿desde dónde suena track1?",
      "o": [
       "Desde el principio: tras el cambio de pista no hay pipeline en pausa",
       "Desde el punto en el que se pausó track2",
@@ -14236,7 +14236,7 @@
     },
     {
      "id": "lab-p1-64",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -14269,7 +14269,7 @@
     },
     {
      "id": "lab-p1-65",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -14302,7 +14302,7 @@
     },
     {
      "id": "lab-p1-66",
-     "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
+     "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
      "o": [
       "A",
       "B",
@@ -14404,8 +14404,8 @@
      ],
      "e": "previous() llama primero a get_track_info(history[-2]). Si lanza TrackError, la excepción sale antes de change_track y del pop(): el reproductor no se toca, B sigue sonando y el histórico sigue siendo [A, B]. El enunciado lo exige: si previous() falla, el histórico no cambia.\nPor qué no las otras: el pop() va al final justamente para esto, no antes de consultar. previous() no salta pistas inexistentes buscando otra. Y el error es TrackError, no StreamError; el render no se para.",
      "a": {
-      "p": 15,
-      "t": "Proyecto base y ejercicio 1 · El histórico y previous()"
+      "p": 17,
+      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
      },
      "c": [
       [
@@ -14483,8 +14483,8 @@
      ],
      "e": "Al agotarse la pista, el provider ya cerró el flujo en get_chunk, así que no se puede rebobinar: hay que pedir uno nuevo. on_track_end está en el hilo del player, fuera de cualquier invocación, y no hay current. Por eso llama a start_playback(self.render_id), con la identidad guardada, y el estado sigue en PLAYING.\nPor qué no las otras: play(current) no es posible porque no hay current, y además play() comprobaría el estado. No pasa a STOPPED, porque la repetición está activa. Y el pipeline no se rebobina: se destruyó al terminar y el flujo remoto ya no existe.",
      "a": {
-      "p": 17,
-      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
+      "p": 15,
+      "t": "Proyecto base y ejercicio 1 · Fin de pista y repetición: la «generación»"
      },
      "c": [
       [
@@ -15494,10 +15494,10 @@
       "\"Already stopped\"",
       "\"Player not started\""
      ],
-     "e": "El Cuadro 2 del enunciado fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del Cuadro 2, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar el Cuadro 2.",
+     "e": "El enunciado del ejercicio fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del enunciado, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar la tabla de errores del enunciado («Cannot pause when stopped», «No track loaded», «No MediaProvider bound», «Already playing»).",
      "a": {
-      "p": 14,
-      "t": "Proyecto base y ejercicio 1 · pause() y stop()"
+      "p": 17,
+      "t": "Proyecto base y ejercicio 1 · Ejercicio 1: casos de estado"
      },
      "c": [
       [
@@ -15519,7 +15519,7 @@
       "PlayerError(\"No track loaded\")",
       "StreamError(\"No open stream\")"
      ],
-     "e": "Según el Cuadro 2, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
+     "e": "Según la tabla de errores del enunciado, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
      "a": {
       "p": 14,
       "t": "Proyecto base y ejercicio 1 · play(): el orden de las comprobaciones"
@@ -16622,7 +16622,7 @@
     },
     {
      "id": "lab-p1-227",
-     "q": "Ejercicio 1: se ejecuta el control del Listado 2 y, al terminar, se ejecuta otra vez sin reiniciar el render. ¿Qué muestra el primer get_status(), tras bind y stop()?",
+     "q": "Ejercicio 1: un control carga track1, la reproduce, invoca set_repeat(True) y stop(), y termina. Se ejecuta otro control sin reiniciar el render, que hace bind y stop(). ¿Qué muestra entonces get_status()?",
      "o": [
       "STOPPED, con la pista anterior y repeat=True",
       "STOPPED, sin pista y repeat=False",
@@ -17857,14 +17857,14 @@
     },
     {
      "id": "lab-p1-137",
-     "q": "Listado 2 del ejercicio 2: load_playlist(p0), play(), next(), stop(), previous(). ¿Cómo queda el render?",
+     "q": "Ejercicio 2: la playlist p0 empieza por track1 y track2. El control invoca load_playlist(p0), play(), next(), stop() y previous(). ¿Cómo queda el render?",
      "o": [
       "Parado con track1",
       "Parado con track2",
       "Reproduciendo track1",
       "Reproduciendo track2"
      ],
-     "e": "Recorre el Listado 2: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado. Es el comentario del Listado 2.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
+     "e": "Recorre las llamadas: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
      "a": {
       "p": 24,
       "t": "Ejercicio 2: playlists · Más casos del render"
@@ -18043,7 +18043,7 @@
       "Sí, pero conserva la pista actual",
       "Solo si la repetición está desactivada"
      ],
-     "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella, como muestra el Listado 2.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
+     "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
      "a": {
       "p": 24,
       "t": "Ejercicio 2: playlists · Más casos del render"
@@ -27781,14 +27781,14 @@
     },
     {
      "id": "lab-p2-237",
-     "q": "Ejercicio 4: el enunciado recomienda para las pruebas…",
+     "q": "Ejercicio 4: ¿cómo conviene escribir las pruebas de la caducidad de sesiones?",
      "o": [
       "Plazos cortos y esperas en función del plazo, no esperas fijas y largas",
       "Esperar siempre los 300 s por defecto",
       "Desactivar el hilo revisor en las pruebas",
       "Usar sleep(5) entre cada comprobación, para dar tiempo a que el revisor termine"
      ],
-     "e": "El Listado 2 del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
+     "e": "El ejemplo de pruebas del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
      "a": {
       "p": 35,
       "t": "Ejercicio 4: caducidad de sesiones (lease) · Plazo frente a renovación"
@@ -28507,14 +28507,14 @@
     },
     {
      "id": "lab-p2-262",
-     "q": "Ejercicio 4: ¿qué propiedad cambian las pruebas del render del Listado 2?",
+     "q": "Ejercicio 4: para probar la caducidad sin esperar cinco minutos se acortan los plazos en la configuración. Con el provider a SessionTimeoutSecs = 1, ¿qué propiedad se le cambia al render?",
      "o": [
       "Spotifice.MediaRender.SessionRenewSecs = '0.3'",
       "Spotifice.MediaRender.SessionTimeoutSecs = '1'",
       "Spotifice.MediaProvider.SessionRenewSecs = '0.3'",
       "Spotifice.MediaRender.Timeout = '0.3'"
      ],
-     "e": "El Listado 2 define render_props con 'Spotifice.MediaRender.SessionRenewSecs': '0.3' y provider_props con 'Spotifice.MediaProvider.SessionTimeoutSecs': '1'. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
+     "e": "El provider decide cuándo caduca una sesión ('Spotifice.MediaProvider.SessionTimeoutSecs': '1') y el render, cada cuánto la renueva ('Spotifice.MediaRender.SessionRenewSecs': '0.3'). El intervalo de renovación tiene que ser menor que el plazo: con 0,3 s se renueva unas tres veces por segundo. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
      "a": {
       "p": 35,
       "t": "Ejercicio 4: caducidad de sesiones (lease) · Plazo frente a renovación"
@@ -30317,17 +30317,17 @@
     },
     {
      "id": "lab-p2-326",
-     "q": "Ejercicio 5: en el Listado 2, ¿qué parámetros recibe bind_media_provider?",
+     "q": "Ejercicio 5: cuando el control ya ha encontrado un provider con la pista, ¿qué parámetros le pasa a render.bind_media_provider()?",
      "o": [
       "Solo el provider: el ejercicio 5 no tiene sesiones",
       "El provider y la sesión obtenida con authenticate(), como en el ejercicio 3",
       "El provider y el listener",
       "El topic y el provider"
      ],
-     "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el Listado 2 hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
+     "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el control hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
      "a": {
-      "p": 43,
-      "t": "Ejercicio 5: búsqueda de pistas con IceStorm · IceStorm"
+      "p": 41,
+      "t": "Ejercicio 5: búsqueda de pistas con IceStorm · El control: también es servidor"
      },
      "c": [
       [
@@ -32035,7 +32035,7 @@
       "Del primer anuncio que recibe",
       "Lo crea con addWithUUID"
      ],
-     "e": "Listado 2: provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
+     "e": "El control hace provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
      "a": {
       "p": 44,
       "t": "Ejercicio 6: servicio de directorio · La idea"
@@ -32053,17 +32053,17 @@
     },
     {
      "id": "lab-p2-384",
-     "q": "Ejercicio 6: en el Listado 2, ¿qué id de pista carga el render?",
+     "q": "Ejercicio 6: el control obtiene un provider y un render del directorio y pone a sonar una pista. ¿De dónde saca el id que pasa a load_track()?",
      "o": [
       "El primero de provider.get_all_tracks()",
       "Uno que se pasa por la línea de órdenes",
       "El que devuelve el directorio",
       "El que busca el ejercicio 5 en el topic"
      ],
-     "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el Listado 2 no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
+     "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el control de la solución no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
      "a": {
-      "p": 44,
-      "t": "Ejercicio 6: servicio de directorio · La idea"
+      "p": 47,
+      "t": "Ejercicio 6: servicio de directorio · El control del ejercicio 6"
      },
      "c": [
       [
@@ -42521,14 +42521,14 @@
     },
     {
      "id": "lab-p2-237",
-     "q": "Ejercicio 4: el enunciado recomienda para las pruebas…",
+     "q": "Ejercicio 4: ¿cómo conviene escribir las pruebas de la caducidad de sesiones?",
      "o": [
       "Plazos cortos y esperas en función del plazo, no esperas fijas y largas",
       "Esperar siempre los 300 s por defecto",
       "Desactivar el hilo revisor en las pruebas",
       "Usar sleep(5) entre cada comprobación, para dar tiempo a que el revisor termine"
      ],
-     "e": "El Listado 2 del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
+     "e": "El ejemplo de pruebas del enunciado usa SessionTimeoutSecs = '1' y SessionRenewSecs = '0.3' para las pruebas. Recomienda plazos cortos y esperar lo justo, en función del plazo, en lugar de esperas fijas y largas: las pruebas son rápidas y no dependen de la velocidad de la máquina.\nPor qué no las otras: esperar 300 s haría las pruebas eternas. Desactivar el revisor impediría probar la caducidad. Y sleep(5) fijo es justo lo que se desaconseja.",
      "a": {
       "p": 35,
       "t": "Ejercicio 4: caducidad de sesiones (lease) · Plazo frente a renovación"
@@ -43247,14 +43247,14 @@
     },
     {
      "id": "lab-p2-262",
-     "q": "Ejercicio 4: ¿qué propiedad cambian las pruebas del render del Listado 2?",
+     "q": "Ejercicio 4: para probar la caducidad sin esperar cinco minutos se acortan los plazos en la configuración. Con el provider a SessionTimeoutSecs = 1, ¿qué propiedad se le cambia al render?",
      "o": [
       "Spotifice.MediaRender.SessionRenewSecs = '0.3'",
       "Spotifice.MediaRender.SessionTimeoutSecs = '1'",
       "Spotifice.MediaProvider.SessionRenewSecs = '0.3'",
       "Spotifice.MediaRender.Timeout = '0.3'"
      ],
-     "e": "El Listado 2 define render_props con 'Spotifice.MediaRender.SessionRenewSecs': '0.3' y provider_props con 'Spotifice.MediaProvider.SessionTimeoutSecs': '1'. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
+     "e": "El provider decide cuándo caduca una sesión ('Spotifice.MediaProvider.SessionTimeoutSecs': '1') y el render, cada cuánto la renueva ('Spotifice.MediaRender.SessionRenewSecs': '0.3'). El intervalo de renovación tiene que ser menor que el plazo: con 0,3 s se renueva unas tres veces por segundo. Cada componente lee la suya.\nPor qué no las otras: el plazo es del provider, no del render. La renovación es del render, no del provider. Y no existe Spotifice.MediaRender.Timeout.",
      "a": {
       "p": 35,
       "t": "Ejercicio 4: caducidad de sesiones (lease) · Plazo frente a renovación"
@@ -46978,17 +46978,17 @@
     },
     {
      "id": "lab-p2-326",
-     "q": "Ejercicio 5: en el Listado 2, ¿qué parámetros recibe bind_media_provider?",
+     "q": "Ejercicio 5: cuando el control ya ha encontrado un provider con la pista, ¿qué parámetros le pasa a render.bind_media_provider()?",
      "o": [
       "Solo el provider: el ejercicio 5 no tiene sesiones",
       "El provider y la sesión obtenida con authenticate(), como en el ejercicio 3",
       "El provider y el listener",
       "El topic y el provider"
      ],
-     "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el Listado 2 hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
+     "e": "El ejercicio 5 parte del proyecto base, cuyo bind_media_provider recibe solo el provider. No hay sesiones, así que el control hace render.bind_media_provider(provider).\nPor qué no las otras: la sesión de authenticate es del ejercicio 3. El listener no se pasa al render. Y el topic tampoco.",
      "a": {
-      "p": 43,
-      "t": "Ejercicio 5: búsqueda de pistas con IceStorm · IceStorm"
+      "p": 41,
+      "t": "Ejercicio 5: búsqueda de pistas con IceStorm · El control: también es servidor"
      },
      "c": [
       [
@@ -50680,7 +50680,7 @@
       "Del primer anuncio que recibe",
       "Lo crea con addWithUUID"
      ],
-     "e": "Listado 2: provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
+     "e": "El control hace provider, render = providers[0], renders[0]. El control obtiene la lista de renders del directorio con get_media_renders() y usa el primero.\nPor qué no las otras: el control ya no lee proxies de render de la configuración. No recibe anuncios. Y no crea renders.",
      "a": {
       "p": 44,
       "t": "Ejercicio 6: servicio de directorio · La idea"
@@ -50698,17 +50698,17 @@
     },
     {
      "id": "lab-p2-384",
-     "q": "Ejercicio 6: en el Listado 2, ¿qué id de pista carga el render?",
+     "q": "Ejercicio 6: el control obtiene un provider y un render del directorio y pone a sonar una pista. ¿De dónde saca el id que pasa a load_track()?",
      "o": [
       "El primero de provider.get_all_tracks()",
       "Uno que se pasa por la línea de órdenes",
       "El que devuelve el directorio",
       "El que busca el ejercicio 5 en el topic"
      ],
-     "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el Listado 2 no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
+     "e": "render.load_track(provider.get_all_tracks()[0].id): el control pide el catálogo al provider elegido y carga la primera pista.\nPor qué no las otras: el control de la solución no recibe el id por la línea de órdenes. El directorio no sabe de pistas. Y en el 6 no hay búsqueda por topic.",
      "a": {
-      "p": 44,
-      "t": "Ejercicio 6: servicio de directorio · La idea"
+      "p": 47,
+      "t": "Ejercicio 6: servicio de directorio · El control del ejercicio 6"
      },
      "c": [
       [

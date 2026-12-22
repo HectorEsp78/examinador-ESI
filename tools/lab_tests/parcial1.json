@@ -865,14 +865,14 @@
       "ex": 1
     },
     {
-      "q": "Ejercicio 1, Cuadro 1: stop() con el reproductor en STOPPED. ¿Qué ocurre?",
+      "q": "Ejercicio 1: se invoca stop() cuando el reproductor ya está en STOPPED. ¿Qué ocurre?",
       "o": [
         "Nada: stop() es idempotente y no lanza excepción",
         "PlayerError(\"Already stopped\")",
         "Descarga la pista actual y deja current_track nulo",
         "Reinicia el histórico de pistas"
       ],
-      "e": "El Cuadro 1 del enunciado indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
+      "e": "El enunciado del ejercicio indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
       "c": [
         "e1r 169-178 174-176",
         "gp 85-87 85-87"
@@ -894,14 +894,14 @@
       "ex": 1
     },
     {
-      "q": "Listado 2 del ejercicio 1: bind, load_track(t1), play(), load_track(t2), pause(), previous(). ¿En qué estado queda el render y con qué pista?",
+      "q": "Ejercicio 1: el control invoca bind_media_provider(), load_track(t1), play(), load_track(t2), pause() y previous(). ¿En qué estado queda el render y con qué pista?",
       "o": [
         "PAUSED con t1",
         "PLAYING con t1",
         "STOPPED con t1",
         "PAUSED con t2"
       ],
-      "e": "Recorre el Listado 2. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1. Es lo que indica el comentario del Listado 2.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
+      "e": "Recorre las llamadas una a una. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
       "c": [
         "e1t 186-194 188-191",
         "e1r 96-108 106-108"
@@ -909,7 +909,7 @@
       "ex": 1
     },
     {
-      "q": "Siguiendo el Listado 2 del ejercicio 1, tras «previous() # PAUSED, track1» se invoca play(). ¿Desde dónde suena track1?",
+      "q": "Ejercicio 1: suena track2, se invoca pause() y después previous(), que deja el render en PAUSED con track1. Si ahora se invoca play(), ¿desde dónde suena track1?",
       "o": [
         "Desde el principio: tras el cambio de pista no hay pipeline en pausa",
         "Desde el punto en el que se pausó track2",
@@ -924,7 +924,7 @@
       "ex": 1
     },
     {
-      "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
+      "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), previous(), load_track(C), previous(). ¿Cuál es la pista final?",
       "o": [
         "A",
         "B",
@@ -939,7 +939,7 @@
       "ex": 1
     },
     {
-      "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
+      "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(C), previous(), previous(). ¿Cuál es la pista final?",
       "o": [
         "A",
         "B",
@@ -954,7 +954,7 @@
       "ex": 1
     },
     {
-      "q": "Cuadro 3 del ejercicio 1: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
+      "q": "Ejercicio 1, histórico recién vaciado: load_track(A), load_track(B), load_track(B), previous(). ¿Cuál es la pista final?",
       "o": [
         "A",
         "B",
@@ -1540,7 +1540,7 @@
         "\"Already stopped\"",
         "\"Player not started\""
       ],
-      "e": "El Cuadro 2 del enunciado fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del Cuadro 2, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar el Cuadro 2.",
+      "e": "El enunciado del ejercicio fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del enunciado, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar la tabla de errores del enunciado («Cannot pause when stopped», «No track loaded», «No MediaProvider bound», «Already playing»).",
       "c": [
         "e1r 147-157 149-150"
       ],
@@ -1554,7 +1554,7 @@
         "PlayerError(\"No track loaded\")",
         "StreamError(\"No open stream\")"
       ],
-      "e": "Según el Cuadro 2, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
+      "e": "Según la tabla de errores del enunciado, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
       "c": [
         "e1r 126-131 130-131"
       ],
@@ -1990,14 +1990,14 @@
       "ex": 2
     },
     {
-      "q": "Listado 2 del ejercicio 2: load_playlist(p0), play(), next(), stop(), previous(). ¿Cómo queda el render?",
+      "q": "Ejercicio 2: la playlist p0 empieza por track1 y track2. El control invoca load_playlist(p0), play(), next(), stop() y previous(). ¿Cómo queda el render?",
       "o": [
         "Parado con track1",
         "Parado con track2",
         "Reproduciendo track1",
         "Reproduciendo track2"
       ],
-      "e": "Recorre el Listado 2: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado. Es el comentario del Listado 2.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
+      "e": "Recorre las llamadas: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
       "c": [
         "e2t 182-190 184-188"
       ],
@@ -2084,7 +2084,7 @@
         "Sí, pero conserva la pista actual",
         "Solo si la repetición está desactivada"
       ],
-      "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella, como muestra el Listado 2.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
+      "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
       "c": [
         "e2r 164-172 165-170"
       ],
@@ -3311,7 +3311,7 @@
       "ex": 1
     },
     {
-      "q": "Ejercicio 1: se ejecuta el control del Listado 2 y, al terminar, se ejecuta otra vez sin reiniciar el render. ¿Qué muestra el primer get_status(), tras bind y stop()?",
+      "q": "Ejercicio 1: un control carga track1, la reproduce, invoca set_repeat(True) y stop(), y termina. Se ejecuta otro control sin reiniciar el render, que hace bind y stop(). ¿Qué muestra entonces get_status()?",
       "o": [
         "STOPPED, con la pista anterior y repeat=True",
         "STOPPED, sin pista y repeat=False",

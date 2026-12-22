@@ -288,12 +288,12 @@ Un `EXHAUSTED` tardío del flujo anterior se **ignora**: el player compara el `a
 | `bind(P2)` mientras suena desde P1 | Sigue sonando **desde P1**: el lector de bloques quedó ligado a P1 |
 | `bind` con repetición activa | La repetición **no** se desactiva; solo se vacía el histórico |
 
-> [EJEMPLO] Trazas del Cuadro 3
+> [EJEMPLO] Trazas del histórico (están en el enunciado)
 > - `load_track(A), load_track(B), previous(), load_track(C), previous()` → **A**.
 > - `load_track(A), load_track(B), load_track(C), previous(), previous()` → **A**.
 > - `load_track(A), load_track(B), load_track(B), previous()` → **A**: recargar la misma pista no la añade dos veces.
 
-> [EJEMPLO] Listado 2
+> [EJEMPLO] Cambiar de pista en pausa (es el ejemplo del enunciado)
 > `bind, load_track(t1), play(), load_track(t2), pause(), previous()` → **PAUSED con t1**. Si después se invoca `play()`, t1 suena **desde el principio**: tras cambiar de pista en pausa no queda pipeline que reanudar.
 
 ### Ejercicio 1: hilos, generación y reintentos
