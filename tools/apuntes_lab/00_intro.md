@@ -31,7 +31,7 @@ Cada capítulo sigue el mismo esquema: qué añade el ejercicio, cómo lo implem
 > [PREGUNTA]
 > Cómo aparece ese contenido en una pregunta, con la respuesta y el motivo.
 
-Al final hay un **anexo con el código de cada pregunta**: los trozos reales que responden a las 700 preguntas de los tests, con las líneas importantes marcadas. Úsalo para repasar un ejercicio mirando el código.
+Al final hay un **anexo con el código de cada pregunta**: los trozos reales que responden a las 910 preguntas de los tests, con las líneas importantes marcadas. Úsalo para repasar un ejercicio mirando el código.
 
 ## Un consejo para las preguntas tipo test
 

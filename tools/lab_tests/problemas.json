@@ -1363,6 +1363,423 @@
         "ctl 8-11 8",
         "rep 7-11 8,11"
       ]
+    },
+    {
+      "q": "IceGrid: «application add escenario3.xml» se ejecuta por segunda vez, sin haber cambiado nada. ¿Qué ocurre?",
+      "o": [
+        "Se rechaza: la aplicación «Spotifice» ya existe",
+        "Se reinician todos los servidores",
+        "No hace nada, porque el descriptor es idéntico al desplegado",
+        "Se crea una segunda copia de la aplicación"
+      ],
+      "e": "icegridadmin responde con DeploymentException: «application `Spotifice' already exists». Para cambiar una aplicación desplegada se usa application update.\nPor qué no las otras: add nunca modifica lo que ya está en marcha. El registry no compara los descriptores: le basta con que el nombre coincida. Y dos aplicaciones no pueden llamarse igual.",
+      "c": [
+        "d3 6-8 7",
+        "igmk 43-47 44,47"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 3: una <server-instance> de MediaRenderTemplate se escribe sin el parámetro name. ¿Cuándo se detecta?",
+      "o": [
+        "Al desplegar: el registry rechaza la aplicación entera",
+        "Al arrancar ese render: los demás servidores funcionan",
+        "Nunca: el render toma como nombre el id de la plantilla",
+        "Cuando un cliente intenta usar el render"
+      ],
+      "e": "El parámetro name no tiene valor por defecto. El registry responde «undefined parameters when instantiating `MediaRenderTemplate' template: name» y no despliega nada.\nPor qué no las otras: El descriptor se valida completo antes de aplicarlo, así que no queda un despliegue a medias. Y no se inventa ningún valor para los parámetros que faltan.",
+      "c": [
+        "d3 24-34 25-26",
+        "d3 46-48 47"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 3: una <server-instance> de MediaProviderTemplate se escribe solo con name=\"provider3\". ¿Qué contenido sirve?",
+      "o": [
+        "El directorio media",
+        "Ninguno: el despliegue se rechaza",
+        "El mismo que provider1, media-a",
+        "Todos los directorios media*"
+      ],
+      "e": "El parámetro content se declara con default=\"media\", así que se puede omitir. ${content} vale entonces «media» en la propiedad Content.\nPor qué no las otras: Solo se rechaza si falta un parámetro sin valor por defecto. Cada instancia es independiente de las demás. Y Content es una única ruta.",
+      "c": [
+        "d3 10-22 12,20",
+        "d3 38-41 39"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 6: se añade node3 al descriptor con un provider, pero sin <variable name=\"ip\">. ¿Qué ocurre al desplegar?",
+      "o": [
+        "Se rechaza: «undefined variable `ip'»",
+        "El provider escucha en todas las interfaces",
+        "Toma la ip de node1, que es el primero",
+        "Se despliega, y el provider falla al arrancar"
+      ],
+      "e": "La plantilla usa endpoints=\"tcp -h ${ip}\", y la variable se define en cada nodo. Al comprobar el descriptor, el registry no puede sustituirla y rechaza la aplicación.\nPor qué no las otras: Escuchar en todas las interfaces exigiría escribir solo «tcp». Una variable de nodo solo vale dentro de ese nodo. Y el error aparece antes de crear ningún servidor.",
+      "c": [
+        "d6 15-25 20",
+        "d6 38-41 39"
+      ]
+    },
+    {
+      "q": "IceGrid: se arranca node2 cuando el registry (en node1) todavía no está en marcha. ¿Qué hace node2?",
+      "o": [
+        "Sigue en marcha y se registra cuando aparece el registry",
+        "Termina con ConnectionRefusedException",
+        "Se convierte en registry",
+        "Arranca sus servidores con el último descriptor, sin esperar al registry"
+      ],
+      "e": "El nodo intenta abrir sesión con el registry de forma periódica. Al arrancar node1, «node list» muestra los dos. No hace falta lanzarlos en un orden concreto.\nPor qué no las otras: No poder conectar no es un error definitivo para un nodo. Ser registry depende de CollocateRegistry, que node2 no tiene. Y es el registry quien le dice qué servidores le tocan.",
+      "c": [
+        "n2 1-8 4,6"
+      ]
+    },
+    {
+      "q": "IceGrid: cae el registry, sin réplicas. Un cliente ya estaba conectado a provider2 y otro acaba de arrancar. ¿Qué les pasa?",
+      "o": [
+        "El primero sigue funcionando; el segundo no puede resolver el proxy",
+        "Los dos siguen funcionando",
+        "Los dos fallan: todo pasa por el registry",
+        "Falla el primero, y el segundo resuelve el proxy con la caché de su nodo"
+      ],
+      "e": "El registry solo interviene al resolver. El primero ya tiene los endpoints y la conexión abierta. El segundo pregunta al locator y recibe ConnectionRefusedException.\nPor qué no las otras: El nuevo no conoce el puerto de provider2. Las invocaciones no pasan por el registry: van directas al servidor. Y la caché del locator está en cada cliente, no en el nodo.",
+      "c": [
+        "n1 11-16 12-13",
+        "ctl 8-11 8,10"
+      ]
+    },
+    {
+      "q": "IceGrid: icegridnode muere con kill -9. ¿Qué pasa con los servidores que había arrancado?",
+      "o": [
+        "Pueden seguir en marcha, sin que nadie los supervise",
+        "Mueren con él, porque son sus hijos",
+        "El registry los traslada a otro nodo",
+        "Se detienen de forma ordenada, con SIGTERM"
+      ],
+      "e": "Con SIGKILL el nodo no puede avisar a nadie. Los procesos quedan huérfanos y siguen atendiendo. Por eso stop_all busca y termina los que quedaron sueltos.\nPor qué no las otras: En Linux un hijo no muere al morir su padre. Cada servidor pertenece a un nodo concreto. La parada ordenada solo ocurre si el nodo termina con normalidad.",
+      "c": [
+        "lib 59-73 66-71"
+      ]
+    },
+    {
+      "q": "IceGrid: provider1 es always y se ejecuta «server stop provider1». ¿Qué muestra «server state» unos segundos después?",
+      "o": [
+        "active, con otro pid",
+        "inactive",
+        "active, con el mismo pid",
+        "disabled"
+      ],
+      "e": "El nodo lo detiene, ve que un servidor always no está en marcha y lo vuelve a arrancar. Para que se quede parado hay que hacer antes «server disable».\nPor qué no las otras: Se queda en inactive un on-demand, hasta la siguiente petición. El proceso es nuevo, así que cambia el pid. Y «disabled» es un estado que solo pone el administrador.",
+      "c": [
+        "d1 16-17 16",
+        "probar 145-148 146"
+      ]
+    },
+    {
+      "q": "IceGrid: render1 es on-demand y se ejecuta «server disable render1». Un cliente resuelve después el proxy «render1». ¿Qué recibe?",
+      "o": [
+        "Ice.NoEndpointException",
+        "Ice.NotRegisteredException",
+        "Nada: el nodo lo arranca igualmente",
+        "Ice.ConnectionRefusedException"
+      ],
+      "e": "El registry conoce el objeto y su adaptador, pero un servidor deshabilitado no se activa. No hay endpoints que devolver, y el proxy se queda sin ellos.\nPor qué no las otras: NotRegisteredException sale si la identidad no existe en el registry. disable impide justo la activación bajo demanda. Y no hay ninguna dirección a la que intentar conectar.",
+      "c": [
+        "d1 30-38 31,33-35"
+      ]
+    },
+    {
+      "q": "IceGrid: control.config pide el proxy «provider9», que no aparece en ningún descriptor. ¿Qué excepción recibe el control?",
+      "o": [
+        "Ice.NotRegisteredException",
+        "Ice.NoEndpointException",
+        "Ice.ObjectNotExistException",
+        "Ice.ConnectionRefusedException"
+      ],
+      "e": "Es un proxy bien conocido. El locator busca la identidad entre los objetos registrados, no la encuentra, y el cliente recibe NotRegisteredException.\nPor qué no las otras: NoEndpointException indica que el objeto se conoce pero su adaptador no está activo. ObjectNotExistException la da un servidor que sí ha recibido la petición. Y el registry sí ha respondido.",
+      "c": [
+        "ctl 8-11 8,10",
+        "d1 20-24 23"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 7: un servidor tiene deactivation-timeout=\"10\" y, al detenerlo, tarda más de 10 s en terminar. ¿Qué hace el nodo?",
+      "o": [
+        "Lo mata a la fuerza (SIGKILL)",
+        "Espera sin límite a que acabe",
+        "Cancela la parada y lo deja en marcha",
+        "Lo marca como inactive, pero sigue ejecutándose"
+      ],
+      "e": "Primero se le pide que termine de forma ordenada. Si vence el plazo, el nodo lo mata. Un programa que ignora SIGTERM no puede bloquear la administración.\nPor qué no las otras: El atributo existe precisamente para acotar la espera. Una parada no se deshace. Y el estado inactive exige que el proceso haya terminado.",
+      "c": [
+        "d7 19-20 20"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 7: en id=\"${server}.Adapter\", ¿de dónde sale ${server}, que no está declarada como parámetro ni como variable?",
+      "o": [
+        "Es una variable reservada: el id del servidor",
+        "Es una variable de entorno: el nombre de la máquina",
+        "De la propiedad Ice.ProgramName",
+        "Es un error que el despliegue ignora"
+      ],
+      "e": "IceGrid define algunas variables, como ${application}, ${node} o ${server}. En la instancia always1 el adaptador se llama always1.Adapter.\nPor qué no las otras: El nombre del nodo es ${node}. Las propiedades de Ice no se usan para sustituir variables. Y una variable sin definir no se ignora: hace que se rechace el despliegue.",
+      "c": [
+        "d7 16-25 19,23",
+        "d7 31-34 32"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 4: multi2 tiene cada provider en su propio adaptador. Se mata el proceso. ¿Se salva providerD?",
+      "o": [
+        "No: los adaptadores separados siguen en el mismo proceso",
+        "Sí: cada adaptador es independiente",
+        "Sí: tiene su propio puerto, y el nodo solo reactiva a providerC",
+        "No, porque los dos comparten puerto"
+      ],
+      "e": "Tener dos adaptadores da ids y puertos distintos, pero la unidad que falla y que supervisa el nodo es el proceso (server). Para aislar fallos hacen falta servidores distintos.\nPor qué no las otras: Un adaptador vive dentro de un proceso. El puerto propio no lo mantiene en marcha. Y aquí los puertos son diferentes: compartirlo es lo que ocurre en multi1.",
+      "c": [
+        "d4 29-43 29,35-36,39-40",
+        "multi 49-57 52-53"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 4: ¿qué directorio de contenido usa providerC?",
+      "o": [
+        "media, el valor por defecto del programa",
+        "media-a, como providerA",
+        "Ninguno: el servidor falla al arrancar",
+        "providerC"
+      ],
+      "e": "multi2 no define Spotifice.MediaProvider.providerC.Content ni la propiedad general Content. El programa aplica los dos valores por defecto y llega a «media».\nPor qué no las otras: media-a solo se asigna a providerA, en otro servidor. getPropertyWithDefault() evita el fallo. Y el nombre del provider solo se usa para formar el nombre de la propiedad.",
+      "c": [
+        "d4 29-32 31-32",
+        "multi 42-43 43",
+        "multi 49-51 50-51"
+      ]
+    },
+    {
+      "q": "IceGrid: con ansible distribuyes un media_provider.py corregido y ejecutas «application update» con el mismo descriptor. ¿Qué código ejecutan los providers?",
+      "o": [
+        "El antiguo: el descriptor no ha cambiado y no se reinician",
+        "El nuevo: update reinicia todos los servidores",
+        "El nuevo: Python recarga el fichero modificado",
+        "Ninguno: update falla si no hay cambios"
+      ],
+      "e": "update compara descriptores, no ficheros. Un proceso en marcha sigue con el código que cargó. Hay que reiniciar los servidores, por ejemplo con server stop si son always.\nPor qué no las otras: Solo se reinician los servidores cuyo descriptor cambia. Python lee el fichero al arrancar el programa. Y actualizar sin diferencias no hace nada, ni bueno ni malo.",
+      "c": [
+        "ans 8-12 8-12"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 5: se ejecuta el playbook con --tags codigo en una máquina recién instalada. ¿Queda lista para desplegar?",
+      "o": [
+        "No: no instala los paquetes ni crea el directorio de datos del nodo",
+        "Sí: esa etiqueta incluye todo lo necesario",
+        "Sí, pero sin interfaces Slice",
+        "No: copia el código, pero sin las interfaces .ice, que llevan otra etiqueta"
+      ],
+      "e": "Con --tags solo se ejecutan las tareas con esa etiqueta. Los paquetes, el contenido multimedia y la configuración llevan otras. Es útil para actualizar una máquina ya preparada.\nPor qué no las otras: La etiqueta codigo está en una sola tarea. Esa tarea copia spotifice/ con los .ice incluidos. Y el inventario se indica aparte, con -i.",
+      "c": [
+        "ans 18-24 24",
+        "ans 35-49 41,49",
+        "ans 51-62 55,62"
+      ]
+    },
+    {
+      "q": "IceGrid: ¿por qué solo IceGrid.Registry.Client.Endpoints lleva puerto fijo, y no Server.Endpoints ni Internal.Endpoints?",
+      "o": [
+        "Es el único que hay que conocer de antemano; los demás se averiguan a través de él",
+        "Porque los otros dos no usan TCP",
+        "Porque los otros dos solo se usan con réplicas",
+        "Porque el sistema operativo solo permite un puerto fijo por proceso"
+      ],
+      "e": "Clientes y nodos encuentran el registry con Ice.Default.Locator, que apunta al 4061. Los servidores y los nodos obtienen de él los proxies a los otros adaptadores.\nPor qué no las otras: Los tres están configurados como tcp. Server lo usan los servidores para registrar sus endpoints, e Internal lo usan nodos y réplicas, así que hacen falta siempre. Y no existe ese límite del sistema.",
+      "c": [
+        "n1 11-16 13-15",
+        "n2 4-4 4"
+      ]
+    },
+    {
+      "q": "IceGrid: con la configuración de node1.config, ¿qué usuario y contraseña acepta icegridadmin?",
+      "o": [
+        "Cualquiera",
+        "Solo admin / admin",
+        "Los del usuario del sistema",
+        "Ninguno hasta crear un fichero de contraseñas"
+      ],
+      "e": "NullPermissionsVerifier da por bueno cualquier par. Los scripts usan unas veces admin/admin y otras a/a. Sirve para practicar; en un sistema real dejaría la administración abierta.\nPor qué no las otras: admin/admin es solo lo que escribe el Makefile. IceGrid no consulta las cuentas del sistema. Y el fichero de contraseñas es otra opción, CryptPasswords, que aquí no se usa.",
+      "c": [
+        "n1 17-19 18-19",
+        "lib 41-43 42"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 8: con el master caído y Replica1 funcionando, ¿se puede ejecutar «application update»?",
+      "o": [
+        "No: las aplicaciones solo se modifican en el master",
+        "Sí: la réplica asume el papel de master",
+        "Sí, y los cambios se sincronizan cuando el master vuelva",
+        "Sí, pero solo para servidores de node1"
+      ],
+      "e": "La réplica es esclava: mantiene una copia y puede resolver proxies y contestar consultas. Así no hay dos versiones distintas de la aplicación cuando el master vuelve.\nPor qué no las otras: No hay elección automática de un nuevo master. La sincronización va en un solo sentido, del master a la réplica. Y la limitación no depende del nodo.",
+      "c": [
+        "rep 4-5 4-5",
+        "res8 54-59 56-57"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 8: con las tres réplicas activas y el cliente con EndpointSelection=Ordered, ¿quién atiende 8 clientes nuevos seguidos?",
+      "o": [
+        "MediaProvider-1 siempre",
+        "Las réplicas 1 y 2, al azar",
+        "Las tres por turnos",
+        "La que tenga menos carga"
+      ],
+      "e": "La política ordered pone primero la de menor priority, y el cliente respeta ese orden. En la prueba, los 8 fueron al mismo puerto.\nPor qué no las otras: El reparto al azar entre 1 y 2 es lo que ocurre con Random, el valor por defecto. Los turnos son de round-robin. Y la carga la tiene en cuenta adaptive.",
+      "c": [
+        "d8 12-20 16-20",
+        "res8 27-28 28"
+      ]
+    },
+    {
+      "q": "IceGrid, escenario 8: se deshabilita y se para MediaProvider-1. ¿Qué dos réplicas devuelve ahora el locator?",
+      "o": [
+        "La 2 y la 3",
+        "Solo la 2",
+        "La 1 y la 2, y el cliente descarta la 1",
+        "La 3 y la 1"
+      ],
+      "e": "Con n-replicas=\"2\" se devuelven hasta dos adaptadores que puedan atender, por orden de prioridad. Al no estar disponible la 1, entra la 3.\nPor qué no las otras: La respuesta se completa con la siguiente de la lista. Un adaptador inactivo no tiene endpoints que devolver. Y el orden sigue siendo por priority: 2 antes que 3.",
+      "c": [
+        "d8 11-12 12",
+        "d8 20-20 20",
+        "res8 44-50 47-50"
+      ]
+    },
+    {
+      "q": "IceGrid: ¿qué significa n-replicas=\"0\" en un <load-balancing>?",
+      "o": [
+        "Que la respuesta incluye todas las réplicas",
+        "Que no se devuelve ninguna",
+        "Que se desactiva el grupo",
+        "Que se usa el valor por defecto, 1"
+      ],
+      "e": "0 es un valor especial: el locator devuelve los endpoints de todos los adaptadores del grupo que estén disponibles. El cliente elige entre ellos.\nPor qué no las otras: Un grupo que no devolviera nada no serviría para nada. Para dejar de usarlo se quita del descriptor. Y el 1 solo se aplica cuando el atributo no está.",
+      "c": [
+        "ex7 9-12 10"
+      ]
+    },
+    {
+      "q": "Ejercicio 7, experimento 3: la réplica se reactiva tras el SIGKILL. ¿Por qué el render registra StreamError y no ConnectionRefusedException?",
+      "o": [
+        "Porque vuelve a resolver el proxy y llega a una réplica viva, que no tiene su flujo",
+        "Porque el nodo mantiene abierta la conexión",
+        "Porque la réplica nueva recupera el flujo a medias",
+        "Porque el provider captura los errores de red y los traduce a StreamError antes de responder"
+      ],
+      "e": "Al perder la conexión, Ice consulta otra vez al locator y conecta con un proceso en marcha. Ahí active_streams está vacío para mediaRender0: «No open stream for render».\nPor qué no las otras: La conexión era con el proceso muerto. Los flujos estaban en su memoria y se perdieron. Y los errores de red los genera Ice en el cliente, no el provider.",
+      "c": [
+        "rese7 39-51 40-42,46-51"
+      ]
+    },
+    {
+      "q": "Ejercicio 7: tras el SIGKILL a MediaProvider-2 se relanza el control. ¿Por qué el render pasa a usar MediaProvider-1, si MediaProvider-2 ya vuelve a estar activa?",
+      "o": [
+        "Porque perdió su conexión y el round-robin le dio otra réplica",
+        "Porque IceGrid penaliza a las réplicas que han fallado",
+        "Porque el control le pasa un proxy directo a MediaProvider-1, la que él usa",
+        "Porque MediaProvider-1 está en su mismo nodo"
+      ],
+      "e": "Mientras duró la conexión, el render siguió en la 2. Al romperse tuvo que resolver otra vez, y la política le asignó la que tocaba en ese momento.\nPor qué no las otras: round-robin solo mira el turno, no el historial de fallos. El control pasa siempre el proxy del grupo. Y la cercanía no cuenta: es una coincidencia.",
+      "c": [
+        "rese7 54-57 55-56",
+        "ex7 9-12 10"
+      ]
+    },
+    {
+      "q": "Ejercicio 7: tras dos ejecuciones del control, la réplica del render ha recibido get_track_info=4. ¿De dónde salen?",
+      "o": [
+        "De dos load_track() por ejecución",
+        "De cuatro renders distintos",
+        "De los reintentos de Ice",
+        "De dos llamadas del control y dos del render"
+      ],
+      "e": "El control del proyecto base carga dos pistas, y cada load_track() hace que el render pida los datos con get_track_info(). Dos por ejecución, en dos ejecuciones.\nPor qué no las otras: Solo hay un render en el descriptor. No hubo fallos que obligaran a reintentar. Y el control solo invoca get_all_tracks(): sus operaciones aparecen en otra réplica.",
+      "c": [
+        "rese7 31-34 33",
+        "c0 45-55 49,54"
+      ]
+    },
+    {
+      "q": "Ejercicio 7: el descriptor usa exe=\"./media_provider.py\" en lugar de exe=\"python3\" con un <option>. ¿Qué requisito añade?",
+      "o": [
+        "Que el fichero tenga permiso de ejecución y la línea #!",
+        "Que el fichero esté en el PATH del nodo",
+        "Que se indique --Ice.Config a mano, porque el nodo ya no lo añade",
+        "Que el servidor no use plantillas"
+      ],
+      "e": "El nodo ejecuta el fichero directamente, así que el sistema tiene que saber con qué intérprete lanzarlo. Si se copia sin el permiso de ejecución, el servidor no arranca.\nPor qué no las otras: La ruta empieza por ./ y se resuelve desde pwd, sin buscar en el PATH. El nodo añade --Ice.Config en los dos casos. Y este mismo servidor está dentro de una plantilla.",
+      "c": [
+        "ex7 13-20 15",
+        "d1 16-17 16-17"
+      ]
+    },
+    {
+      "q": "Ejercicio 7: MediaControl termina a los pocos segundos. ¿Qué hace el nodo entonces?",
+      "o": [
+        "Nada: queda inactive hasta otro «server start»",
+        "Lo vuelve a arrancar",
+        "Avisa de un fallo y lo deshabilita hasta un «server enable»",
+        "Lo elimina de la aplicación"
+      ],
+      "e": "Su modo de activación es manual, el valor por defecto. Terminar es lo normal en un cliente, y se puede lanzar tantas veces como se quiera.\nPor qué no las otras: Rearrancar es propio de always. Salir con normalidad no se trata como un error. Y solo «application update» o «remove» cambian qué servidores hay.",
+      "c": [
+        "ex7 34-37 34",
+        "probar 196-203 196,202"
+      ]
+    },
+    {
+      "q": "Ejercicio 7, experimento 6: «application update» añade dos propiedades a MediaControl. ¿Qué pasa con el render y las tres réplicas?",
+      "o": [
+        "Siguen en marcha, con sus conexiones",
+        "Se reinician las tres réplicas",
+        "Se reinicia toda la aplicación",
+        "Se reinicia el render, porque usa el mismo proxy"
+      ],
+      "e": "Solo cambia el descriptor de MediaControl. Las cuentas de operaciones de las réplicas no vuelven a cero tras el update, señal de que son los mismos procesos.\nPor qué no las otras: Las réplicas no tienen ningún cambio. update calcula las diferencias servidor a servidor. Y las propiedades nuevas son del proceso del control, no del proxy compartido.",
+      "c": [
+        "probar 221-226 222-223",
+        "rese7 63-68 64-68"
+      ]
+    },
+    {
+      "q": "Ejercicio 7: los adaptadores de las réplicas no indican endpoints. ¿Dónde escuchan?",
+      "o": [
+        "En un puerto elegido por el sistema, que el registry averigua",
+        "En el puerto 4061, a través del registry",
+        "En ninguno: solo reciben llamadas locales",
+        "En el puerto 10000 de cada nodo"
+      ],
+      "e": "Si se omite, el atributo vale «default»: protocolo por defecto (tcp), sin puerto fijo. Al activarse, el adaptador comunica sus endpoints al registry, y los clientes los obtienen de él.\nPor qué no las otras: El 4061 es del registry, que resuelve proxies pero no reenvía llamadas. Con adaptadores sin endpoints no funcionaría el reparto. Y el 10000 era de los ficheros de configuración de la práctica anterior.",
+      "c": [
+        "ex7 13-20 18",
+        "ex7 21-27 24"
+      ]
+    },
+    {
+      "q": "IceGrid: tras «make parar» se vuelven a lanzar los nodos con «make nodos». ¿Hay que desplegar otra vez la aplicación?",
+      "o": [
+        "No: la base de datos del registry se conserva en db/",
+        "Sí: parar elimina las aplicaciones",
+        "Sí: los nodos no recuerdan nada al reiniciarse",
+        "No, porque los nodos despliegan solos el último .xml"
+      ],
+      "e": "stop_all termina los procesos, pero no toca db/. El registry lee de ahí las aplicaciones al arrancar. En cambio, «make limpiar» sí borra db/.\nPor qué no las otras: Eliminar aplicaciones es cosa de «application remove» o de borrar la base de datos. Quien recuerda es el registry. Y el .xml ya no hace falta después de desplegarlo.",
+      "c": [
+        "igmk 58-62 59,62",
+        "lib 75-78 76-77",
+        "n1 16-16 16"
+      ]
     }
   ]
 }

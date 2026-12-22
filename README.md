@@ -44,7 +44,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
   parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
   ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
-  de 100 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
+  de 130 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
   abre los apuntes del laboratorio en la página que la explica, y muestra el trozo de
   código real que da la respuesta. Una pompa de jabón
   flotante muestra la nota hasta el momento sobre el total del test (lo pendiente cuenta
@@ -274,11 +274,11 @@ Sistemas Distribuidos:
 
 | Test | Contenido | Banco |
 |---|---|---|
-| Laboratorio · Parcial 1 completo | Proyecto base de Spotifice con el ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists), 15 preguntas de cada parte | 200 preguntas |
-| Laboratorio · Parcial 1: ejercicio 1 o 2 | Una de las dos partes por separado | 100 preguntas cada uno |
-| Laboratorio · Parcial 2 completo | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio), 7 u 8 preguntas de cada uno | 400 preguntas |
-| Laboratorio · Parcial 2: ejercicio 3, 4, 5 o 6 | Un ejercicio por separado | 100 preguntas cada uno |
-| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 100 preguntas |
+| Laboratorio · Parcial 1 completo | Proyecto base de Spotifice con el ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists), 15 preguntas de cada parte | 260 preguntas |
+| Laboratorio · Parcial 1: ejercicio 1 o 2 | Una de las dos partes por separado | 130 preguntas cada uno |
+| Laboratorio · Parcial 2 completo | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio), 7 u 8 preguntas de cada uno | 520 preguntas |
+| Laboratorio · Parcial 2: ejercicio 3, 4, 5 o 6 | Un ejercicio por separado | 130 preguntas cada uno |
+| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 130 preguntas |
 
 Cada intento toma **30 preguntas al azar** del banco y baraja sus opciones. Hay una
 única respuesta correcta. Un acierto suma 1, una pregunta en blanco 0, y **cada 3

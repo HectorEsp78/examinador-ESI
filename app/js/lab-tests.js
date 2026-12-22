@@ -15,7 +15,7 @@ const SECTION_META = {
   Laboratorio: {
     color: "#0f766e",
     blurb:
-      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. Cada parcial tiene el test completo y un test por cada ejercicio, con un banco de 100 preguntas por ejercicio.",
+      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. Cada parcial tiene el test completo y un test por cada ejercicio, con un banco de 130 preguntas por ejercicio.",
   },
   "Problemas y Casos": {
     color: "#9333ea",
