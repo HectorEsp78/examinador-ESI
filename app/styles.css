@@ -3036,13 +3036,90 @@ a {
   box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
+/* Índice de preguntas a la derecha, con su propio desplazamiento */
+.lab-rail {
+  position: fixed;
+  top: calc(64px + 1rem);
+  bottom: 1rem;
+  right: calc(clamp(0.5rem, 1.6vw, 1.5rem) + env(safe-area-inset-right, 0px));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.lab-rail-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 100%;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  pointer-events: auto;
+}
+
+.lab-rail .lab-jump {
+  flex: none;
+  width: 2.3rem;
+  height: 2.1rem;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lab-rail .lab-jump:hover {
+  filter: brightness(0.96);
+}
+
+.lab-rail .lab-jump[aria-current] {
+  box-shadow: inset 0 0 0 1.5px currentColor, 0 0 0 3px rgb(139 30 63 / 22%);
+}
+
+.lab-rail .lab-jump.blank[aria-current] {
+  color: var(--burgundy);
+}
+
 .lab-actions {
   margin-top: 1.25rem;
+}
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .lab-test:has(.lab-rail) {
+    padding-right: 5.5rem;
+  }
 }
 
 @media (max-width: 720px) {
   .lab-sticky {
     top: 58px;
+  }
+
+  /* En el móvil no hay margen: el índice va en horizontal bajo la barra de progreso */
+  .lab-rail {
+    position: static;
+    margin-top: 0.45rem;
+  }
+
+  .lab-rail-list {
+    flex-direction: row;
+    width: 100%;
+    padding: 0.35rem;
+    overflow-x: auto;
+  }
+
+  .lab-test > .lab-rail {
+    display: none; /* en la corrección ya están los números en la tarjeta de la nota */
+  }
+
+  .lab-question {
+    scroll-margin-top: 10.5rem;
   }
 
   .lab-score-top {

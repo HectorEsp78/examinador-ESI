@@ -480,6 +480,84 @@ function quizCard(item, index, total) {
     </article>`;
 }
 
+/* --------------------------------------------------------------------------
+   Índice lateral: los números de las preguntas, para saltar de una a otra
+   -------------------------------------------------------------------------- */
+
+function railState(item) {
+  const chosen = current.session.answers[item.qid];
+  if (chosen === undefined) return ["blank", current.session.finished ? "en blanco" : "sin responder"];
+  return chosen === 0 ? ["ok", "acertada"] : ["bad", "fallada"];
+}
+
+function railHtml() {
+  const links = current.session.items
+    .map((item, index) => {
+      const [cls, text] = railState(item);
+      return `<button type="button" class="lab-jump ${cls}" data-jump="${index + 1}"
+        aria-label="Ir a la pregunta ${index + 1}, ${text}">${index + 1}</button>`;
+    })
+    .join("");
+  return `<nav class="lab-rail" aria-label="Índice de preguntas"><div class="lab-rail-list">${links}</div></nav>`;
+}
+
+function updateRail(index) {
+  const button = $(`.lab-rail [data-jump="${index + 1}"]`);
+  if (!button) return;
+  const [cls, text] = railState(current.session.items[index]);
+  button.classList.remove("blank", "ok", "bad");
+  button.classList.add(cls);
+  button.setAttribute("aria-label", `Ir a la pregunta ${index + 1}, ${text}`);
+}
+
+function setupRail() {
+  const rail = $(".lab-rail");
+  const list = $(".lab-rail-list");
+  if (!rail) return;
+  rail.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-jump]");
+    if (button) $(`#lab-q-${button.dataset.jump}`)?.scrollIntoView({ block: "start" });
+  });
+  // Marca la pregunta que se está leyendo y la mantiene a la vista en el índice
+  let shown = null;
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    const line = innerHeight * 0.4;
+    let index = 0;
+    $$(".lab-question").forEach((card, i) => {
+      if (card.getBoundingClientRect().top <= line) index = i;
+    });
+    // Al llegar al final de la página, la última pregunta puede no alcanzar esa línea
+    const { scrollHeight } = document.documentElement;
+    if (scrollY > 0 && scrollY + innerHeight >= scrollHeight - 2) index = rail.querySelectorAll("[data-jump]").length - 1;
+    if (index === shown) return;
+    shown = index;
+    $$("[data-jump]", rail).forEach((button, i) => {
+      if (i === index) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+    const button = $$("[data-jump]", rail)[index];
+    if (!button) return;
+    list.scrollTo({
+      top: button.offsetTop - (list.clientHeight - button.offsetHeight) / 2,
+      left: button.offsetLeft - (list.clientWidth - button.offsetWidth) / 2,
+    });
+  };
+  const onScroll = () => {
+    if (!rail.isConnected) {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    } else if (!queued) {
+      queued = true;
+      requestAnimationFrame(mark);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  mark();
+}
+
 function renderQuiz() {
   const { test, session } = current;
   const answered = Object.keys(session.answers).length;
@@ -507,6 +585,7 @@ function renderQuiz() {
           <strong id="lab-pct">${Math.round((answered / total) * 100)}%</strong>
         </div>
         <div class="progress-track"><span id="lab-bar" style="width:${(answered / total) * 100}%"></span></div>
+        ${railHtml()}
       </div>
       ${cards}
       <div class="review-actions lab-actions">
@@ -516,6 +595,7 @@ function renderQuiz() {
       ${noteBubble()}
     </div>`;
   setupNoteBubble();
+  setupRail();
 
   // Al responder, la pregunta queda fijada y se corrige en el momento.
   $(".lab-test").addEventListener("click", (event) => {
@@ -534,6 +614,7 @@ function renderQuiz() {
     const index = session.items.findIndex((item) => item.qid === qid);
     button.closest(".lab-question").outerHTML = quizCard(session.items[index], index, total);
     updateCounter();
+    updateRail(index);
     updateNoteBubble(session.answers[qid] === 0);
   });
 
@@ -691,6 +772,7 @@ function renderResult() {
         <a class="back-link" href="#/laboratorio">← Tests de laboratorio</a>
         <h1>${esc(test.title)} · corrección</h1>
       </div>
+      ${railHtml()}
       <section class="review-card lab-score">
         <div class="lab-score-top">
           <div class="score-ring" style="--pct:${pct};--ring-color:${ring}">
@@ -725,6 +807,7 @@ function renderResult() {
       </div>
     </div>`;
 
+  setupRail();
   $$("#lab-again, #lab-again-bottom").forEach((button) => button.addEventListener("click", restart));
   $$(".lab-notes").forEach((button) =>
     button.addEventListener("click", () => {
@@ -732,7 +815,7 @@ function renderResult() {
       openNotes(test, detail.question, Number(button.dataset.index) + 1);
     })
   );
-  $$(".lab-jump").forEach((link) =>
+  $$(".lab-jumps .lab-jump").forEach((link) =>
     link.addEventListener("click", (event) => {
       event.preventDefault(); // el hash cambiaría de vista: se desplaza sin tocarlo
       $(`#lab-q-${link.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "start" });

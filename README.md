@@ -295,6 +295,10 @@ correcta y una explicación breve. El intento en curso y el historial se guardan
 
 Las preguntas buscan ser difíciles: casos concretos, secuencias de operaciones y
 distractores plausibles. Para que la longitud no delate la respuesta,
+A la derecha del test hay un índice con los números de las preguntas (en el móvil, en
+horizontal bajo la barra de progreso): marca las acertadas y las falladas y sirve para
+saltar de una a otra.
+
 `tools/build_lab_tests.py` rechaza un banco si la correcta es la opción más larga en
 más del 30 % de las preguntas, o la más corta en más del 35 %:
 
