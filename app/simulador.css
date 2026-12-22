@@ -25,6 +25,13 @@
     padding: 0.45rem 0.6rem;
     font-size: 0.88rem;
   }
+  .topnav {
+    gap: 0;
+    margin: 0;
+  }
+  .topbar:has(.topnav) .brand-text {
+    display: none;
+  }
   .topnav + .topbar-right:empty {
     display: none;
   }

@@ -1,0 +1,95 @@
+/* Retos con el código real de la solución (app/data/sim_code.json).
+ * FALLOS: se cambia un trozo exacto por otro y hay que encontrar la línea.
+ * HUECOS: trozos que se ocultan; trampas: opciones que no encajan.
+ * ORDENAR: funciones o procesos que se dan desordenados. */
+export const FALLOS = [
+  ["l1", "e0", "p:MediaProviderI.get_chunk", "if not data:", "if data:", "Al revés: cerraría el flujo con el primer bloque de datos. Solo se cierra cuando llega el bloque vacío, que significa fin de pista."],
+  ["l1", "e0", "r:MediaRenderI.bind_media_provider", "proxy = media_provider.ice_timeout(500)", "media_provider.ice_timeout(500); proxy = media_provider", "Los proxies no se modifican: ice_timeout devuelve uno nuevo. Descartando el resultado, el ping se hace sin el plazo de 500 ms."],
+  ["l2", "e1", "r:MediaRenderI.previous", "self.history[-2]", "self.history[-1]", "El último elemento del histórico es la pista actual. La anterior es el penúltimo."],
+  ["l2", "e1", "r:MediaRenderI.load_track", "if not reloading:", "if reloading:", "Solo se añade al histórico cuando la pista es distinta de la actual."],
+  ["l2", "e1", "r:MediaRenderI.pause", "if self.state == State.PAUSED:", "if self.state == State.PLAYING:", "Con ese cambio, pause() no haría nada justo cuando está sonando. El retorno temprano es para PAUSED, que la hace idempotente."],
+  ["l2", "e1", "r:MediaRenderI.on_track_end", "self.start_playback(self.render_id)", "self.start_playback(current.id)", "Este método lo llama el hilo del player: no hay current. Hay que usar la identidad guardada."],
+  ["l2", "e1", "r:MediaRenderI.on_track_end", "generation != self.generation or", "generation == self.generation or", "Ignoraría justo el aviso de la reproducción actual y atendería los atrasados."],
+  ["l2", "e1", "r:MediaRenderI.play", "self.state == State.PAUSED and self.player.is_playing()", "self.state == State.PAUSED", "Tras cambiar de pista en pausa no hay pipeline que reanudar. Sin is_playing(), resume() fallaría."],
+  ["l3", "e2", "r:MediaRenderI.next_index", "if self.index + 1 < len(self.playlist.track_ids):", "if self.index + 1 <= len(self.playlist.track_ids):", "En la última pista devolvería un índice fuera de la lista."],
+  ["l3", "e2", "r:MediaRenderI.previous", "self.playlist is None or self.index == 0", "self.playlist is None", "En la primera pista pediría el índice −1, que en Python es la última. previous() no debe dar la vuelta."],
+  ["l3", "e2", "p:MediaProviderI.load_playlists", "continue", "return", "Una sola playlist incorrecta impediría cargar todas las que van detrás."],
+  ["l3", "e2", "p:MediaProviderI.read_playlist", "data.get('owner', '')", "data['owner']", "owner es opcional: con corchetes, si falta, la playlist se descartaría por KeyError."],
+  ["l4", "e3", "p:MediaProviderI.authenticate", "current.adapter.addWithUUID(servant)", "current.adapter.add(servant, media_render.ice_getIdentity())", "La sesión usaría la identidad del render: sería adivinable y la segunda autenticación daría AlreadyRegisteredException."],
+  ["l4", "e3", "p:MediaProviderI.check_credentials", "\"Invalid credentials\"", "\"User not found\" if user is None else \"Bad password\"", "Mensajes distintos revelan qué usuarios existen. Debe ser el mismo en los dos casos."],
+  ["l4", "e3", "r:MediaRenderI.play", "except Ice.ObjectNotExistException:", "except Spotifice.StreamError:", "Una sesión cerrada ya no tiene sirviente: lo que llega es ObjectNotExistException, y escaparía sin traducir."],
+  ["l4", "e3", "r:MediaRenderI.bind_media_provider", "provider is None or secure_stream_manager is None", "provider is None and secure_stream_manager is None", "Con and solo protesta si faltan los dos. Si falta uno, fallaría después con un error de Python."],
+  ["l5", "e4", "p:MediaProviderI.reap_sessions", "min(self.session_timeout / 4, 5.0)", "min(self.session_timeout * 4, 5.0)", "Con plazos cortos el revisor pasaría demasiado tarde. Hay que revisar varias veces por plazo."],
+  ["l5", "e4", "p:SecureStreamManagerI.touch", "raise Ice.ObjectNotExistException()", "return", "La operación continuaría sobre una sesión ya destruida, como si siguiera viva."],
+  ["l5", "e4", "r:MediaRenderI.renew_session_loop", "except Ice.LocalException as e:", "except Ice.UserException as e:", "Un fallo de conexión es una excepción local: sin capturarla, el hilo renovador moriría y no habría más renovaciones."],
+  ["l5", "e4", "r:MediaRenderI.on_session_lost", "if session is not self.session:", "if session is self.session:", "Ignoraría la pérdida de la sesión actual y, al perder una antigua, desvincularía la nueva."],
+  ["l5", "e4", "p:MediaProviderI.is_valid_session", "servant is not None and not servant.expired()", "servant is not None", "Una sesión vencida que el revisor aún no ha visto se daría por válida."],
+  ["l6", "e5", "p:MediaProviderI.find_track", "current.adapter.createProxy(current.id)", "listener", "En track_found hay que enviar el proxy del propio provider, no devolver el del listener."],
+  ["l6", "e5", "c:get_finder", "Spotifice.MediaFinderPrx.uncheckedCast(topic.getPublisher())", "Spotifice.MediaFinderPrx.checkedCast(topic.getPublisher())", "El publicador es un objeto de IceStorm, no un MediaFinder: no se puede comprobar su tipo preguntándole."],
+  ["l6", "e5", "c:MediaFinderListenerI.track_found", "self.found.set()", "self.found.wait()", "Hay que despertar al hilo principal. Con wait(), el hilo del adaptador se queda esperando para siempre."],
+  ["l7", "e6", "d:Announcer.run", "if self.stopped.wait(self.interval):", "if not self.stopped.wait(self.interval):", "wait() da False si vence el plazo. Con not, el anunciador terminaría tras el primer intervalo."],
+  ["l7", "e6", "m:MediaDirectoryI.server_down", "self.renders.pop(key, None)", "self.renders.pop(key)", "Sin valor por defecto, un server_down de un render desconocido lanzaría KeyError."],
+  ["l7", "e6", "m:MediaDirectoryI.get_media_providers", "list(self.providers.values())", "self.providers.values()", "Devolvería una vista viva del diccionario, que otro hilo puede cambiar mientras se serializa fuera del cerrojo."],
+  ["g2", "e7", "x:ejercicio7.xml", "name=\"Spotifice.MediaRenderAdapter\"", "name=\"MediaRenderAdapter\"", "El nombre debe ser el mismo que en createObjectAdapter(). Si no, el adaptador del proceso no encuentra sus propiedades."],
+  ["g3", "e7", "x:ejercicio7.xml", "name=\"Spotifice.MediaProvider.Identity\" value=\"mediaProvider\"", "name=\"Spotifice.MediaProvider.Identity\" value=\"mp${index}\"", "Todas las réplicas deben tener la misma identidad; si no, el proxy del grupo da ObjectNotExistException en casi todas."],
+];
+
+export const HUECOS = [
+  ["l1", "e0", "p:MediaProviderI.open_stream", ["get_track", "BadIdentity", "close_stream", "active_streams"], ["StreamError", "get_chunk", "history"]],
+  ["l1", "e0", "p:MediaProviderI.get_chunk", ["KeyError", "StreamError", "not data", "IOError"], ["TrackError", "data", "AttributeError"]],
+  ["l2", "e1", "r:MediaRenderI.change_track", ["self.state\n", "State.STOPPED", "State.PLAYING", "State.PAUSED:"], ["State.HELD", "self.repeat"]],
+  ["l2", "e1", "r:MediaRenderI.previous", ["< 2", "[-2]", "change_track", "pop()"], ["< 1", "[-1]", "clear()"]],
+  ["l2", "e1", "r:MediaRenderI.start_playback", ["BadIdentity", "StreamError", "generation += 1", "confirm_play_starts"], ["TrackError", "resume", "generation = 0"]],
+  ["l3", "e2", "r:MediaRenderI.next_index", ["is None", "self.index + 1\n", "self.repeat", "return 0"], ["self.index - 1", "return -1", "self.playing"]],
+  ["l3", "e2", "p:MediaProviderI.read_playlist", ["'%d-%m-%Y'", "timezone.utc", "in self.tracks", ".get('name', '')"], ["'%Y-%m-%d'", "in self.playlists", "['name']"]],
+  ["l3", "e2", "r:MediaRenderI.load_playlist", ["ensure_provider_bound", "get_playlist", "not playlist.track_ids", "goto"], ["get_track_info", "keep_playing_state"]],
+  ["l4", "e3", "p:MediaProviderI.authenticate", ["BadReference", "check_credentials", "addWithUUID", "uncheckedCast"], ["checkedCast", "AuthError", "createProxy"]],
+  ["l4", "e3", "p:SecureStreamManagerI.close", ["close_stream", "remove", "current.id", "NotRegisteredException"], ["add", "ObjectNotExistException"]],
+  ["l5", "e4", "p:SecureStreamManagerI.touch", ["expired", "destroy", "ObjectNotExistException", "monotonic"], ["time", "is_alive", "TimeoutException"]],
+  ["l5", "e4", "r:MediaRenderI.renew_session_loop", ["renew_stop.wait", "is None", "renew()", "ObjectNotExistException", "LocalException"], ["sleep", "UserException"]],
+  ["l5", "e4", "p:MediaProviderI.reap_sessions", ["0.05", "/ 4", "sessions_lock", "destroy"], ["* 4", "5.0, 300", "renew"]],
+  ["l6", "e5", "c:find_track", ["createObjectAdapter", "addWithUUID", "activate", "found.wait"], ["checkedCast", "deactivate", "sleep"]],
+  ["l6", "e5", "p:get_topic", ["return None\n", "retrieve(topic_name)\n        except", "NoSuchTopic", "TopicExists"], ["AlreadySubscribed", "ObjectNotExist"]],
+  ["l7", "e6", "d:Announcer.run", ["while True", "server_up", "Ice.Exception", "stopped.wait"], ["server_down", "sleep", "while False"]],
+  ["l7", "e6", "m:MediaDirectoryI.server_up", ["ice_getIdentity", "ice_timeout(1000)", "RENDER_ID", "with self.lock", "not in table"], ["ice_ping", "in table", "checkedCast"]],
+  ["g3", "e7", "x:ejercicio7.xml", ["round-robin", "n-replicas", "replica-group=\"Spotifice.MediaProviderGroup\"", "on-demand"], ["always-on", "priority"]],
+];
+
+export const ORDENAR = [
+  ["l2", "e1", "r:MediaRenderI.pause"], ["l2", "e1", "r:MediaRenderI.previous"], ["l3", "e2", "r:MediaRenderI.goto"],
+  ["l3", "e2", "r:MediaRenderI.next_index"], ["l4", "e3", "p:SecureStreamManagerI.close"], ["l5", "e4", "p:SecureStreamManagerI.touch"],
+  ["l5", "e4", "p:MediaProviderI.reap_sessions"], ["l6", "e5", "c:MediaFinderListenerI.track_found"], ["l7", "e6", "d:Announcer.run"], ["l7", "e6", "d:Announcer.stop"],
+];
+export const PASOS = [
+  { id: "rpc", unit: "t3", title: "Una llamada RPC de principio a fin", steps: ["El cliente llama al stub como si fuera la función real", "El stub del cliente empaqueta la operación y los argumentos", "La petición viaja por la red", "El despachador del servidor identifica el procedimiento", "El stub del servidor desempaqueta los argumentos", "Se ejecuta la función real", "El resultado se empaqueta y se envía", "El stub del cliente lo desempaqueta y lo devuelve"] },
+  { id: "tcp", unit: "t1", title: "Vida de un servidor TCP", steps: ["socket()", "bind()", "listen()", "accept()", "recv()", "send()", "close()"] },
+  { id: "tftp", unit: "t2", title: "Subir 700 bytes por TFTP", steps: ["El cliente envía WRQ al puerto 69", "El servidor contesta ACK 0 desde otro puerto", "DATA 1 con 512 bytes", "ACK 1", "DATA 2 con 188 bytes", "ACK 2"] },
+  { id: "disenar", unit: "t2", title: "Diseñar un protocolo", steps: ["Decidir para qué sirve (funcionalidad)", "Definir entidades y servicios (semántica)", "Fijar el patrón de peticiones, respuestas y ACK (sincronización)", "Elegir tipos y formatos de los campos (sintaxis)"] },
+  { id: "binder", unit: "t3", title: "Localizar un servidor con un binder", steps: ["El servidor obtiene su dirección", "El servidor la registra en el binder", "El cliente pregunta por el servicio", "El binder devuelve la referencia", "El cliente invoca directamente al servidor", "El servidor responde", "Al terminar, el servidor retira su referencia"] },
+  { id: "berkeley", unit: "t5", title: "Algoritmo de Berkeley", steps: ["Se elige un maestro", "El maestro pregunta la hora a los esclavos", "Los esclavos contestan", "El maestro calcula el desfase de cada uno", "Calcula la media de los desfases", "Envía a cada uno su corrección"] },
+  { id: "snapshot", unit: "t6", title: "Captura de Chandy y Lamport con dos procesos", steps: ["P1 graba su estado", "P1 envía una marca a P2", "P2 recibe la marca y graba su estado", "P2 anota como vacío el canal de P1", "P2 envía una marca a P1", "P1 recibe la marca y cierra el estado del canal de P2"] },
+  { id: "ricart", unit: "t7", title: "Entrar y salir con Ricart y Agrawala", steps: ["Pasar a WANTED", "Tomar la marca de Lamport y enviar la petición a todos", "Esperar N − 1 respuestas", "Pasar a HELD y ejecutar la sección crítica", "Pasar a RELEASED", "Responder a las peticiones diferidas"] },
+  { id: "bully", unit: "t8", title: "P2 convoca elecciones y gana P3 (P4 ha caído)", steps: ["P2 detecta que P4 no responde", "P2 envía election a P3 y P4", "P3 contesta answer a P2", "P3 envía election a P4", "Vence el plazo sin respuesta de P4", "P3 envía coordinator a P1 y P2"] },
+  { id: "failover", unit: "t10", title: "Relevo en primary-backup", steps: ["El primario deja de enviar heartbeats", "Vence el plazo en los backups", "Se designa un único primario nuevo", "Se redirige a los clientes hacia él"] },
+  { id: "sesion", unit: "l4", title: "Escuchar una pista en el ejercicio 3", steps: ["El control llama a provider.authenticate()", "El provider comprueba las credenciales", "Crea la sesión con addWithUUID y devuelve su proxy", "El control llama a render.bind_media_provider(provider, sesión)", "render.load_track()", "render.play(), que abre el flujo en la sesión", "El player pide bloques con get_chunk()", "El control cierra la sesión"] },
+  { id: "busqueda", unit: "l6", title: "Buscar una pista en el ejercicio 5", steps: ["El control registra el listener en su adaptador", "Activa el adaptador", "Publica find_track(id, listener)", "IceStorm lo reparte a los providers", "El que tiene la pista invoca track_found()", "El control vincula el render con ese provider"] },
+  { id: "locator", unit: "g1", title: "Resolver un proxy indirecto a un servidor on-demand", steps: ["El cliente invoca provider1@provider1.Adapter", "El runtime pregunta al locator", "El registry pide al nodo que arranque el servidor", "El adaptador registra sus endpoints", "El locator contesta con los endpoints", "El cliente conecta directamente con el servidor"] },
+];
+
+/* Juegos de emparejar: [izquierda, derecha] */
+export const PAREJAS = {
+  transparencias: { unit: "t1", title: "¿Qué transparencia es?", pairs: [["Acceso", "Leer un fichero local o remoto con la misma operación"], ["Ubicación", "Usar un nombre sin saber en qué máquina está"], ["Replicación", "No notar que hay cinco copias del dato"], ["Fallo", "Una caída se resuelve sin que te enteres"], ["Movilidad", "El servidor cambia de máquina y sigues trabajando"], ["Concurrencia", "Muchos usan el recurso a la vez sin estorbarse"], ["Escalabilidad", "Funciona igual con el triple de usuarios"]] },
+  protocolo: { unit: "t2", title: "Sintaxis, semántica o sincronización", pairs: [["Sintaxis", "El opcode ocupa 2 bytes"], ["Semántica", "El código de error 1 es «fichero no encontrado»"], ["Sincronización", "No se envía el bloque 2 hasta tener el ACK del 1"]] },
+  tftp: { unit: "t2", title: "Mensajes de TFTP", pairs: [["RRQ", "Quiero descargar un fichero"], ["WRQ", "Quiero subir un fichero"], ["DATA", "Un bloque de hasta 512 bytes"], ["ACK", "He recibido el bloque n"], ["ERROR", "Algo ha ido mal: código y texto"]] },
+  semanticas: { unit: "t3", title: "¿Qué semántica necesita?", pairs: [["maybe", "Una línea de log enviada por UDP"], ["at-least-once", "Una consulta DNS repetida hasta tener respuesta"], ["at-most-once", "Imprimir sin que salga nunca dos veces"], ["exactly-once", "Una transferencia que se aplica una vez incluso si cae el servidor"]] },
+  rmi: { unit: "t3", title: "Piezas de RMI", pairs: [["Proxy", "Representa al objeto remoto en el cliente"], ["Adaptador de objetos", "Recibe la petición y busca a quién entregarla"], ["Sirviente", "Contiene el código real de los métodos"], ["Skeleton", "Desempaqueta argumentos en el servidor"], ["Binder", "Traduce nombres a direcciones"]] },
+  suscripcion: { unit: "t4", title: "Modelos de suscripción", pairs: [["Por canal", "getChannel(\"foo\").subscribe(cb)"], ["Por tema", "subscribe(\"temperature\", cb)"], ["Por contenido", "subscribe(\"size > 8\", cb)"], ["Por tipo", "subscribe(NoiseEvent, cb)"]] },
+  mutex: { unit: "t7", title: "Mensajes para entrar en la sección crítica", pairs: [["Servidor central", "2"], ["Anillo", "Entre 0 y n"], ["Ricart y Agrawala", "2(N − 1)"], ["Maekawa", "2√N"]] },
+  consistencia: { unit: "t10", title: "Modelos de consistencia", pairs: [["Fuerte", "Un orden único que respeta el tiempo real"], ["Secuencial", "Un orden único, sin mirar el reloj"], ["Causal", "Solo se ordena lo que pudo influir"], ["FIFO", "Se ordena lo de cada proceso por separado"], ["Eventual", "Algún día coincidirán"]] },
+  sesion: { unit: "t10", title: "Garantías de sesión", pairs: [["Read-your-writes", "Comento, recargo y mi comentario está"], ["Monotonic reads", "Nunca veo menos mensajes que antes"], ["Monotonic writes", "Mi corrección se aplica después del original"], ["Writes-follow-reads", "Mi respuesta aparece después de la pregunta"]] },
+  excepciones: { unit: "l0", title: "¿Qué recibe el cliente?", pairs: [["Usuario, declarada", "La misma excepción"], ["Usuario, sin declarar", "UnknownUserException"], ["KeyError de Python", "UnknownException"], ["TimeoutException en el sirviente", "UnknownLocalException"], ["Puerto cerrado", "ConnectionRefusedException"], ["Identidad desconocida", "ObjectNotExistException"]] },
+  spotifice: { unit: "l7", title: "¿De qué ejercicio es?", pairs: [["Ejercicio 1", "Histórico y pausa"], ["Ejercicio 2", "Playlists"], ["Ejercicio 3", "authenticate() y sesiones"], ["Ejercicio 4", "renew() y el hilo revisor"], ["Ejercicio 5", "find_track() con callback"], ["Ejercicio 6", "server_up() y el directorio"], ["Ejercicio 7", "Grupo de réplica"]] },
+  activacion: { unit: "g2", title: "Modos de activación", pairs: [["always", "Arranca al desplegar y se reactiva si muere"], ["on-demand", "Arranca cuando alguien resuelve su adaptador"], ["manual", "Solo con server start"]] },
+  icegridadmin: { unit: "g2", title: "¿Qué orden de icegridadmin usas?", pairs: [["application add", "Desplegar un descriptor nuevo"], ["application update", "Aplicar cambios a lo ya desplegado"], ["server state", "Ver si un servidor está activo"], ["server disable", "Impedir que se vuelva a arrancar"], ["adapter endpoints", "Saber dónde escucha un adaptador"], ["object find", "Listar objetos bien conocidos de un tipo"]] },
+  balanceo: { unit: "g3", title: "Políticas de balanceo", pairs: [["random", "Al azar"], ["ordered", "Según la prioridad"], ["round-robin", "La usada hace más tiempo"], ["adaptive", "La del nodo con menos carga"]] },
+};

@@ -29,7 +29,7 @@ function esc(value) {
 }
 
 // Devuelve el código coloreado línea a línea (un comentario puede ocupar varias).
-function highlight(text, lang) {
+export function highlight(text, lang) {
   const grammar = GRAMMARS[lang];
   if (!grammar) return text.split("\n").map(esc);
   let html = "";

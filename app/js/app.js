@@ -1,7 +1,8 @@
 import * as pdfjsLib from "../vendor/pdfjs/pdf.min.mjs";
 import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
-import { labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
+import { labCode, labNotes, labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
 import { closeSimulator, openSimulator } from "./simulator.js";
+import { closeEstudio, openEstudio } from "./estudio/index.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -441,8 +442,10 @@ async function route() {
   const match = location.hash.match(/^#\/exam\/([^/?#]+)/);
   const labMatch = location.hash.match(/^#\/test\/([^/?#]+)/);
   const simMatch = location.hash.match(/^#\/simulador(?:\/([^/?#]+))?/);
+  const studyMatch = location.hash.match(/^#\/estudio(?:\/([^?#]*))?$/);
+  const section = simMatch ? "sim" : studyMatch ? "study" : "exams";
   $$("[data-nav]").forEach((link) => {
-    const current = (link.dataset.nav === "sim") === Boolean(simMatch);
+    const current = link.dataset.nav === section;
     link.classList.toggle("active", current);
     if (current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -452,6 +455,10 @@ async function route() {
   } else if (simMatch) {
     leaveCurrentView();
     await openSimulator($("#view"), simMatch[1]);
+  } else if (studyMatch) {
+    leaveCurrentView();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await openEstudio($("#view"), studyMatch[1] || "", studyContext());
   } else if (labMatch) {
     openLabTest(decodeURIComponent(labMatch[1]));
   } else if (location.hash.startsWith("#/laboratorio")) {
@@ -541,8 +548,41 @@ function renderFailedCta() {
     </section>`;
 }
 
+// Lo que la pestaña Estudio necesita del resto de la aplicación
+function studyContext() {
+  const decks = state.temario?.decks || [];
+  const exams = state.data.exams.filter((exam) => exam.subject === "ssdd");
+  const lab = labNotes();
+  return {
+    exams,
+    labTests: labTests(),
+    code: labCode(),
+    confirm: showConfirm,
+    deckFile: (id) => (id === lab?.id ? lab : decks.find((deck) => deck.id === id))?.file || "",
+    openPage: (id, page) => {
+      const isLab = id === lab?.id;
+      const slide = { deck: id, page, title: "Página recomendada" };
+      openTemario(null, null, slide, {
+        decks: isLab ? [lab] : decks,
+        suggestions: [slide],
+        title: isLab ? "Apuntes del laboratorio" : "Temario de Sistemas Distribuidos",
+        sub: "Material de la pestaña Estudio",
+      });
+    },
+    sources: () => ({
+      exams,
+      labTests: labTests(),
+      apuntes: state.apuntes,
+      explanations: state.explanations || {},
+      topics: state.temario?.questions || {},
+      skip: needsPdf,
+    }),
+  };
+}
+
 function leaveCurrentView() {
   closeSimulator();
+  closeEstudio();
   state.renderToken += 1;
   state.exam = null;
   state.review = null;

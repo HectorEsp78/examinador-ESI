@@ -83,6 +83,9 @@ export async function loadLabTests(context) {
   return data;
 }
 
+export const labNotes = () => data?.notes || null;
+export const labCode = () => data?.code || {};
+
 export function labTests() {
   return data?.tests || [];
 }

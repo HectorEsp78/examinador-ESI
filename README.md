@@ -39,6 +39,9 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   lectura solo aparecen en «Todos».
 - **Explicación sobre el PDF**: con el examen corregido, cada pregunta muestra un
   botón «?» que abre tu respuesta, la correcta y la explicación disponible.
+- **Estudio** (pestaña «Estudio»): lecciones, 27 actividades interactivas, aventura por
+  niveles, tarjetas con repaso espaciado, mapa conceptual, comparativas, guías y todos los
+  documentos de Sistemas Distribuidos, filtrables por bloque y por parcial.
 - **Simulador de Spotifice** (pestaña «Simulador»): ejecución paso a paso del proyecto
   base, los seis ejercicios y el despliegue con IceGrid, con todos los objetos, mensajes y
   fallos en una sola pantalla.
@@ -408,6 +411,28 @@ El audio se simplifica a tres bloques por pista y el tiempo es simulado. El mode
 IceGrid se comprobó aparte con un despliegue de verdad, solo en sus comportamientos
 principales (reparto, réplicas caídas o deshabilitadas, activación bajo demanda y registry
 parado).
+
+## Estudio de Sistemas Distribuidos
+
+Ruta `#/estudio`. El código está en `app/js/estudio/` y los estilos en `app/estudio.css`:
+
+| Pieza | Dónde |
+|---|---|
+| Lecciones (fuente en Markdown) | `tools/estudio/t1.md` … `t10.md`, y los apuntes de `tools/apuntes_lab/` |
+| Temas, parciales y mundos | `app/js/estudio/temas.js` |
+| Tarjetas, glosario, verdadero o falso, huecos, guías | `app/js/estudio/contenido/` |
+| Actividades | `app/js/estudio/actividades/` (algoritmos en `logica.js`) |
+| Progreso, puntos y racha | `store.js`, clave `examinador:v1:estudio` del navegador |
+
+Tras tocar una lección o los apuntes del laboratorio:
+
+```bash
+python3 tools/build_estudio.py    # genera app/data/estudio/lecciones.json
+node tools/estudio_prueba.mjs     # comprueba los algoritmos y las trazas
+```
+
+`build_estudio.py` también copia a `app/temario/lab/` los enunciados que haya en `recursos/`.
+Las preguntas de cada sección se enlazan por la página de los apuntes que las explica.
 
 ## Temario de Sistemas Distribuidos
 
