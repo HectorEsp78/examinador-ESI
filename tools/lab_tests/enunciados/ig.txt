@@ -1,0 +1,269 @@
+@ despliegue 1
+? Despliegue: ¿qué dos funciones cumple el registry?
++ Guarda las aplicaciones y hace de locator
+- Arranca los servidores y vigila que sigan vivos
+- Copia los ficheros a los nodos y los compila
+- Reparte los eventos y guarda las suscripciones
+= icegridregistry almacena las aplicaciones desplegadas y convierte proxies indirectos y objetos bien conocidos en endpoints reales.
+x Arrancar y supervisar es cosa de los nodos. Copiar ficheros se hace con ansible, y los eventos son de IceStorm.
+
+@ despliegue 1
+? Despliegue: ¿quién arranca, supervisa y detiene los servidores?
++ El nodo que los aloja
+- El registry, a petición de cada cliente
+- icegridadmin, mientras está abierto
+- El propio descriptor, al desplegarse
+= icegridnode se registra en el registry y se encarga de los servidores que le corresponden.
+x El registry decide y localiza, pero no lanza procesos en otras máquinas. icegridadmin solo da órdenes, y el descriptor es un fichero.
+
+@ despliegue 1
+? Despliegue: ¿cuántos nodos recomienda el enunciado por máquina que aloje servidores?
++ Uno, sea física, virtual o contenedor
+- Uno por cada servidor que se ejecute
+- Uno por cada adaptador del descriptor
+- Uno en total, compartido por todas
+= Habla de «uno o varios nodos, uno por máquina». Tener varios en la misma es un ejercicio de práctica, no lo habitual.
+x Un nodo puede llevar muchos servidores y cada servidor, varios adaptadores. Un nodo no puede lanzar procesos en otra máquina.
+
+@ despliegue 1
+? Despliegue: ¿para qué sirve IceGrid.Node.CollocateRegistry?
++ Para que un nodo aloje también el registry
+- Para replicar el registry en todos los nodos
+- Para que un nodo funcione sin registry
+- Para que el registry arranque servidores
+= Es una comodidad: un solo proceso hace de nodo y de registry.
+x La replicación del registry se configura aparte, con un maestro y réplicas. Un nodo siempre necesita un registry en el que registrarse.
+
+@ despliegue 1
+? Despliegue: ¿qué ventaja tiene una server-template?
++ Crear varios servidores iguales cambiando unos parámetros
+- Crear servidores que pueden moverse solos entre nodos
+- Compartir un mismo proceso entre varios servidores
+- Evitar que haya que indicar el nodo de cada servidor
+= La plantilla se escribe una vez y se instancia con distintos parámetros, por ejemplo un índice.
+x Cada instancia es un proceso propio y se coloca en el nodo que indica el descriptor. IceGrid no los mueve.
+
+@ despliegue 2
+? Despliegue: ¿por qué los servidores de Spotifice ya están preparados para IceGrid sin tocar el código?
++ Porque lo que depende del despliegue se lee de propiedades
+- Porque Python localiza el registry de forma automática
+- Porque el Slice base incluye las interfaces de IceGrid
+- Porque el código detecta si lo ha lanzado un nodo
+= Identidades, contenido y adaptadores se configuran desde fuera, así que el descriptor puede dar esos valores.
+x No hay ninguna detección en el código ni interfaces de IceGrid en el Slice. El locator es otra propiedad más, que pone el nodo.
+
+@ despliegue 2
+? Despliegue: ¿qué cambia en los endpoints de un adaptador al pasar a IceGrid?
++ Dejan de fijarse en un puerto concreto
+- Deben ser el mismo puerto en todos los nodos
+- Tienen que coincidir con los del registry
+- Desaparecen, porque se usa el del nodo
+= El servidor puede escuchar en cualquier puerto, porque los clientes lo localizan por el identificador del adaptador.
+x Cada adaptador sigue teniendo sus endpoints; lo que ocurre es que se registran al activarse. El nodo no hace de intermediario del tráfico.
+
+@ despliegue 2
+? Despliegue: ¿en qué ámbito debe ser único el identificador (id) de un adaptador, si no hay grupos de réplica?
++ En toda la aplicación
+- Dentro de su servidor
+- Dentro de su nodo
+- En cada fichero de configuración
+= El locator resuelve «objeto@adaptador» por ese identificador, así que no puede haber dos iguales.
+x El nombre del adaptador sí se repite entre servidores, porque es el del código. El identificador es el que tiene que distinguirlos.
+
+@ despliegue 2
+? Despliegue: el provider se despliega con Content = media y pwd = /opt/spotifice. ¿Dónde busca las pistas?
++ En /opt/spotifice/media
+- En el directorio «media» desde el que se lanzó el nodo
+- En el directorio «media» de quien ejecuta icegridadmin
+- En el directorio de datos del nodo
+= Las rutas relativas se resuelven respecto al directorio de trabajo del servidor, que fija el atributo pwd.
+x El enunciado avisa de que no cuenta el directorio desde el que se lanzó el nodo, que es la confusión más habitual.
+
+@ despliegue 2
+? Despliegue: ¿cómo detiene el nodo un servidor y qué ocurre con Spotifice?
++ Con SIGTERM, y los componentes acaban en orden
+- Con SIGKILL, así que los componentes no pueden hacer nada antes
+- Cerrando su conexión, y el servidor termina al detectarlo
+- Invocando shutdown() sobre cada uno de sus sirvientes
+= Al tratar SIGTERM, el servidor puede cerrar lo que tenga abierto, darse de baja de un topic, etc.
+x SIGKILL no se puede atender y se usa en los experimentos de fallos. El enunciado habla de la señal, no de cerrar conexiones ni de invocar sirvientes.
+
+@ despliegue 2
+? Despliegue: ¿por qué media_control.py no forma parte de la aplicación IceGrid?
++ Porque es un cliente y se ejecuta fuera
+- Porque IceGrid no admite programas en Python
+- Porque no carga el mismo fichero Slice
+- Porque necesita un puerto fijo para el render
+= Se lanza cuando hace falta, con Ice.Default.Locator apuntando al registry. El enunciado añade que nada impide lanzarlo también desde un servidor IceGrid.
+x Los demás componentes también son Python y usan el mismo Slice. El control no ofrece ningún puerto en la versión base.
+
+@ despliegue 2
+? Despliegue: ¿qué necesita un cliente externo para usar proxies indirectos o bien conocidos?
++ Ice.Default.Locator con la dirección del registry
+- Un nodo propio registrado en la misma aplicación
+- El descriptor XML, para saber dónde está cada objeto
+- Los endpoints de cada servidor en su configuración
+= Sin locator, el cliente no tiene a quién preguntar por los endpoints.
+x El descriptor lo guarda el registry, y los endpoints son precisamente lo que se evita configurar. Un cliente no necesita ningún nodo.
+
+@ despliegue 2
+? Despliegue: ¿qué problema particular puede dar el render en un contenedor?
++ Que no haya dispositivo de audio donde reproducir
+- Que no pueda recibir la señal SIGTERM del nodo
+- Que IceGrid no permita adaptadores en contenedores
+- Que necesite una copia de las pistas del provider
+= El render reproduce en la máquina en la que se ejecuta. Sin audio puede fallar o necesitar otra solución.
+x Las señales y los adaptadores funcionan igual en un contenedor. Las pistas se las sirve el provider en streaming.
+
+@ despliegue 2
+? Despliegue: ¿qué necesita cada nodo cuando hay varios en la misma máquina?
++ Su nombre, su directorio de datos y sus endpoints
+- Su registry, su descriptor y su usuario del sistema
+- Su nombre y nada más: el resto se comparte
+- Su copia del código y su versión de Ice
+= Si compartieran nombre, el registry no los distinguiría; si compartieran directorio de datos, se pisarían el estado.
+x Hay un solo registry y un solo descriptor para la aplicación. Código e instalación de Ice pueden ser los mismos.
+
+@ despliegue 3
+? Despliegue: dos providers en el mismo proceso frente a dos servidores distintos. ¿Qué diferencia hay si uno falla y termina el proceso?
++ En el mismo proceso caen los dos; separados, solo uno
+- En el mismo proceso el otro sigue, porque tiene su sirviente
+- Ninguna: el nodo reactiva cada objeto por separado
+- Separados caen los dos, porque comparten la plantilla
+= La unidad que IceGrid arranca y vigila es el servidor, es decir, el proceso. Todos sus objetos comparten destino.
+x Un sirviente no sobrevive a su proceso, y el nodo no reactiva objetos sueltos. La plantilla solo es una forma de escribir el descriptor.
+
+@ despliegue 3
+? Despliegue: ¿qué problema aparece al pasar los nodos a máquinas distintas y no se ve en local?
++ Endpoints que anuncian 127.0.0.1 y son inalcanzables
+- Identidades repetidas entre dos servidores
+- Rutas relativas que dependen del atributo pwd
+- Nombres de adaptador que no coinciden con el código
+= En local, 127.0.0.1 funciona para todos. En otra máquina apunta a sí misma, y el cliente no encuentra el servidor.
+x Los otros tres fallos aparecen igual con todo en una sola máquina.
+
+@ despliegue 3
+? Despliegue: ¿en qué orden se recomienda trabajar los escenarios?
++ De menos a más dificultad, y cada uno desde cero
+- Empezar por el más completo e ir quitando piezas
+- Todos sobre el mismo despliegue, sin borrar nada
+- En cualquier orden, porque solo hay uno correcto
+= Se propone empezar por el más sencillo y repetir cada escenario sin bases de datos ni directorios heredados.
+x Los restos de un despliegue anterior esconden errores. Y el enunciado insiste en que no hay un único despliegue correcto.
+
+@ despliegue 3
+? Despliegue: ¿tienen que ser iguales las playlists y los usuarios en todos los providers?
++ No necesariamente: cada provider puede tener los suyos
+- Sí: IceGrid compara los ficheros antes de arrancar
+- Sí: si no, dos providers no pueden estar en la misma aplicación
+- No, porque esos ficheros se quedan en el registry
+= El enunciado lo pregunta y responde: «no tiene por qué». Lo imprescindible es que lleguen al nodo que aloja cada provider.
+x IceGrid no mira el contenido de los ficheros ni los guarda. La exigencia de contenido idéntico es de las réplicas, en el ejercicio 7.
+
+@ despliegue 3
+? Despliegue: ¿por qué las sesiones de los ejercicios 3 y 4 no aparecen en el descriptor?
++ Porque el provider las crea mientras se ejecuta
+- Porque el descriptor solo admite objetos con UUID
+- Porque IceGrid oculta los objetos con contraseña
+- Porque son objetos del render y no del provider
+= Son objetos dinámicos: nacen con authenticate(). El descriptor describe lo que existe desde el despliegue.
+x De ahí las preguntas que plantea el enunciado: qué proxy reciben los clientes y si sigue valiendo cuando el provider se reinicia.
+
+@ despliegue 3
+? Despliegue: un servidor on-demand se detiene y se vuelve a activar. ¿Qué pasa con sesiones, flujos e histórico?
++ Se pierden, porque estaban en memoria
+- Se conservan en la base de datos del nodo
+- Se conservan si el proxy es indirecto
+- Se trasladan al registry mientras tanto
+= El proceso nuevo empieza vacío. El enunciado pide pensar cómo encaja la activación bajo demanda con la caducidad de sesiones.
+x Un proxy indirecto permite encontrar de nuevo el servidor, pero no recupera su estado. Ni el nodo ni el registry guardan datos de la aplicación.
+
+@ despliegue 4
+? Despliegue: ¿cuándo se considera terminado un despliegue?
++ Cuando la aplicación funciona de extremo a extremo
+- Cuando todos los servidores aparecen como activos
+- Cuando el descriptor se carga sin errores
+- Cuando icegridadmin encuentra todos los objetos
+= No basta con que los servidores arranquen: hay que reproducir pistas y comprobar que cada servidor desplegado se usa de verdad.
+x Un servidor puede estar activo y tener el contenido vacío o un nombre de adaptador equivocado.
+
+@ e7 1
+? Ejercicio 7: ¿dónde está el trabajo de este ejercicio?
++ En el descriptor, la configuración y entender qué ocurre
+- En el código del provider, que debe compartir su estado
+- En el Slice, con una interfaz para el grupo de réplicas
+- En el render, que debe elegir la réplica a la que llama
+= El enunciado dice que no modifica el código: parte del proyecto base y de spotifice_v0.ice.
+x Que las réplicas compartieran estado es una de las reflexiones finales, no lo que se pide hacer. La réplica la elige el locator.
+
+@ e7 1
+? Ejercicio 7: ¿qué designa «mediaProvider@Spotifice.MediaProviderGroup»?
++ El grupo completo, no una réplica concreta
+- La réplica con mayor prioridad del grupo
+- La primera réplica que se registró
+- Un objeto del registry que reenvía las invocaciones
+= Es un proxy replicado: el identificador del grupo se usa donde iría el de un adaptador, y el locator devuelve una o varias réplicas.
+x Qué réplica se obtiene depende de la política. El registry responde con endpoints; las invocaciones van directas a la réplica.
+
+@ e7 1
+? Ejercicio 7: ¿qué política de balanceo usa el atributo priority de los adaptadores?
++ ordered
+- round-robin
+- adaptive
+- random
+= ordered devuelve las réplicas por orden de prioridad.
+x round-robin reparte según el uso reciente, adaptive mira la carga del nodo y random las baraja. Ninguna de las tres consulta la prioridad.
+
+@ e7 1
+? Ejercicio 7: ¿qué controla n-replicas?
++ Cuántas réplicas incluye la respuesta del locator
+- Cuántas réplicas arranca IceGrid en total
+- Cuántas réplicas tienen que contestar a cada invocación
+- Cuántas veces reintenta el cliente si una falla
+= Con 1, el cliente recibe los endpoints de una sola réplica; con 3, los de tres.
+x Las réplicas que existen son los servidores del descriptor. Cada invocación la atiende una, y no hay votación ni número de reintentos en ese atributo.
+
+@ e7 2
+? Ejercicio 7: el control pasa el provider al render con bind_media_provider(). ¿Qué viaja?
++ El proxy replicado, que resolverá el render
+- Los endpoints de la réplica que está usando el control
+- Una copia del catálogo de la réplica del control
+- El identificador del servidor, por ejemplo MediaProvider-2
+= Por eso control y render pueden acabar en réplicas distintas: cada uno pregunta al registry la primera vez que invoca.
+x Un proxy no pasa a contener los endpoints por haberse resuelto en un cliente. bind solo lleva el proxy.
+
+@ e7 2
+? Ejercicio 7: ¿por qué todas las réplicas usan la misma identidad «mediaProvider»?
++ Porque el proxy replicado lleva una sola identidad
+- Porque IceGrid no permite identidades distintas en un nodo
+- Porque así comparten los flujos que tienen abiertos
+- Porque la plantilla no admite propiedades por instancia
+= Si cada réplica usara la suya, solo funcionaría con la que la tuviera; las demás responderían ObjectNotExistException.
+x La identidad común no comparte estado: cada proceso tiene su memoria. Y la plantilla sí permite variar propiedades con parámetros.
+
+@ e7 2
+? Ejercicio 7: ¿qué operaciones del provider puede atender cualquier réplica sin importar lo anterior?
++ Las de MusicLibrary, si el contenido es el mismo
+- Las de StreamManager, porque son idempotentes
+- Todas, porque las réplicas comparten identidad
+- Ninguna, porque el provider tiene estado
+= Listar y consultar pistas no depende de invocaciones previas. En cambio, get_chunk() solo funciona en la réplica donde se hizo open_stream().
+x get_chunk() no es idempotente, y el flujo vive en la memoria de una réplica. Que haya una parte con estado no afecta a la otra.
+
+@ e7 2
+? Ejercicio 7: el streaming funciona aunque las réplicas no compartan los flujos. ¿A qué lo atribuye el enunciado?
++ Al runtime de Ice, no al diseño de la aplicación
+- A que el provider copia cada flujo a las demás
+- A que round-robin siempre da la misma réplica
+- A que el render está en el mismo nodo que su réplica
+= El resultado del locator queda en caché y el proxy reutiliza su conexión, así que el render sigue en la misma réplica mientras esa conexión viva.
+x Las réplicas no se comunican. round-robin hace lo contrario, repartir, y la ubicación del render no influye.
+
+@ e7 3
+? Ejercicio 7: se desactivan la caché del locator y la de conexión solo en el proxy del control. ¿Afecta al render?
++ No: son ajustes locales del proxy del control
+- Sí: viajan con el proxy al invocar bind
+- Sí: el registry los aplica a todo el grupo
+- No, pero porque el render no usa el locator
+= Las propiedades configuran cómo usa ese proxy el proceso del control. El que recibe el render trabaja con sus valores por defecto.
+x Si el render se comportara igual, get_chunk() podría llegar a otra réplica sin flujo abierto, que es lo que pide razonar el enunciado. El render sí usa el locator.

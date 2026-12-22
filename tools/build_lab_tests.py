@@ -8,6 +8,9 @@ correcta no sea casi siempre la más larga (un truco para acertar sin saber).
 Además enlaza cada pregunta («a»: página y título) con el apartado de los apuntes del
 laboratorio que la explica (tools/lab_apuntes.py) y le adjunta el código que la responde
 («c»: fragmentos de tools/lab_fragmentos.json y sus líneas destacadas).
+
+Detrás de las de cada banco se añaden las preguntas basadas en los enunciados
+(tools/lab_enunciados.py). Esas no llevan código, sino «s»: documento y página del enunciado.
 """
 import json
 import sys
@@ -15,6 +18,7 @@ from pathlib import Path
 
 import lab_apuntes
 import lab_codigo
+import lab_enunciados
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "lab_tests"
@@ -94,7 +98,7 @@ def attach_code(bank, stored, used):
             lines = stored[key]["t"].split("\n")
             used[key] = stored[key]
             code.append([key, [n for n in marked if lines[n - first]]])
-        if not code:
+        if not code and not q.get("s"):
             errors.append(f"P{i}: sin fragmento de código")
         result.append(code)
     return result, errors
@@ -108,7 +112,10 @@ def main():
     notes, link = lab_apuntes.build()
     for fname, section, per_exam in TESTS:
         bank = json.loads((SRC / fname).read_text(encoding="utf-8"))
+        statement = lab_enunciados.of_bank(fname.removesuffix(".json"))
+        bank["questions"] += statement
         errors, ratio = check(bank, per_exam)
+        errors += [f"enunciados: {e}" for e in check({"questions": statement}, per_exam)[0]]
         code, code_errors = attach_code(bank, stored, used)
         errors += code_errors
         print(f"{bank['id']}: {len(bank['questions'])} preguntas, correcta = más larga en "
@@ -119,6 +126,7 @@ def main():
         questions = [
             {"id": f"{bank['id']}-{i:02d}", "q": q["q"], "o": q["o"], "e": q["e"],
              "a": link(fname, q.get("ex"), q), "c": code[i - 1],
+             **({"s": q["s"]} if "s" in q else {}),
              **({"g": str(q["ex"])} if "ex" in q else {})}
             for i, q in enumerate(bank["questions"], 1)
         ]
@@ -158,7 +166,7 @@ def main():
             })
     if not ok:
         sys.exit(1)
-    OUT.write_text(json.dumps({"notes": notes, "code": used, "tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps({"notes": notes, "statements": lab_enunciados.decks(), "code": used, "tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("escrito", OUT.relative_to(ROOT))
 
 

@@ -1,0 +1,2176 @@
+{
+ "topics": [
+  {
+   "id": "t5",
+   "title": "El tiempo"
+  },
+  {
+   "id": "t6",
+   "title": "Estados globales"
+  },
+  {
+   "id": "t7",
+   "title": "Exclusión mutua"
+  },
+  {
+   "id": "t8",
+   "title": "Elecciones"
+  },
+  {
+   "id": "t9",
+   "title": "Grupos y consenso"
+  },
+  {
+   "id": "t10",
+   "title": "Replicación"
+  }
+ ],
+ "questions": [
+  {
+   "id": "ssdd-2526-p2::q5",
+   "t": "t5",
+   "q": "Si hablamos de diferencias instantáneas de un reloj ¿a qué concepto nos estamos refiriendo?",
+   "o": [
+    "Sesgo",
+    "Resolución",
+    "Deriva",
+    "Condición de monotonicidad"
+   ],
+   "e": "La diferencia instantánea entre relojes es el sesgo (skew). La deriva es la velocidad con que cambia, y la resolución es el periodo entre incrementos.",
+   "p": 4,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2x::q9",
+   "t": "t5",
+   "q": "En un sistema distribuido ¿cuál de las siguientes afirmaciones es la correcta?",
+   "o": [
+    "El drift es la variación sistemática en la frecuencia de un reloj respecto a una referencia",
+    "El skew es la variación aleatoria en la frecuencia del reloj debido al ruido eléctrico",
+    "El jitter es la diferencia instantánea entre el tiempo marcado por un reloj y una referencia",
+    "El skew es un fenómeno acumulativo debido al desgaste de cuarzo del cristal"
+   ],
+   "e": "La deriva (drift) es la variación sistemática de la frecuencia de un reloj respecto a una referencia. El sesgo (skew) es la diferencia instantánea entre relojes, y el jitter, la variación aleatoria.",
+   "p": 4,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2324-p2x::q16",
+   "t": "t5",
+   "q": "¿Qué son los relojes lógicos en sistemas distribuidos?",
+   "o": [
+    "Esquemas para ordenar eventos",
+    "Métodos para medir el tiempo real en cada nodo",
+    "Relojes físicos que se sincronizan con precisión",
+    "Dispositivos de hardware para mantener la hora actual"
+   ],
+   "e": "Los relojes lógicos, como los de Lamport, no miden tiempo real: asignan marcas que permiten ordenar eventos según la relación de causalidad.",
+   "p": 9,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q17",
+   "t": "t5",
+   "q": "¿Cuál es el propósito de los relojes vectoriales?",
+   "o": [
+    "Capturar las dependencias causales entre eventos",
+    "Reducir el tiempo de procesamiento en cada nodo",
+    "Sincronizar relojes físicos entre nodos",
+    "Proporcionar una GUI para la gestión del tiempo"
+   ],
+   "e": "Los relojes vectoriales capturan la causalidad: comparando vectores se sabe si un evento precede a otro o si son concurrentes, a diferencia de Lamport.",
+   "p": 12,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q18",
+   "t": "t5",
+   "q": "¿Qué problema intenta resolver NTP?",
+   "o": [
+    "La sincronización de relojes entre nodos en una red",
+    "La comunicación segura entre nodos",
+    "La recuperación de datos después de una falla del sistema",
+    "La distribución de la carga de trabajo en un SD"
+   ],
+   "e": "NTP sincroniza relojes de nodos en red con UTC. No tiene relación con seguridad, recuperación ni reparto de carga.",
+   "p": 7,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q20",
+   "t": "t5",
+   "q": "¿Cuál es una limitación de usar relojes físicos en sistemas distribuidos?",
+   "o": [
+    "Pueden llevar a inconsistencias debido a su resolución",
+    "Son difíciles de implementar",
+    "Consumen demasiados recursos",
+    "No se pueden sincronizar en redes locales"
+   ],
+   "e": "Con una resolución limitada y deriva entre máquinas, dos eventos pueden recibir marcas iguales o invertidas respecto al orden real, llevando a inconsistencias.",
+   "p": 3,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2122-p2::q6",
+   "t": "t5",
+   "q": "¿Cuál es una interpretación correcta del concepto de «causalidad potencial»?",
+   "o": [
+    "Si un evento es un efecto, su causa le precede en la historia de eventos",
+    "Si un evento tiene la capacidad de causar otro, deberá considerarse posterior",
+    "Dos eventos en distintos nodos nunca tienen relación de orden",
+    "Define ambos componentes de los relojes lógicos de orden total"
+   ],
+   "e": "La causalidad potencial (happened-before) implica que, si un evento es efecto de otro, la causa le precede en la historia del sistema.",
+   "p": 8,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2::q10",
+   "t": "t5",
+   "q": "¿Cuál es la relación que existe entre el reloj físico y el lógico en un mismo computador?",
+   "o": [
+    "No existe ninguna relación entre ambos relojes",
+    "El reloj lógico tiene aproximadamente la mitad de deriva que el físico",
+    "El reloj lógico es mucho más preciso porque puede interpolar valores entre dos ticks del reloj físico",
+    "Al reloj lógico se le aplica una restricción sobre el máximo valor de sesgo"
+   ],
+   "e": "Un reloj lógico es un contador de eventos, sin relación con el oscilador físico: no mide tiempo, solo ordena.",
+   "p": 9,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2x::q6",
+   "t": "t5",
+   "q": "¿Qué trata de acotar el cálculo que se aplica en el algoritmo de Cristian?",
+   "o": [
+    "El error causado por la latencia de la red",
+    "El error causado por un ancho de banda asimétrico",
+    "La cantidad de mensajes necesarios para la sincronización de un grupo",
+    "El número de nodos que forma parte del grupo de réplicas"
+   ],
+   "e": "Cristian estima la latencia como RTT/2 para corregir la hora recibida. Su cálculo acota el error debido a ese retardo de red.",
+   "p": 6,
+   "x": "Prueba 2 · Extraordinaria · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2x::q10",
+   "t": "t5",
+   "q": "Marca la afirmación FALSA en relación a los relojes software:",
+   "o": [
+    "Su valor se determina a partir de un reloj lógico",
+    "Su valor se obtiene a partir de un dispositivo hardware local",
+    "Dos relojes software sin relación pueden tener el mismo valor",
+    "Se aplican procedimientos específicos para asegurar que no se producen saltos"
+   ],
+   "e": "El reloj software se obtiene de un dispositivo hardware local (físico). Un reloj lógico es un contador de eventos, sin relación con este.",
+   "p": 3,
+   "x": "Prueba 2 · Extraordinaria · 2021/22"
+  },
+  {
+   "id": "ssdd-2021-p2x::q19",
+   "t": "t5",
+   "q": "Cuando se aplica un algoritmo de sincronización externa a un grupo de procesos en una LAN...",
+   "o": [
+    "Todas las afirmaciones son falsas",
+    "Es determinante la latencia entre los procesos del grupo",
+    "El ancho de banda hacia el servidor delimita la precisión",
+    "El error es mayor conforme crece el número de procesos del grupo"
+   ],
+   "e": "En sincronización externa, cada proceso se ajusta a un servidor por su cuenta: importa la latencia hacia el servidor, no entre procesos ni su número ni el ancho de banda.",
+   "p": 6,
+   "x": "Prueba 2 · Extraordinaria · 2020/21"
+  },
+  {
+   "id": "ssdd-1920-p2::q15",
+   "t": "t5",
+   "q": "¿Por qué el algoritmo de Berkeley proporciona sincronización interna?",
+   "o": [
+    "Ninguna de las marcas temporales es considerada como referencia",
+    "Solo funciona en redes de área local",
+    "Puede proporcionar también sincronización externa",
+    "El servidor central no tiene acceso a servidores fuera de la red"
+   ],
+   "e": "Se promedian los relojes del grupo entre sí sin usar ninguno como referencia ni fuente externa. Por eso quedan sincronizados solo entre ellos: es interna.",
+   "p": 7,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q6",
+   "t": "t5",
+   "q": "¿Cuál de los siguientes algoritmos no es útil para sincronizar tiempo físico:?",
+   "o": [
+    "Lamport",
+    "Cristian",
+    "Berkeley",
+    "Todos los algoritmos valen"
+   ],
+   "e": "Lamport define relojes lógicos, que ordenan eventos sin medir tiempo real. Cristian y Berkeley sí sincronizan relojes físicos.",
+   "p": 6,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2::q7",
+   "t": "t5",
+   "q": "¿Por qué sincronización externa implica sincronización interna?",
+   "o": [
+    "Si los nodos utilizan la misma referencia de tiempo, estarán también sincronizados entre sí",
+    "Nodos con el mismo tipo de reloj físico tendrán la misma deriva",
+    "Nodos con el mismo tipo de reloj lógico tendrán el mismo sesgo"
+   ],
+   "e": "Si todos están cerca de la misma referencia, también lo están entre sí, con el doble de la cota como máximo. Lo contrario no es cierto.",
+   "p": 6,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q8",
+   "t": "t5",
+   "q": "¿Qué es el reloj software C(t)?",
+   "o": [
+    "Una interpretación que el sistema operativo hace del reloj hardware",
+    "Un reloj físico gestionado por cada proceso",
+    "Un identificador de proceso monótono creciente"
+   ],
+   "e": "El reloj software es el valor que el SO calcula a partir de los ticks del reloj hardware: C(t) es una interpretación suya, no otro reloj físico.",
+   "p": 3,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q9",
+   "t": "t5",
+   "q": "¿Qué algoritmo se suele utilizar para sincronizar relojes lógicos?",
+   "o": [
+    "No se sincronizan",
+    "Servidor central",
+    "Cristian"
+   ],
+   "e": "Los relojes lógicos no se sincronizan: ordenan eventos actualizándose con cada mensaje. Cristian es para relojes físicos.",
+   "p": 9,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q10",
+   "t": "t5",
+   "q": "¿Qué efecto influye más en el error cometido en una sincronización con el algoritmo de Cristian?",
+   "o": [
+    "La carga de la red",
+    "La frecuencia del procesador del servidor",
+    "El ancho de banda del enlace"
+   ],
+   "e": "El error de Cristian depende del RTT y de su asimetría, y la carga de la red es la que más lo hace variar. El ancho de banda o la CPU del servidor influyen mucho menos.",
+   "p": 6,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q11",
+   "t": "t5",
+   "q": "El algoritmo de Berkeley es para:",
+   "o": [
+    "Sincronización interna de relojes físicos",
+    "Sincronización externa de relojes lógicos",
+    "Sincronización externa de relojes físicos"
+   ],
+   "e": "Berkeley sincroniza un grupo entre sí, con un coordinador que promedia los relojes físicos, sin una fuente externa. Eso es sincronización interna.",
+   "p": 7,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q12",
+   "t": "t5",
+   "q": "¿Qué característica ofrecen los relojes vectoriales?",
+   "o": [
+    "Representan causalidad potencial",
+    "Evitan cortes inconsistentes",
+    "Reducen la sobrecarga de sincronización"
+   ],
+   "e": "Con relojes vectoriales, a → b si y solo si RV(a) < RV(b), y así representan la causalidad potencial, a diferencia de Lamport.",
+   "p": 12,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-p2::q12",
+   "t": "t5",
+   "q": "Marca la afirmación correcta en relación a los relojes vectoriales:",
+   "o": [
+    "El reloj tiene un componente por cada proceso del grupo",
+    "Cada vector incluye el identificador del propio proceso como enésimo componente",
+    "Todos los valores del vector local se actualizan al recibir un mensaje de otro proceso del grupo"
+   ],
+   "e": "Un reloj vectorial tiene una componente por proceso del grupo, y cada una cuenta los eventos conocidos de ese proceso. Al recibir, se toma el máximo por componente y solo se incrementa la propia.",
+   "p": 12,
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-1415-p2::q6",
+   "t": "t5",
+   "q": "Marca la afirmación correcta respecto al «sesgo» y la «deriva»:",
+   "o": [
+    "El sesgo es la diferencia entre dos relojes físicos mientras que la deriva es la velocidad de cambio",
+    "El sesgo es la velocidad con la que cambia un reloj atómico con una deriva establecida",
+    "El sesgo indica la diferencia entre dos relojes físicos mientras que la deriva lo indica entre dos relojes lógicos",
+    "El sesgo es la diferencia entre la deriva y el reloj cuántico universal de referencia"
+   ],
+   "e": "El sesgo es la diferencia instantánea entre dos relojes, mientras que la deriva es la velocidad con la que cambia esa diferencia con respecto a la referencia.",
+   "p": 4,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1415-p2::q9",
+   "t": "t5",
+   "q": "¿Cuál de las siguientes afirmaciones encaja mejor con el concepto de reloj lógico?",
+   "o": [
+    "Un valor que tiene valores crecientes en eventos sucesivos",
+    "El conjunto de los identificadores de todos los procesos de un grupo en un instante fijo",
+    "El valor de un oscilador de cuarzo con error conocido y precisión variable"
+   ],
+   "e": "Un reloj lógico es un contador que aumenta con cada evento y permite ordenarlos. No mide tiempo físico.",
+   "p": 9,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-2223-p2x::q11",
+   "t": "t6",
+   "q": "Un diagrama de estados globales consistentes tiene dos propiedades fundamentales ¿cuál de las siguientes NO es una de ellas?",
+   "o": [
+    "En un estado, haber almacenado recepción de mensajes, pero no su envío",
+    "El estado almacenado es alcanzable desde el estado inicial",
+    "El estado final es alcanzable desde el estado almacenado"
+   ],
+   "e": "Registrar una recepción sin su envío es precisamente lo que hace inconsistente un estado. No es una propiedad, sino lo que se quiere evitar.",
+   "p": 19,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2122-p2::q8",
+   "t": "t6",
+   "q": "Señale qué afirmación es correcta para el concepto de corte consistente:",
+   "o": [
+    "Al corte consistente le pueden faltar efectos, pero no causas",
+    "Al corte consistente es suficiente con incluir las causas e ignorar cualquier efecto",
+    "Un corte consistente siempre tiene la causa y su efecto incluido",
+    "Al corte consistente le pueden faltar causas, pero no efectos"
+   ],
+   "e": "Un corte consistente puede incluir una causa sin su efecto (mensaje en tránsito), pero nunca un efecto sin su causa.",
+   "p": 15,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2x::q9",
+   "t": "t6",
+   "q": "¿Por qué la detección de terminación de un algoritmo distribuido requiere determinar el estado global?",
+   "o": [
+    "Una invocación en tránsito podría implicar que el algoritmo continúa",
+    "Los procesos involucrados podrían estar des-sincronizados",
+    "No se requiere cuando el algoritmo distribuido es asíncrono",
+    "Es necesario determinar el orden causal de todos los mensajes involucrados"
+   ],
+   "e": "Aunque todos los procesos estén inactivos, un mensaje en tránsito puede reactivar a uno. Solo un estado global, con canales incluidos, permite afirmar que terminó.",
+   "p": 15,
+   "x": "Prueba 2 · Extraordinaria · 2021/22"
+  },
+  {
+   "id": "ssdd-1920-p2::q19",
+   "t": "t6",
+   "q": "¿Por qué un recolector de basura distribuido necesita averiguar el estado global del sistema?",
+   "o": [
+    "Las referencias existentes a un objeto podrían estar contenidas solo en mensajes en tránsito",
+    "Es necesario averiguar el momento exacto en el que todos los procesos han salido de la sección crítica distribuida",
+    "No se requiere disponer del estado global para implementar un recolector de basura distribuido",
+    "Formalmente no es posible implementar recolección de basura distribuida"
+   ],
+   "e": "Una referencia a un objeto puede estar solo en un mensaje en tránsito. Sin examinar los canales, se podría borrar un objeto que todavía es necesario.",
+   "p": 15,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q23",
+   "t": "t6",
+   "q": "¿Por qué el algoritmo de la instantánea (snapshot) incluye el registro de los mensajes recibidos (obviando la marca) cuando se captura el estado local de cada proceso?",
+   "o": [
+    "El contenido de los mensajes tiene el potencial de cambiar el estado local de proceso receptor",
+    "Falso. Se guarda el contenido de los canales, pero se descartan los mensajes como estado local",
+    "Falso. El algoritmo solo considera las variables internas del proceso entre la marca original y la final",
+    "El instante en el que llegan los mensajes determina el orden en el que se hace la captura del estado local"
+   ],
+   "e": "Un mensaje recibido puede cambiar el estado del receptor. Por eso debe quedar en el estado local o en el del canal; si no, la instantánea no sería coherente.",
+   "p": 16,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2x::q5",
+   "t": "t6",
+   "q": "¿Cuál de las siguientes no es una aplicación del algoritmo de Chandy-Lamport?",
+   "o": [
+    "Detección de eventos concurrentes",
+    "Recolección de basura",
+    "Detección de interbloqueos",
+    "Detección de terminación de un proceso"
+   ],
+   "e": "Chandy-Lamport captura un estado global, útil para predicados estables como basura, interbloqueo o terminación. Saber si dos eventos son concurrentes se resuelve con relojes vectoriales.",
+   "p": 16,
+   "x": "Prueba 2 · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-p2::q11",
+   "t": "t6",
+   "q": "Completa la frase con la afirmación correcta respecto a los cortes consistentes: «Dado un conjunto de parejas de eventos causa-efecto...»",
+   "o": [
+    "Si el corte incluye la consecuencia, debe incluir también la causa",
+    "Si el corte incluye la causa, debe incluir también la consecuencia",
+    "Si la consecuencia precede a un tercer evento, debe incluirlo también si es un mensaje saliente",
+    "El corte debe incluir obligatoriamente todas las causas, pero ninguna de las consecuencias"
+   ],
+   "e": "En un corte consistente no puede aparecer un efecto sin su causa: si incluye una recepción, debe incluir el envío. A la inversa no hace falta: el mensaje puede estar en tránsito.",
+   "p": 15,
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-1415-p2::q7",
+   "t": "t6",
+   "q": "¿Qué es un «corte consistente»?",
+   "o": [
+    "Es una secuencia de eventos tal que para cada evento se incluye también su evento causante",
+    "Un estado ideal que solo es posible obtener en un sistema distribuido síncrono",
+    "Una marca de tiempo que se transmite con multicast a todos los objetos para almacenar su estado",
+    "Es una agregación de todos los estados globales registrados por un servidor síncrono centralizado"
+   ],
+   "e": "Un corte es consistente si, por cada evento incluido, también incluye los eventos que lo causaron, como el envío de un mensaje recibido.",
+   "p": 15,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-2526-p2::q12",
+   "t": "t7",
+   "q": "¿Cuál es el requisito de safety (seguridad) en los algoritmos de exclusión mutua distribuida?",
+   "o": [
+    "Que, como máximo, un solo proceso pueda estar ejecutando en la sección crítica a la vez",
+    "Que las solicitudes para entrar y salir de la sección crítica eventualmente tengan éxito",
+    "Que las entradas a la sección crítica se concedan en el orden en que fueron solicitadas",
+    "Que todos los procesos tengan la oportunidad de solicitar acceso a la sección crítica"
+   ],
+   "e": "Safety significa que nunca ocurra nada malo: como máximo, un proceso en la sección crítica. Que las peticiones acaben teniendo éxito es liveness.",
+   "p": 22,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q18",
+   "t": "t7",
+   "q": "En un algoritmo basado en anillo, cuando un proceso recibe el token, pero no desea entrar en la sección crítica (SC) ¿Qué acción debe realizar?",
+   "o": [
+    "Pasar el token al siguiente proceso",
+    "Destruir el token porque el algoritmo ha fallado",
+    "Retener el token hasta que deba acceder a la SC",
+    "Informar al coordinador para que envíe el token a otro"
+   ],
+   "e": "El anillo funciona solo si el testigo sigue circulando: si no lo necesita, el proceso lo pasa de inmediato al siguiente. Retenerlo bloquearía a los demás.",
+   "p": 24,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q25",
+   "t": "t7",
+   "q": "Indique el tipo de problema que le ayuda a resolver el algoritmo de Ricart y Agrawala",
+   "o": [
+    "Exclusión mutua",
+    "Elección de coordinador",
+    "Consenso",
+    "Sincronización de eventos"
+   ],
+   "e": "Ricart y Agrawala resuelve exclusión mutua: un proceso entra en la sección crítica solo tras recibir el permiso de todos.",
+   "p": 25,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2x::q16",
+   "t": "t7",
+   "q": "¿A qué se refiere la propiedad «liveness» cuando se aplica a un algoritmo de exclusión mutua distribuida?",
+   "o": [
+    "Asegura que no habrá inanición o deadlock",
+    "Asegura que solo un proceso podrán entrar en la CS",
+    "Asegura que los procesos obtendrán acceso a la CS en el mismo orden que lo pidieron",
+    "Asegura que la CS fue liberada antes de otorgar permiso a otro proceso"
+   ],
+   "e": "Liveness significa que toda petición acaba teniendo éxito, sin interbloqueo ni inanición. Que solo uno entre es safety, y conceder por orden es ordering.",
+   "p": 22,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2223-p2::q11",
+   "t": "t7",
+   "q": "Desde el punto de vista de un sistema distribuido con alta escalabilidad tolerante a fallos, ¿cuál es el aspecto más débil del algoritmo de exclusión mutua con servidor central?",
+   "o": [
+    "El servidor representa un cuello de botella",
+    "Limitaciones en el tamaño de la cola de peticiones",
+    "En entornos de alta escalabilidad no proporciona liveness",
+    "En entornos de alta escalabilidad, el alto número de mensajes para entrar y salir de la sección crítica"
+   ],
+   "e": "Con servidor central, todas las peticiones de entrada a la sección crítica pasan por él, y usa pocos mensajes. Al crecer el sistema, su problema es el cuello de botella.",
+   "p": 39,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2::q15",
+   "t": "t7",
+   "q": "Siendo N el número de procesos, ¿cuál es el número de mensajes que se utiliza el algoritmo de Ricart y Agrawala para entrar (sin considerar la salida de ningún proceso) en la sección crítica?",
+   "o": [
+    "2*(N-1)",
+    "N mensajes",
+    "2 mensajes",
+    "2*sqrt(N)"
+   ],
+   "e": "El proceso envía N−1 peticiones y espera N−1 respuestas. En total, 2(N−1) mensajes sin multicast.",
+   "p": 25,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2x::q15",
+   "t": "t7",
+   "q": "Si ejecutamos el algoritmo de Ricart y Agrawala en una red que soporta multicast, la cantidad de mensajes para acceder a la sección crítica...",
+   "o": [
+    "disminuye",
+    "aumenta",
+    "no varía",
+    "depende de qué proceso ostenta el testigo"
+   ],
+   "e": "Sin multicast, se envían N−1 peticiones individuales. Con multicast basta uno y N−1 respuestas: en total pasa de 2(N−1) a N.",
+   "p": 25,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2x::q17",
+   "t": "t7",
+   "q": "El algoritmo de Ricart and Agrawala se basa en:",
+   "o": [
+    "Relojes lógicos y soporte multicast",
+    "La necesidad de elegir un nuevo coordinador",
+    "El paso continuo de un testigo",
+    "La creación de subconjuntos de voto"
+   ],
+   "e": "Un proceso difunde su petición con marca de Lamport a todos, y entra cuando todos responden. Las marcas deciden prioridades, sin testigo ni subconjuntos.",
+   "p": 25,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-1920-p2x::q16",
+   "t": "t7",
+   "q": "¿Qué algoritmo de exclusión mutua distribuido te garantiza el orden en el acceso al recurso compartido?:",
+   "o": [
+    "Ricart y Agrawala",
+    "Exclusión mutua centralizada",
+    "Anillo",
+    "Todos"
+   ],
+   "e": "Ricart y Agrawala usa marcas de Lamport, y así concede según el orden de las peticiones. El anillo sigue el orden físico del anillo, y el centralizado, el orden de llegada.",
+   "p": 25,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-2122-p2::q13",
+   "t": "t7",
+   "q": "Determine el tipo de problema que le ayuda a resolver el algoritmo de anillo:",
+   "o": [
+    "Depende, hay dos algoritmos «de anillo»: uno de exclusión mutua y otro para elección de coordinador",
+    "Consenso",
+    "Multidifusión",
+    "Consistencia interactiva"
+   ],
+   "e": "«Anillo» es ambiguo: existe uno de exclusión mutua, con testigo, y otro de elección de coordinador (Chang y Roberts).",
+   "p": 30,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2021-p2::q13",
+   "t": "t7",
+   "q": "¿Que indica la propiedad liveness en los algoritmos de exclusión mutua distribuida?",
+   "o": [
+    "Cualquier proceso que solicite acceso al recurso lo obtendrá en algún momento",
+    "Si hay un proceso utilizando el recurso, ningún otro proceso puede obtener acceso",
+    "Cualquier proceso correcto (vivo) tiene permiso para solicitar acceso al recurso",
+    "Todos los procesos de un grupo dado tienen permiso para acceder a todos los recursos del grupo"
+   ],
+   "e": "Liveness: toda petición acaba teniendo éxito, sin interbloqueo ni inanición. Que solo uno use el recurso es seguridad (safety).",
+   "p": 22,
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2021-p2x::q1",
+   "t": "t7",
+   "q": "Una sección crítica es:",
+   "o": [
+    "Un fragmento de código cuyo acceso concurrente por los procesos puede provocar condiciones de carrera",
+    "Un fragmento de código cuyo acceso concurrente por los procesos puede provocar problemas de seguridad",
+    "Un proceso cuya ejecución concurrente con otros procesos del sistema puede provocar resultados erróneos",
+    "Un subconjunto de procesos cuya ejecución concurrente debe evitarse para mantener la consistencia del sistema"
+   ],
+   "e": "Una sección crítica es un fragmento de código cuyo acceso concurrente da lugar a condiciones de carrera. Es código, no un proceso, y el problema no es de seguridad.",
+   "p": 22,
+   "x": "Prueba 2 · Extraordinaria · 2020/21"
+  },
+  {
+   "id": "ssdd-1920-p2x::q7",
+   "t": "t7",
+   "q": "En un proceso que forma parte de un algoritmo distribuido:",
+   "o": [
+    "Toma las decisiones sólo en base a la información local",
+    "Es más simple que un algoritmo centralizado",
+    "Se ejecuta en una red de área local",
+    "Usa direcciones IP privadas"
+   ],
+   "e": "En un algoritmo distribuido cada proceso solo conoce su estado y los mensajes recibidos, porque no hay visión global. Por eso decide con información local.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q17",
+   "t": "t7",
+   "q": "¿Qué combinación de propiedades debe cumplir como mínimo un algoritmo de exclusión mutua distribuido para ser usable?:",
+   "o": [
+    "Seguridad y liveness",
+    "Seguridad y orden",
+    "Liveness y orden",
+    "Seguridad, liveness y orden"
+   ],
+   "e": "Seguridad y liveness son imprescindibles: como máximo uno dentro, y toda petición acaba teniendo éxito. El orden es deseable, pero opcional.",
+   "p": 22,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q19",
+   "t": "t7",
+   "q": "Tenemos un sistema distribuido, queremos probar la eficiencia en obtener acceso a la sección crítica. Si no hay ningún proceso en la sección crítica y teniendo en cuenta el número de mensajes exclusivamente, en la situación óptima en cada algoritmo, ¿qué algoritmo emplea menos mensajes en entrar en la sección crítica?:",
+   "o": [
+    "Anillo con testigo",
+    "Centralizado",
+    "Ricart y Agrawala",
+    "Cristian"
+   ],
+   "e": "En el mejor caso, el proceso ya tiene el testigo y entra sin enviar ningún mensaje. El centralizado siempre necesita petición y concesión. Cristian ni siquiera es de exclusión mutua.",
+   "p": 24,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q20",
+   "t": "t7",
+   "q": "El algoritmo de Maekawa surge con la idea de",
+   "o": [
+    "Evitar tener que buscar el consentimiento de todos los procesos del sistema distribuido en el algoritmo de Ricart y Agrawala",
+    "Proporcionar orden al algoritmo de Ricart y Agrawala",
+    "Evitar tener que buscar el consentimiento de todos los procesos del sistema distribuido en el algoritmo del anillo",
+    "Proporcionar orden al algoritmo del anillo"
+   ],
+   "e": "Ricart y Agrawala pide permiso a todos. Maekawa demuestra que basta con un subconjunto solapado, lo que reduce mensajes.",
+   "p": 26,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q25",
+   "t": "t7",
+   "q": "¿Cuál de los siguientes motivos haría inviable el algoritmo de anillo para exclusión mutua?",
+   "o": [
+    "Comunicaciones no fiables",
+    "Latencia variable en la red de comunicaciones",
+    "Número creciente de procesos"
+   ],
+   "e": "El anillo depende de que el testigo circule. Si la comunicación no es fiable, el testigo se puede perder y el algoritmo se detiene.",
+   "p": 24,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2::q15",
+   "t": "t7",
+   "q": "¿Cúal de los siguientes algoritmos consume ancho de banda incluso cuando no se usa?",
+   "o": [
+    "Anillo",
+    "Servidor central",
+    "Ricart y Agrawala"
+   ],
+   "e": "En el anillo, el testigo circula de forma continua aunque nadie quiera entrar en la sección crítica. Por eso consume ancho de banda aunque no se use.",
+   "p": 24,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q20",
+   "t": "t8",
+   "q": "¿Qué implica el requisito pervivencia (liveness) en los algoritmos de elección de coordinador?",
+   "o": [
+    "Si al terminar el algoritmo queda algún proceso vivo, habrá un coordinador",
+    "Todos los procesos presentes al comienzo del algoritmo estarán vivos al terminar",
+    "Ese requisito no se aplica a los algoritmos de elección"
+   ],
+   "e": "Liveness significa que el algoritmo progresa y termina con un resultado: si queda algún proceso vivo, habrá coordinador.",
+   "p": 29,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q24",
+   "t": "t8",
+   "q": "¿Qué eligen realmente los algoritmos de elección de coordinador?",
+   "o": [
+    "Cualquier proceso que deba tomar un rol especial",
+    "Servidores de exclusión mutua",
+    "Servidores fallback",
+    "Coordinadores de zona"
+   ],
+   "e": "Aunque se les llame «de coordinador», sirven para elegir un proceso para cualquier rol especial, no solo uno concreto.",
+   "p": 29,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2::q13",
+   "t": "t8",
+   "q": "¿Qué indica una propiedad de pervivencia (liveness) en los algoritmos de elección?",
+   "o": [
+    "Todos los procesos acordarán una elección o abortarán",
+    "La petición para entrar en una sección crítica eventualmente sucederá",
+    "Un algoritmo de elección terminará cuando hayan votado n/2+1 procesos, sin importar si el resto de procesos ha efectuado su voto",
+    "Cada proceso participante o ha entrado en la sección crítica o ha elegido al proceso P que debe entrar en dicha sección"
+   ],
+   "e": "Liveness significa que el algoritmo progresa y termina: todos deciden un resultado. Lo de entrar en la sección crítica es propio de la exclusión mutua.",
+   "p": 29,
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-2324-p2::q10",
+   "t": "t8",
+   "q": "¿Cuál de las siguientes explica mejor la función y la relevancia del algoritmo de elección de líder/coordinador en sistemas distribuidos, destacando cómo aborda la coordinación de operaciones críticas y asegura la consistencia en la toma de decisiones?",
+   "o": [
+    "Al seleccionar un nodo como líder, el algoritmo facilita la coordinación al centralizar la toma de decisiones, crucial para operaciones críticas y la consistencia del sistema",
+    "La elección de líder no es esencial para la coordinación en sistemas distribuidos, ya que introduce complejidad innecesaria",
+    "El algoritmo de elección de líder garantiza la exclusión mutua en sistemas distribuidos, minimizando la necesidad de coordinación",
+    "La elección de líder solo es relevante en entornos de baja concurrencia"
+   ],
+   "e": "Elegir un líder centraliza decisiones en un nodo y simplifica la coordinación. Si cae, se elige otro. La exclusión mutua es otro problema distinto.",
+   "p": 29,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q19",
+   "t": "t8",
+   "q": "¿Cuál es el propósito del «algoritmo del abusón»?",
+   "o": [
+    "Elegir un proceso para realizar una tarea específica",
+    "Sincronizar los relojes físicos de todos los nodos en una red",
+    "Asegurar la integridad y seguridad de los datos transmitidos",
+    "Ordenar eventos en ausencia de sincronización de reloj físico"
+   ],
+   "e": "El abusón (bully) es un algoritmo de elección de líder: elige al proceso activo de mayor identificador para que realice una tarea, como coordinar.",
+   "p": 31,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2223-p2::q18",
+   "t": "t8",
+   "q": "¿Qué características del sistema distribuido tiene en consideración el algoritmo de García-Molina no existe en el algoritmo de Chang y Roberts?",
+   "o": [
+    "Tolerancia a fallos en los procesos",
+    "El tamaño del sistema distribuido",
+    "El identificador de cada proceso es desconocido para los demás procesos",
+    "Todas las anteriores son correctas"
+   ],
+   "e": "García-Molina (abusón) está diseñado para que los procesos fallen en cualquier momento y se recupere la coordinación eligiendo a otro. El anillo básico no tolera esos fallos.",
+   "p": 30,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2122-p2::q12",
+   "t": "t8",
+   "q": "Determine el tipo de problema específico que le ayuda a resolver el algoritmo de Chang y Roberts:",
+   "o": [
+    "Elección de coordinador",
+    "Consenso",
+    "Acuerdo",
+    "Exclusión mutua"
+   ],
+   "e": "Chang y Roberts es un algoritmo de elección en anillo: los mensajes circulan hasta que se identifica al proceso de mayor identificador.",
+   "p": 30,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2021-p2::q14",
+   "t": "t8",
+   "q": "Respecto a su eficiencia ¿cuál es la diferencia principal entre los algoritmos de anillo para exclusión mutua y para elección?",
+   "o": [
+    "El de elección solo consume recursos cuando un proceso lo dispara, el de exclusión mutua los consume constantemente",
+    "El algoritmo de elección requiere menos mensajes",
+    "El algoritmo de exclusión mutua requiere menos mensajes",
+    "El de exclusión mutua solo consume recursos cuando un proceso lo dispara, el de elección los consume constantemente"
+   ],
+   "e": "En el anillo de exclusión mutua, el testigo circula siempre. El de elección solo envía mensajes cuando un proceso lo inicia.",
+   "p": 30,
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2526-p2::q13",
+   "t": "t9",
+   "q": "¿Cuál es la relación entre la ordenación causal y la ordenación FIFO en sistemas multicast?",
+   "o": [
+    "La ordenación causal es más amplia y asegura la ordenación FIFO",
+    "La ordenación FIFO es más estricta que la ordenación causal",
+    "La ordenación causal asegura el orden dentro de cada proceso, mientras que la ordenación FIFO asegura el orden entre procesos",
+    "No hay relación entre ambas ordenaciones."
+   ],
+   "e": "Si dos mensajes son del mismo emisor, hay relación causal entre ellos. Por tanto, respetar la causalidad implica respetar el orden FIFO.",
+   "p": 35,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q22",
+   "t": "t9",
+   "q": "¿Qué caracteriza inequívocamente a un error bizantino?",
+   "o": [
+    "Comportamiento aparentemente malicioso",
+    "Errores en las comunicaciones",
+    "Errores en los procesos",
+    "Errores aleatorios en comunicaciones y procesos"
+   ],
+   "e": "Un fallo bizantino es arbitrario: el componente puede actuar como si fuese malicioso, como enviar datos distintos a cada proceso. No se limita a procesos o a comunicaciones.",
+   "p": 37,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2::q17",
+   "t": "t9",
+   "q": "¿Qué característica de las siguientes NO debe cumplir una comunicación multicast fiable?",
+   "o": [
+    "Seguridad (Safety)",
+    "Integridad (Integrity)",
+    "Acuerdo uniforme (Uniform Agreement)",
+    "Validez (Validity)"
+   ],
+   "e": "Multicast fiable se define con integridad, validez y acuerdo. Seguridad no forma parte de esas propiedades.",
+   "p": 34,
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-2324-p2::q6",
+   "t": "t9",
+   "q": "En el diseño de SSDD altamente escalables, ¿cómo se puede lograr una coordinación eficiente sin depender de un único punto de fallo?",
+   "o": [
+    "Implementando algoritmos de consenso distribuido",
+    "Mediante el uso exclusivo de protocolos centralizados",
+    "Minimizando la comunicación entre nodos",
+    "Usando un coordinador centralizado de baja disponibilidad"
+   ],
+   "e": "El consenso distribuido permite que los nodos decidan sin un único coordinador, evitando un cuello de botella y un punto de fallo.",
+   "p": 36,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q7",
+   "t": "t9",
+   "q": "Construir un sistema que emplea multidifusión sobre el protocolo IP, implica la utilización de:",
+   "o": [
+    "UDP",
+    "SNMP",
+    "TCP",
+    "RPC"
+   ],
+   "e": "IP multicast no tiene conexiones punto a punto, de modo que no puede usar TCP. Por eso se implementa sobre UDP.",
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q10",
+   "t": "t9",
+   "q": "En multidifusión ¿a qué nos referimos con un grupo cerrado?",
+   "o": [
+    "Sólo los miembros del grupo pueden enviar mensajes al grupo",
+    "Para formar parte del grupo los miembros deben conseguir exclusión mutua",
+    "Todos los procesos se ejecutan sobre computadores de una misma LAN",
+    "Los mensajes enviados al grupo tienen un tamaño predefinido"
+   ],
+   "e": "Un grupo cerrado solo admite mensajes de sus miembros; uno abierto admite también los de procesos externos.",
+   "p": 34,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2223-p2x::q14",
+   "t": "t9",
+   "q": "¿Qué implica «multicast causal»?",
+   "o": [
+    "Si existe una relación causal entre el envío de dos mensajes multicast, su recepción respeta ese mismo orden",
+    "Los mensajes enviados por un proceso llegarán en el mismo orden que fueron enviados",
+    "Todos los mensajes recibidos por un proceso del grupo son confirmados individualmente al emisor",
+    "Todas las entregas correspondientes a un mismo envío llegarán a la vez a todos los procesos del grupo"
+   ],
+   "e": "Multicast causal: si hay relación causal entre dos envíos, su entrega debe respetar ese orden. Que los mensajes de un mismo proceso lleguen en orden es FIFO.",
+   "p": 35,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2021-p2::q15",
+   "t": "t9",
+   "q": "¿Qué implica «multicast FIFO»?",
+   "o": [
+    "Los mensajes enviados por un proceso llegarán en el mismo orden que fueron enviados",
+    "Si existe una relación causal entre dos mensajes multicast, su recepción respeta ese mismo orden",
+    "Todos los mensajes recibidos por un proceso del grupo son confirmados individualmente al emisor",
+    "Todas las entregas correspondientes a un mismo envío llegarán a la vez a todos los procesos del grupo"
+   ],
+   "e": "FIFO garantiza que los mensajes de un mismo emisor se entregan en el orden en que los envió. Respetar las relaciones causales entre emisores distintos es el orden causal.",
+   "p": 35,
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2021-p2::q16",
+   "t": "t9",
+   "q": "¿Cuál es la finalidad de un algoritmo de «consenso»?",
+   "o": [
+    "Al terminar, todos los procesos llegan al mismo valor correcto en la variable de decisión",
+    "Decidir qué proceso determina el valor correcto de la variable de decisión",
+    "Al terminar, todos los procesos conocen los valores propuestos por todos los procesos del grupo",
+    "Comprobar que todos los procesos correctos obtienen acceso a la variable de decisión determinada por el coordinador"
+   ],
+   "e": "El consenso consiste en que, al terminar, todos los procesos correctos decidan el mismo valor. Conocer todos los propuestos corresponde a la consistencia interactiva.",
+   "p": 36,
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2021-p2::q17",
+   "t": "t9",
+   "q": "¿Qué es el «vector de decisión» en un problema de consistencia interactiva?",
+   "o": [
+    "El conjunto de valores propuestos por cada proceso participante",
+    "Los datos de entrada del algoritmo",
+    "El reloj vectorial que acuerdan todos los miembros del grupo",
+    "La secuencia de todos los valores propuestos hasta llegar al acuerdo"
+   ],
+   "e": "En consistencia interactiva, cada proceso propone un valor y todos deben acordar el mismo vector, con una componente por cada proceso participante.",
+   "p": 38,
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-1920-p2::q22",
+   "t": "t9",
+   "q": "¿Por qué no es posible implementar algoritmos de consenso en sistemas asíncronos?",
+   "o": [
+    "Es imposible distinguir entre un enlace o proceso lento, y un proceso/nodo caído",
+    "Los algoritmos de consenso requieren restricciones de tiempo real muy exigentes",
+    "Los algoritmos de consenso requieren un reloj físico global",
+    "En las redes asíncronas aparecen fallos no recuperables"
+   ],
+   "e": "Sin cotas de tiempo, no se distingue un proceso lento de uno caído. Es la base del teorema FLP, que impide garantizar consenso determinista con un solo fallo.",
+   "p": 36,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q26",
+   "t": "t9",
+   "q": "Un sistema de multidifusión dado garantiza que los mensajes enviados por un mismo proceso llegarán a los receptores en el mismo orden en el que fueron enviados. ¿Qué tipo de multidifusión es?",
+   "o": [
+    "FIFO mcast",
+    "Reliable mcast",
+    "Causal Order mcast",
+    "Total Order mcast"
+   ],
+   "e": "Garantizar el orden de los mensajes de un mismo emisor es la definición de multicast FIFO. El orden causal y el total imponen condiciones adicionales.",
+   "p": 35,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2::q17",
+   "t": "t9",
+   "q": "¿Qué mecanismo permite implementar orden total en un mecanismo multicast?",
+   "o": [
+    "Con un secuenciador basta",
+    "El protocolo IP por si solo ya te lo garantiza",
+    "Relojes lógicos de Lamport"
+   ],
+   "e": "Un secuenciador asigna a cada mensaje un número global y todos lo entregan según ese orden. Es sencillo, aunque el secuenciador es un punto único de fallo. IP no ofrece orden alguno.",
+   "p": 35,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2x::q12",
+   "t": "t9",
+   "q": "¿Cuál de las siguientes condiciones no se cumple en el multicast fiable?",
+   "o": [
+    "Terminación",
+    "Integridad",
+    "Validez",
+    "Acuerdo uniforme"
+   ],
+   "e": "Multicast fiable se define por integridad, validez y acuerdo. La terminación es propia del problema de consenso, no de esa definición.",
+   "p": 34,
+   "x": "Prueba 2 · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-p2::q2",
+   "t": "t9",
+   "q": "La utilización eficiente del ancho de banda en multidifusión es máxima cuando está soportada por el hardware:",
+   "o": [
+    "verdadero",
+    "falso",
+    "No hay ninguna relación entre el soporte hardware y la eficiencia del mecanismo de multidifusión"
+   ],
+   "e": "Con soporte hardware, el emisor envía una sola copia y la red la replica donde hace falta, en lugar de una copia por destinatario. Se aprovecha al máximo el ancho de banda.",
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-2526-p2::q17",
+   "t": "t10",
+   "q": "¿Cuál de los siguientes sistemas de replicación proporciona mayor rendimiento?",
+   "o": [
+    "Multi-master",
+    "Primary backup",
+    "Single writer / multiple readers",
+    "Quorum con 1R/1W"
+   ],
+   "e": "Con multi-master, varios nodos pueden atender escrituras, lo que reparte la carga. Primary backup o un único escritor concentran las escrituras en un solo nodo.",
+   "p": 43,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2::q18",
+   "t": "t10",
+   "q": "¿Cuál de los siguientes sistemas de replicación ofrece menor latencia en escrituras?",
+   "o": [
+    "Multi-master con replicación asíncrona",
+    "Leader/followers con replicación síncrona",
+    "Leader/followers con replicación asíncrona",
+    "Quorum con R=W=N/2+1"
+   ],
+   "e": "Con multi-master asíncrono, cualquier nodo acepta la escritura y confirma sin esperar a nadie. Las otras opciones esperan a réplicas o un líder específico.",
+   "p": 42,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2::q19",
+   "t": "t10",
+   "q": "¿Qué es exactamente una «lectura obsoleta»?",
+   "o": [
+    "Una lectura cuyo valor no corresponde al de la última escritura",
+    "Una lectura que devuelve un valor que no ha sido confirmado por la mayoría de réplicas",
+    "Una lectura que ha sido abortada por el cliente que la pidió",
+    "Una lectura que devuelve un valor que no ha sido actualizado en todas las réplicas"
+   ],
+   "e": "Una lectura obsoleta devuelve un valor que no corresponde a la última escritura, por ejemplo en una réplica aún no actualizada.",
+   "p": 43,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q26",
+   "t": "t10",
+   "q": "Amazon Dynamo es un ejemplo de:",
+   "o": [
+    "Consistencia eventual",
+    "Consistencia fuerte",
+    "Consistencia débil",
+    "Consistencia lineal"
+   ],
+   "e": "Dynamo prioriza la disponibilidad: acepta escrituras en cualquier réplica y estas convergen con el tiempo si cesan las actualizaciones. Eso es consistencia eventual.",
+   "p": 49,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q27",
+   "t": "t10",
+   "q": "En un esquema de consistencia basado en ensamblaje de Quórum (Quorum Assembly) con N réplicas, ¿cuál es el propósito de imponer las restricciones W > N/ 2 y R + W > N?",
+   "o": [
+    "Garantizar que cualquier conjunto de lectura interseque al menos con un nodo del conjunto de escritura, asegurando una réplica actualizada",
+    "Permitir que múltiples quórums de escritura se ensamblen simultáneamente sin provocar conflictos",
+    "Asegurar que todas las réplicas se actualicen de manera síncrona antes de devolver una respuesta afirmativa al cliente",
+    "Reducir a cero el tiempo de la ventana de inconsistencia en el caso de que existan múltiples líderes"
+   ],
+   "e": "La condición R + W > N garantiza que toda lectura solape con la última escritura en al menos una réplica, y por tanto vea el valor más reciente.",
+   "p": 52,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q29",
+   "t": "t10",
+   "q": "Dentro de los modelos de consistencia centrados en el cliente (session guarantees), ¿cómo se define la propiedad de lecturas monotónicas (monotonic reads)?",
+   "o": [
+    "Si un cliente lee un valor, nunca observará valores anteriores a este en sus lecturas sucesivas",
+    "Un cliente siempre observará inmediatamente el último valor que él mismo ha escrito en el sistema",
+    "Las escrituras de un cliente se ordenan causalmente después de los datos que dicho cliente ya ha leído",
+    "Todas las operaciones (R/W) de todos los clientes aparecen atómicas preservando el orden en tiempo real"
+   ],
+   "e": "Esa es la lectura monotónica: una vez leído un valor, las lecturas siguientes del mismo cliente no pueden ver uno más antiguo.",
+   "p": 50,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q30",
+   "t": "t10",
+   "q": "En un protocolo Líder/Seguidores, ¿cuál de las siguientes afirmaciones describe correctamente el contraste entre la replicación síncrona y la asíncrona?",
+   "o": [
+    "La síncrona ofrece consistencia fuerte a costa de una alta latencia, mientras que la asíncrona ofrece baja latencia, pero puede violar propiedades ACID",
+    "La asíncrona asegura que el líder espere la confirmación de todos los seguidores, reduciendo los tiempos de respuesta",
+    "La síncrona realiza el commit en el líder instantáneamente sin esperar a los seguidores",
+    "Ambas estrategias evitan por completo la «computación huérfana» y las lecturas desactualizadas (stale reads)"
+   ],
+   "e": "En la síncrona, el líder espera a los seguidores: datos actualizados, pero más latencia. En la asíncrona responde antes, a riesgo de lecturas desactualizadas.",
+   "p": 42,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q31",
+   "t": "t10",
+   "q": "¿Cuál de las siguientes puede ser una consecuencia de la replicación?",
+   "o": [
+    "Incrementa la disponibilidad",
+    "Reduce el tráfico de red",
+    "Reduce las opciones de escalabilidad",
+    "Simplifica la consistencia"
+   ],
+   "e": "Si una réplica cae, otra puede responder, lo que aumenta la disponibilidad. A cambio, se complica la consistencia y aumenta el tráfico entre réplicas.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2::q19",
+   "t": "t10",
+   "q": "¿Qué dos operaciones definen los modelos de consistencia débil?",
+   "o": [
+    "Data y Sync",
+    "Read y Write",
+    "Read y Update",
+    "Todas son incorrectas"
+   ],
+   "e": "Los modelos débiles distinguen operaciones de datos (lectura/escritura normal) y de sincronización. La consistencia solo se garantiza en los puntos de sincronización.",
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-2425-p2::q20",
+   "t": "t10",
+   "q": "Señale la opción correcta:",
+   "o": [
+    "En la consistencia estricta cualquier lectura obtiene el último valor escrito",
+    "En la consistencia secuencial no todos los clientes tienen que ver los cambios en el mismo orden",
+    "La consistencia causal es la más eficiente de implementar debido al uso de relojes físicos sincronizados",
+    "Todas son incorrectas"
+   ],
+   "e": "Consistencia estricta significa que toda lectura ve el último valor escrito. En la secuencial todos deben ver el mismo orden, y la causal no se basa en relojes físicos.",
+   "p": 46,
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-2425-p2x::q6",
+   "t": "t10",
+   "q": "Señala de las siguientes definiciones cuál se ajusta mejor a la definición de replicación:",
+   "o": [
+    "Mantener una copia consistente de los mismos datos o servicios en diferentes nodos conectados entre sí",
+    "Mantener una copia de seguridad de datos o servicios en una localización centralizada, conectada a la copia original",
+    "Distribución de los datos o servicios en distintas copias con el propósito de distribuir la carga de trabajo",
+    "Uso de copias en el mismo servidor de la copia original para asegurar la recuperación de datos o servicios"
+   ],
+   "e": "Replicar es mantener copias consistentes de datos o servicios en varios nodos conectados. Una copia de seguridad centralizada o en el mismo servidor no lo es.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2425-p2x::q7",
+   "t": "t10",
+   "q": "En relación a los modelos de consistencia, señala cuál se corresponde a un modelo de consistencia débil:",
+   "o": [
+    "Pueden existir inconsistencias temporales",
+    "Siempre se devuelve el valor de la última escritura",
+    "Por lo general obtiene peor rendimiento que otros tipos de consistencias",
+    "Requiere hacer uso de transacciones"
+   ],
+   "e": "En los modelos débiles, las réplicas pueden divergir un tiempo, a cambio de mejor rendimiento. Devolver siempre el último valor es propio de los fuertes.",
+   "p": 45,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2425-p2x::q8",
+   "t": "t10",
+   "q": "¿Cuál de las siguientes no es una característica considerada por el teorema CAP?",
+   "o": [
+    "Ventana de inconsistencia estricta",
+    "Consistencia de datos",
+    "Disponibilidad del sistema",
+    "Tolerancia a las particiones de red"
+   ],
+   "e": "CAP significa Consistencia, Disponibilidad y Tolerancia a particiones. No incluye ninguna ventana de inconsistencia.",
+   "p": 44,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2324-p2::q11",
+   "t": "t10",
+   "q": "¿Qué es un sistema tolerante a fallos?",
+   "o": [
+    "Permite la ejecución continuada del sistema, posiblemente degradada, aún en presencia de fallos",
+    "Persigue la consistencia de la información",
+    "Sistema muy robusto en el que no se producen fallos de ningún tipo",
+    "Cumple con todas las especificaciones del sistema en presencia de cualquier tipo de fallo"
+   ],
+   "e": "Tolerar fallos no es que no los haya ni que se cumpla todo: el sistema sigue funcionando, quizá degradado, a pesar de ellos.",
+   "p": 39,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2::q12",
+   "t": "t10",
+   "q": "¿En qué modelo de replicación una actualización de un dato X se tiene que ver inmediatamente en las otras réplicas?",
+   "o": [
+    "Estricta",
+    "Lineal",
+    "Secuencial",
+    "Ninguna de las anteriores"
+   ],
+   "e": "La consistencia estricta exige ver cada escritura de inmediato en todas partes, como si hubiera una sola copia. La lineal y la secuencial permiten un margen.",
+   "p": 46,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2::q13",
+   "t": "t10",
+   "q": "¿Qué factores pueden afectar a la ventana de inconsistencia?",
+   "o": [
+    "Latencia, carga de los sistemas y número de réplicas",
+    "Carga de los sistemas",
+    "Latencia",
+    "Latencia y carga del sistema"
+   ],
+   "e": "Cuanto mayor es la latencia, la carga o el número de réplicas por actualizar, más tarda en propagarse la escritura, y por tanto más dura la ventana.",
+   "p": 43,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2::q14",
+   "t": "t10",
+   "q": "Señala la afirmación FALSA respecto al esquema de replicación asíncrona",
+   "o": [
+    "Cumple ACID",
+    "Proporciona baja latencia",
+    "Proporciona bajo acoplamiento",
+    "Es aplicable a un sistema de consistencia eventual"
+   ],
+   "e": "La replicación asíncrona confirma antes de propagar, y ofrece baja latencia y consistencia eventual. Eso no garantiza ACID: se pueden ver datos antiguos o perder escrituras.",
+   "p": 42,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q15",
+   "t": "t10",
+   "q": "¿Qué dice el modelo de «consistencia eventual»?",
+   "o": [
+    "Si no se hacen escrituras nuevas sobre un recurso dado, todos los accesos devolverán eventualmente el último valor escrito",
+    "El programador es responsable de actualizar las copias en base a un modelo líder-seguidores",
+    "Todas las réplicas deben ser sincronizadas inmediatamente después de cualquier acceso a una de las réplicas",
+    "Requiere de un protocolo de transacción distribuidas para garantizar la coherencia entre réplicas, especialmente ante particiones en la red"
+   ],
+   "e": "Si dejan de producirse escrituras, todas las réplicas acaban convergiendo y las lecturas devuelven el último valor. No exige sincronización inmediata ni transacciones.",
+   "p": 47,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2223-p2::q20",
+   "t": "t10",
+   "q": "¿Qué es la «ventana de inconsistencia» (inconsistency window)?",
+   "o": [
+    "El plazo que transcurre entre una escritura y el momento es que está garantizado que se puede acceder al último valor",
+    "Es el plazo en el que la réplica permite nuevas operaciones de escritura sin afectar al valor persistente almacenado",
+    "El tamaño mínimo del buffer de envío que garantiza que todas las réplicas se podrán actualizar en el tiempo solicitado",
+    "El conjunto de operaciones de lectura/escritura que puede manejar el gestor de réplicas antes de que se actualice un recurso"
+   ],
+   "e": "Es el tiempo desde una escritura hasta que se garantiza que cualquier lectura vea ese valor, es decir, lo que tarda en propagarse.",
+   "p": 43,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2::q23",
+   "t": "t10",
+   "q": "¿Cómo se consigue normalmente el «balanceo de carga»?",
+   "o": [
+    "El sistema redirige las peticiones de los clientes a las distintas réplicas disponibles",
+    "El cliente reparte equitativamente sus peticiones entre las réplicas conocidas",
+    "El planificador decide en qué momento ejecutar las peticiones para haya un equilibrio de carga a lo largo del tiempo",
+    "Ajustando constantemente el porcentaje de uso de las CPUs disponibles para evitar sobrecargas"
+   ],
+   "e": "El balanceo lo realiza el propio sistema, repartiendo las peticiones entre réplicas (p. ej. con un balanceador). Así el cliente no necesita conocer las réplicas ni su carga.",
+   "p": 41,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2x::q18",
+   "t": "t10",
+   "q": "En el contexto de la replicación ¿a qué nos referimos con «particiones de red»?",
+   "o": [
+    "Situaciones en que grupo de una o más réplicas pierden conectividad con el resto",
+    "Al modo en que se organiza el espacio de almacenamiento local dentro de cada réplica",
+    "Agrupaciones arbitarias de las réplicas para ofrecer mejor redundancia",
+    "Es solo una forma de referirse a las subredes que forman la red de nodos"
+   ],
+   "e": "Es cuando la red se divide y un grupo de réplicas pierde conectividad con el resto. Es la P del teorema CAP.",
+   "p": 44,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2x::q19",
+   "t": "t10",
+   "q": "¿Cuál de las siguientes no se encuadra en el concepto de «replicación»?",
+   "o": [
+    "Idealmente, el cliente debería ser plenamente consciente con qué servidor está contactando",
+    "Múltiples nodos con servidores que mantienen de forma consistente copias de los mismos datos",
+    "Los servidores que gestionan los datos replicados están conectados mediante una red",
+    "Los nodos replicados pueden ofrecer un servicio en lugar de datos"
+   ],
+   "e": "Según el temario, la transparencia de replicación hace que los usuarios no sepan que hay réplicas. Por eso, que el cliente deba conocer el servidor va en contra de ella.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2122-p2::q16",
+   "t": "t10",
+   "q": "¿Qué afirmación es falsa para la replicación?",
+   "o": [
+    "Simplifica la consistencia de datos",
+    "Mejora la tolerancia a fallos",
+    "Incrementa la disponibilidad del sistema distribuido",
+    "Puede mejorar el tiempo de respuesta en el acceso a los datos"
+   ],
+   "e": "Replicar mejora tolerancia a fallos, disponibilidad y tiempo de respuesta, pero complica la consistencia, porque las copias deben mantenerse coordinadas. El temario lo indica.",
+   "p": 39,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2x::q16",
+   "t": "t10",
+   "q": "¿Cuál es el comportamiento ideal que persigue la replicación?",
+   "o": [
+    "Mantener varias copias idénticas de un recurso o servicio en varios nodos",
+    "Llevar un registro detallado de los accesos concurrentes a un mismo recurso",
+    "Acotar el tiempo de acceso a las copias secundarias de un servicio para evitar inanición",
+    "Impedir el acceso concurrente de varios clientes a un recurso compartido para así evitar inconsistencias"
+   ],
+   "e": "Replicar es mantener copias idénticas de un recurso o servicio en varios nodos, para mejorar disponibilidad y rendimiento.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2021/22"
+  },
+  {
+   "id": "ssdd-2122-p2x::q17",
+   "t": "t10",
+   "q": "¿Por qué decimos que la replicación reduce la latencia?",
+   "o": [
+    "Si las réplicas se distribuyen geográficamente, la latencia media desde los clientes se reduce",
+    "No es cierto. La latencia crece linealmente con el número de réplicas",
+    "El tiempo de sincronización de las réplicas está acotado y converge con el tiempo",
+    "El balanceador de carga ofrece al cliente un acceso prioritario en función de la carga de los nodos"
+   ],
+   "e": "Con réplicas repartidas geográficamente, cada cliente accede a la más cercana, y por tanto la distancia media y la latencia se reducen.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2021/22"
+  },
+  {
+   "id": "ssdd-2021-p2x::q22",
+   "t": "t10",
+   "q": "¿Qué proporciona un sistema con consistencia estricta?",
+   "o": [
+    "Siempre está disponible el último valor proporcionado a cualquier recurso",
+    "La marca de tiempo en qué se actualizó cualquier recurso replicado",
+    "El orden de las lecturas debe coincidir estrictamente con el orden de las escrituras",
+    "El sistema informa explícitamente si no puede proporcionar el valor de la última escritura"
+   ],
+   "e": "En la consistencia estricta, cualquier lectura devuelve siempre el valor de la última escritura, como si existiera una sola copia.",
+   "p": 46,
+   "x": "Prueba 2 · Extraordinaria · 2020/21"
+  },
+  {
+   "id": "t5-01",
+   "t": "t5",
+   "q": "¿Qué orden existe entre los eventos de un mismo proceso?",
+   "o": [
+    "Un orden total: siempre se sabe cuál fue antes",
+    "Un orden parcial, porque algunos pueden ser concurrentes",
+    "Ninguno, salvo que el proceso use relojes vectoriales",
+    "El que decida el observador que recibe los avisos"
+   ],
+   "e": "Dentro de un proceso los eventos ocurren uno detrás de otro. La concurrencia solo aparece entre eventos de procesos distintos.",
+   "p": 2
+  },
+  {
+   "id": "t5-02",
+   "t": "t5",
+   "q": "Dos relojes marcan ahora mismo la misma hora, pero uno avanza más deprisa. ¿Qué hay entre ellos?",
+   "o": [
+    "Deriva, aunque en este instante no hay sesgo",
+    "Sesgo, aunque todavía no hay deriva",
+    "Ni sesgo ni deriva mientras coincidan",
+    "Una diferencia de resolución, no de ritmo"
+   ],
+   "e": "El sesgo (skew) es la diferencia en un instante, que ahora es cero. La deriva (drift) es la diferencia de ritmo, que acabará produciendo sesgo.",
+   "p": 4
+  },
+  {
+   "id": "t5-03",
+   "t": "t5",
+   "q": "¿Qué ocurre si dos eventos están más próximos que la resolución del reloj?",
+   "o": [
+    "Reciben la misma marca y no se sabe cuál fue antes",
+    "El segundo recibe una marca menor que la del primero",
+    "El reloj aumenta su resolución para poder distinguirlos",
+    "Se consideran el mismo evento a todos los efectos"
+   ],
+   "e": "La resolución es el tiempo entre dos actualizaciones del reloj. Entre una y otra, el valor leído es el mismo.",
+   "p": 3
+  },
+  {
+   "id": "t5-04",
+   "t": "t5",
+   "q": "¿En qué se diferencian TAI y UTC?",
+   "o": [
+    "UTC se basa en TAI, pero añade segundos intercalares",
+    "TAI se basa en la rotación de la Tierra y UTC, en relojes atómicos",
+    "TAI es una escala local y UTC, una escala mundial",
+    "UTC es más precisa porque usa más relojes atómicos"
+   ],
+   "e": "Las dos se apoyan en relojes atómicos. Los segundos intercalares de UTC la mantienen cerca del tiempo astronómico.",
+   "p": 5
+  },
+  {
+   "id": "t5-05",
+   "t": "t5",
+   "q": "Un grupo tiene sincronización externa con cota D. ¿Qué se puede afirmar de su sincronización interna?",
+   "o": [
+    "Que se cumple con una cota de 2D",
+    "Que se cumple con la misma cota D",
+    "Que se cumple con una cota de D/2",
+    "Nada: son propiedades independientes"
+   ],
+   "e": "Un reloj puede ir D por delante de la referencia y otro, D por detrás: entre ellos hay como mucho 2D.",
+   "p": 6
+  },
+  {
+   "id": "t5-06",
+   "t": "t5",
+   "q": "¿Por qué la sincronización interna no implica la externa?",
+   "o": [
+    "Porque los relojes pueden coincidir y estar todos mal",
+    "Porque la interna solo se aplica a relojes lógicos",
+    "Porque la externa exige que los relojes tengan la misma deriva",
+    "Porque la interna solo funciona con dos procesos"
+   ],
+   "e": "Interna significa cerca unos de otros. Si nadie consulta una referencia, todo el grupo puede alejarse de UTC a la vez.",
+   "p": 6
+  },
+  {
+   "id": "t5-07",
+   "t": "t5",
+   "q": "Un reloj software va adelantado. ¿Cómo debe corregirse para que siga siendo monótono?",
+   "o": [
+    "Haciendo que avance más despacio durante un tiempo",
+    "Restándole de golpe la diferencia, para que el error dure lo menos posible",
+    "Reiniciándolo a cero y sumando la hora correcta",
+    "Aumentando su resolución hasta que coincida"
+   ],
+   "e": "Un salto atrás haría que un evento posterior tuviera una marca menor. Por eso se ralentiza en vez de retrasarse.",
+   "p": 6
+  },
+  {
+   "id": "t5-08",
+   "t": "t5",
+   "q": "¿Qué suposición hace el algoritmo de Cristian sobre la red?",
+   "o": [
+    "Que la ida y la vuelta tardan lo mismo",
+    "Que los mensajes llegan siempre en orden de envío",
+    "Que el tiempo de transmisión es despreciable",
+    "Que la latencia es idéntica para todos los clientes"
+   ],
+   "e": "Por eso suma a la hora del servidor la mitad del tiempo de ida y vuelta. Si el trayecto es asimétrico, aparece el error.",
+   "p": 7
+  },
+  {
+   "id": "t5-09",
+   "t": "t5",
+   "q": "En Berkeley, ¿por qué el maestro envía a cada proceso una corrección y no la hora?",
+   "o": [
+    "Porque la hora habría cambiado al llegar el mensaje",
+    "Porque los demás procesos no pueden leer su propio reloj",
+    "Porque así se evita calcular la media de los desfases",
+    "Porque la corrección es igual para todos y basta un mensaje"
+   ],
+   "e": "«Adelanta 15 minutos» sigue siendo válido al llegar, tarde lo que tarde. Además, cada proceso recibe una corrección distinta.",
+   "p": 7
+  },
+  {
+   "id": "t5-10",
+   "t": "t5",
+   "q": "¿Cuál de estas NO es una de las reglas de la relación happened-before?",
+   "o": [
+    "Si un evento tiene menor marca de Lamport, ocurrió antes",
+    "El envío de un mensaje ocurre antes que su recepción",
+    "En un mismo proceso, el evento anterior ocurre antes",
+    "Si a → b y b → c, entonces a → c"
+   ],
+   "e": "La relación se define con el orden local, los mensajes y la transitividad. De una marca menor no se deduce que haya ocurrido antes.",
+   "p": 8
+  },
+  {
+   "id": "t5-11",
+   "t": "t5",
+   "q": "¿Qué significa que dos eventos sean concurrentes?",
+   "o": [
+    "Que ninguno pudo influir en el otro",
+    "Que ocurrieron exactamente en el mismo instante",
+    "Que pertenecen al mismo proceso y al mismo mensaje",
+    "Que tienen la misma marca en el reloj de Lamport"
+   ],
+   "e": "Son concurrentes si no hay happened-before en ningún sentido. Pueden haber ocurrido en instantes muy distintos.",
+   "p": 9
+  },
+  {
+   "id": "t5-12",
+   "t": "t5",
+   "q": "¿Por qué se habla de causalidad «potencial»?",
+   "o": [
+    "Porque e → e' indica que e pudo influir en e'",
+    "Porque la relación solo se conoce cuando termina la ejecución",
+    "Porque depende de la precisión de los relojes físicos",
+    "Porque solo se cumple si no se pierde ningún mensaje"
+   ],
+   "e": "Un proceso puede recibir un mensaje y después hacer algo que no tenga nada que ver. La relación solo garantiza que la influencia era posible.",
+   "p": 9
+  },
+  {
+   "id": "t5-13",
+   "t": "t5",
+   "q": "Los relojes de Lamport cumplen que, si e → e', entonces L(e) < L(e'). ¿Y al revés?",
+   "o": [
+    "No: con L(e) < L(e') pueden ser concurrentes",
+    "Sí: es una equivalencia en los dos sentidos",
+    "Sí, siempre que se desempate con el identificador",
+    "No: con L(e) < L(e') se sabe que e' → e"
+   ],
+   "e": "La marca menor solo descarta que el evento de marca mayor ocurriera antes. Para tener la equivalencia hacen falta relojes vectoriales.",
+   "p": 10
+  },
+  {
+   "id": "t5-14",
+   "t": "t5",
+   "q": "¿Para qué se añade el identificador del proceso a la marca de Lamport?",
+   "o": [
+    "Para obtener un orden total común a todos",
+    "Para detectar qué eventos son concurrentes",
+    "Para saber qué proceso tiene el reloj más preciso",
+    "Para que el receptor pueda responder al emisor"
+   ],
+   "e": "Deshace los empates entre marcas iguales. El orden entre eventos concurrentes es arbitrario, pero común a todos.",
+   "p": 11
+  },
+  {
+   "id": "t5-15",
+   "t": "t5",
+   "q": "¿Qué cuenta la casilla j del reloj vectorial de un proceso i, con j distinto de i?",
+   "o": [
+    "Los eventos de j que pueden haber influido en i",
+    "Los mensajes que i ha enviado a j",
+    "Los eventos que j ha tenido en total hasta ese momento",
+    "Los mensajes de j que i todavía no ha leído"
+   ],
+   "e": "Es lo que i sabe de j a través de los mensajes, directa o indirectamente. El proceso j puede haber tenido más eventos.",
+   "p": 12
+  },
+  {
+   "id": "t5-16",
+   "t": "t5",
+   "q": "¿Cuál es el precio de los relojes vectoriales frente a los de Lamport?",
+   "o": [
+    "Cada mensaje lleva un valor por cada proceso",
+    "Hay que sincronizarlos con un servidor de tiempo",
+    "Solo funcionan si los canales son FIFO",
+    "No permiten saber si un evento precede a otro"
+   ],
+   "e": "A cambio de detectar la concurrencia, su tamaño crece con el número de procesos. En Lamport basta un entero.",
+   "p": 13
+  },
+  {
+   "id": "t6-01",
+   "t": "t6",
+   "q": "Al recoger basura en un sistema distribuido, ¿qué referencia es fácil pasar por alto?",
+   "o": [
+    "La que viaja en un mensaje que aún no ha llegado",
+    "La que guarda el proceso que creó el objeto",
+    "La que tienen dos procesos a la vez",
+    "La que apunta a un objeto del mismo proceso"
+   ],
+   "e": "Ningún proceso la tiene en ese momento, pero alguien la va a recibir. Por eso el estado global incluye los canales.",
+   "p": 14
+  },
+  {
+   "id": "t6-02",
+   "t": "t6",
+   "q": "Todos los procesos de un algoritmo están pasivos. ¿Ha terminado?",
+   "o": [
+    "Solo si tampoco hay mensajes en tránsito",
+    "Sí: si nadie trabaja, el algoritmo ha terminado",
+    "Solo si sus relojes están sincronizados",
+    "No se puede saber en ningún caso"
+   ],
+   "e": "Un mensaje en camino puede reactivar a su receptor. Hay que mirar los procesos y también los canales.",
+   "p": 14
+  },
+  {
+   "id": "t6-03",
+   "t": "t6",
+   "q": "Un corte incluye el envío de un mensaje, pero no su recepción. ¿Es consistente?",
+   "o": [
+    "Sí: el mensaje está en tránsito",
+    "No: falta la mitad de la comunicación",
+    "Solo si el emisor no hace nada después",
+    "No, salvo que el canal sea FIFO"
+   ],
+   "e": "Un corte consistente puede contener causas sin sus efectos. Lo que no puede es contener un efecto sin su causa.",
+   "p": 15
+  },
+  {
+   "id": "t6-04",
+   "t": "t6",
+   "q": "¿Qué exige el algoritmo de Chandy y Lamport de los canales?",
+   "o": [
+    "Que sean fiables y entreguen en orden FIFO",
+    "Que tengan una latencia máxima conocida",
+    "Que sean bidireccionales y cifrados",
+    "Que se vacíen antes de iniciar la captura"
+   ],
+   "e": "Los mensajes no se pierden y llegan en orden, y así la marca separa lo anterior de lo posterior a la captura.",
+   "p": 16
+  },
+  {
+   "id": "t6-05",
+   "t": "t6",
+   "q": "En Chandy-Lamport, ¿qué hace un proceso al recibir la primera marca?",
+   "o": [
+    "Graba su estado y envía marcas por sus canales de salida",
+    "Se detiene hasta recibir una marca por cada uno de sus canales",
+    "Devuelve la marca al proceso que inició la captura",
+    "Graba solo los mensajes que tiene pendientes de enviar"
+   ],
+   "e": "También anota vacío el canal por el que llegó y empieza a grabar los demás. La aplicación no se detiene.",
+   "p": 17
+  },
+  {
+   "id": "t6-06",
+   "t": "t6",
+   "q": "En Chandy-Lamport, ¿qué mensajes forman el estado de un canal?",
+   "o": [
+    "Los que estaban en tránsito entre las dos capturas locales",
+    "Todos los que han pasado por él desde el arranque del sistema",
+    "Los enviados después de la marca, que ya son del nuevo estado",
+    "Los que se han perdido y habrá que volver a enviar"
+   ],
+   "e": "Se enviaron antes de la marca y llegaron cuando el receptor ya había grabado su estado.",
+   "p": 17
+  },
+  {
+   "id": "t6-07",
+   "t": "t6",
+   "q": "¿Por qué necesita Chandy-Lamport que los canales sean FIFO?",
+   "o": [
+    "Para que ningún mensaje adelante a la marca",
+    "Para que las marcas lleguen a todos al mismo tiempo",
+    "Para poder numerar los mensajes de cada canal",
+    "Para que el sistema se detenga durante la captura"
+   ],
+   "e": "Si un mensaje enviado tras la marca llegara antes que ella, el receptor registraría un efecto sin su causa.",
+   "p": 17
+  },
+  {
+   "id": "t6-08",
+   "t": "t6",
+   "q": "El estado que captura Chandy-Lamport, ¿tuvo que existir en la ejecución real?",
+   "o": [
+    "No, pero es consistente y pudo haber existido",
+    "Sí, justo en el instante en que se envió la primera marca",
+    "Sí, en el instante en que llegó la última marca",
+    "No, y por eso puede contener efectos sin causa"
+   ],
+   "e": "Los estados locales se graban en momentos distintos. El conjunto corresponde a un orden equivalente de los eventos.",
+   "p": 18
+  },
+  {
+   "id": "t6-09",
+   "t": "t6",
+   "q": "¿En qué se diferencian un run y una linealización?",
+   "o": [
+    "La linealización respeta además el orden de los mensajes",
+    "El run respeta además el orden de los mensajes",
+    "El run incluye solo los eventos de un proceso, y la linealización, los de todos",
+    "La linealización descarta los eventos concurrentes"
+   ],
+   "e": "Los dos ordenan todos los eventos y respetan el orden de cada proceso. Solo la linealización respeta happened-before.",
+   "p": 18
+  },
+  {
+   "id": "t6-10",
+   "t": "t6",
+   "q": "¿Qué significa «definitely φ»?",
+   "o": [
+    "Que en toda ejecución posible φ se cumple en algún momento",
+    "Que φ se cumple en todos los estados de cualquier ejecución posible",
+    "Que φ se cumple en el estado final de la ejecución",
+    "Que φ se cumple en algún estado de alguna ejecución"
+   ],
+   "e": "Todas las linealizaciones pasan por algún estado con φ cierto. No exige que se cumpla siempre, y la última opción es «possibly».",
+   "p": 20
+  },
+  {
+   "id": "t6-11",
+   "t": "t6",
+   "q": "¿Qué es un predicado estable?",
+   "o": [
+    "El que, una vez cierto, sigue siéndolo siempre",
+    "El que es cierto en todos los estados alcanzables",
+    "El que da el mismo valor en todos los procesos",
+    "El que no cambia si se pierden mensajes"
+   ],
+   "e": "Que un objeto sea basura o que haya interbloqueo son ejemplos: no dejan de cumplirse por sí solos.",
+   "p": 20
+  },
+  {
+   "id": "t7-01",
+   "t": "t7",
+   "q": "¿Qué pide el requisito de ordering en exclusión mutua?",
+   "o": [
+    "Que se respete happened-before entre peticiones",
+    "Que se entre por orden de identificador de proceso",
+    "Que se entre en el orden en que llegan al servidor",
+    "Que ningún proceso entre dos veces seguidas"
+   ],
+   "e": "Si una petición ocurrió antes que otra, debe concederse antes. El orden de llegada a un servidor puede no coincidir con ese.",
+   "p": 22
+  },
+  {
+   "id": "t7-02",
+   "t": "t7",
+   "q": "¿Por qué el servidor central no garantiza ordering?",
+   "o": [
+    "Porque una petición anterior puede llegar más tarde",
+    "Porque atiende antes a los procesos de mayor identificador",
+    "Porque no guarda las peticiones que no puede atender",
+    "Porque puede conceder el permiso a dos procesos"
+   ],
+   "e": "Atiende por orden de llegada, y la red puede retrasar el mensaje que se envió primero.",
+   "p": 23
+  },
+  {
+   "id": "t7-03",
+   "t": "t7",
+   "q": "En el algoritmo de anillo para exclusión mutua, ¿qué decide el orden de entrada?",
+   "o": [
+    "La posición de cada proceso respecto al testigo",
+    "La marca de Lamport de cada petición",
+    "El identificador, de mayor a menor",
+    "El orden en que se hicieron las peticiones"
+   ],
+   "e": "Entra el siguiente interesado por el que pasa el testigo, aunque otro lo hubiera pedido antes.",
+   "p": 25
+  },
+  {
+   "id": "t7-04",
+   "t": "t7",
+   "q": "En Ricart y Agrawala, ¿cuándo aplaza un proceso su respuesta?",
+   "o": [
+    "Si está dentro, o quiere entrar y su petición es anterior",
+    "Si está dentro, o el proceso que pide tiene menor identificador",
+    "Siempre que quiera entrar, sea cual sea su marca",
+    "Solo si está dentro de la sección crítica"
+   ],
+   "e": "En HELD aplaza siempre. En WANTED compara marcas: si la suya va antes, aplaza; si no, responde. En RELEASED responde enseguida.",
+   "p": 26
+  },
+  {
+   "id": "t7-05",
+   "t": "t7",
+   "q": "En Ricart y Agrawala, dos peticiones tienen la misma marca de Lamport. ¿Quién entra antes?",
+   "o": [
+    "El proceso con menor identificador",
+    "El proceso que reciba antes una respuesta",
+    "Ninguno: los dos repiten la petición",
+    "El proceso que entró hace más tiempo"
+   ],
+   "e": "Se usa el par (marca, identificador). El desempate es arbitrario, pero todos los procesos llegan al mismo resultado.",
+   "p": 26
+  },
+  {
+   "id": "t7-06",
+   "t": "t7",
+   "q": "¿De qué propiedad de los conjuntos depende la seguridad de Maekawa?",
+   "o": [
+    "De que dos cualesquiera compartan algún proceso",
+    "De que no haya ningún proceso en dos conjuntos",
+    "De que todos incluyan al proceso coordinador",
+    "De que tengan tamaños diferentes"
+   ],
+   "e": "El proceso compartido da su voto a uno solo, así que dos procesos no pueden reunir todos los votos a la vez.",
+   "p": 27
+  },
+  {
+   "id": "t7-07",
+   "t": "t7",
+   "q": "¿Qué problema tiene el algoritmo original de Maekawa?",
+   "o": [
+    "Puede acabar en interbloqueo",
+    "Permite que entren dos procesos a la vez",
+    "Necesita más mensajes que Ricart y Agrawala",
+    "Depende de un único servidor de votos"
+   ],
+   "e": "Varios procesos pueden quedarse cada uno con parte de los votos, a la espera del resto. La variante de Sanders lo evita ordenando las peticiones.",
+   "p": 28
+  },
+  {
+   "id": "t7-08",
+   "t": "t7",
+   "q": "Se cae el proceso que hace de servidor central de exclusión mutua. ¿Qué ocurre?",
+   "o": [
+    "Nadie más puede entrar hasta que se elija a otro",
+    "Entra el primero de la cola, que ya tenía el permiso",
+    "Los demás pasan a pedirse permiso entre ellos",
+    "Nada, porque el permiso lo tiene quien está dentro"
+   ],
+   "e": "Es un punto único de fallo. Lo habitual es sustituirlo mediante un algoritmo de elección.",
+   "p": 29
+  },
+  {
+   "id": "t8-01",
+   "t": "t8",
+   "q": "¿Qué exige safety en un algoritmo de elección?",
+   "o": [
+    "Que solo se elija al proceso vivo de mayor id",
+    "Que todos los procesos acaben eligiendo a alguien",
+    "Que el elegido no pueda fallar después",
+    "Que solo un proceso pueda convocar elecciones"
+   ],
+   "e": "Cada participante o todavía no ha elegido, o ha elegido al proceso correcto. Que todos acaben eligiendo es liveness.",
+   "p": 30
+  },
+  {
+   "id": "t8-02",
+   "t": "t8",
+   "q": "En el anillo de Chang y Roberts, ¿qué hace un proceso que recibe un identificador mayor que el suyo?",
+   "o": [
+    "Lo reenvía al siguiente sin cambiarlo",
+    "Lo sustituye por el suyo y lo reenvía",
+    "Lo descarta y convoca otra elección",
+    "Contesta a quien lo envió que sigue vivo"
+   ],
+   "e": "Así sobrevive el identificador mayor. Solo lo sustituye si es menor que el suyo y aún no participaba.",
+   "p": 30
+  },
+  {
+   "id": "t8-03",
+   "t": "t8",
+   "q": "En Chang y Roberts, ¿cómo sabe un proceso que ha ganado?",
+   "o": [
+    "Porque recibe su propio identificador",
+    "Porque nadie le contesta dentro del plazo",
+    "Porque recibe un voto de cada proceso",
+    "Porque el coordinador anterior se lo comunica"
+   ],
+   "e": "Si su identificador ha dado la vuelta completa, nadie tenía uno mayor. Después lo anuncia con el mensaje elected.",
+   "p": 30
+  },
+  {
+   "id": "t8-04",
+   "t": "t8",
+   "q": "¿Qué supone el algoritmo del abusón que no supone el anillo?",
+   "o": [
+    "Un sistema síncrono, en el que valen los plazos",
+    "Unos canales de comunicación en los que se pierden mensajes",
+    "Unos identificadores que se pueden repetir",
+    "Un anillo lógico conocido por todos"
+   ],
+   "e": "Detecta las caídas porque no llega respuesta a tiempo, y eso solo es fiable si los retardos están acotados.",
+   "p": 31
+  },
+  {
+   "id": "t8-05",
+   "t": "t8",
+   "q": "En el algoritmo del abusón, ¿qué debe conocer cada proceso?",
+   "o": [
+    "Los identificadores de todos los demás",
+    "Solo el identificador del siguiente proceso",
+    "Solo el identificador del coordinador actual",
+    "La carga de trabajo de todos los demás"
+   ],
+   "e": "Convoca enviando el mensaje a los de identificador mayor, así que tiene que saber cuáles son.",
+   "p": 31
+  },
+  {
+   "id": "t8-06",
+   "t": "t8",
+   "q": "En el algoritmo del abusón, ¿qué hace quien recibe un mensaje election?",
+   "o": [
+    "Contesta y convoca su propia elección",
+    "Contesta que está vivo y espera el resultado",
+    "Lo reenvía al siguiente de mayor identificador",
+    "Se declara coordinador si no hay otro"
+   ],
+   "e": "Tiene un identificador mayor que quien convocó, así que se encarga él. Quien no recibe respuesta de ninguno mayor es el que gana.",
+   "p": 32
+  },
+  {
+   "id": "t8-07",
+   "t": "t8",
+   "q": "Con el abusón, se recupera un proceso con el mayor identificador. ¿Qué ocurre?",
+   "o": [
+    "Se proclama coordinador aunque ya hubiera otro",
+    "Queda como suplente del coordinador actual",
+    "Espera a que falle el coordinador actual",
+    "Solo es coordinador si los demás lo votan"
+   ],
+   "e": "De ahí el nombre: el mayor se impone siempre, aunque el coordinador actual funcione bien.",
+   "p": 33
+  },
+  {
+   "id": "t9-01",
+   "t": "t9",
+   "q": "¿Qué diferencia hay entre recibir y entregar un mensaje multicast?",
+   "o": [
+    "Entregar es pasarlo a la aplicación, quizá tras retenerlo",
+    "Recibir es pasarlo a la aplicación, y entregar es enviarlo al grupo",
+    "Entregar es confirmar al emisor que ha llegado",
+    "Ninguna: son dos nombres de la misma operación"
+   ],
+   "e": "Un mensaje recibido puede quedar retenido hasta que le toque por orden. Las garantías se definen sobre la entrega.",
+   "p": 33
+  },
+  {
+   "id": "t9-02",
+   "t": "t9",
+   "q": "¿Cuándo deja de ser suficiente el multicast básico?",
+   "o": [
+    "Si el emisor cae sin terminar el envío",
+    "Si el grupo tiene más de un emisor",
+    "Si los mensajes son concurrentes entre sí",
+    "Si el emisor también pertenece al grupo"
+   ],
+   "e": "Es un envío a cada miembro. Una caída a mitad deja el mensaje entregado solo en una parte del grupo.",
+   "p": 34
+  },
+  {
+   "id": "t9-03",
+   "t": "t9",
+   "q": "¿Qué añade el acuerdo uniforme al acuerdo del multicast fiable?",
+   "o": [
+    "Que cuenta también lo entregado por un proceso que luego falla",
+    "Que todos los procesos entregan al mismo tiempo",
+    "Que todos los procesos entregan en el mismo orden, aunque sean mensajes de distintos emisores",
+    "Que el mensaje se entrega exactamente una vez"
+   ],
+   "e": "En el acuerdo simple solo obliga lo que entrega un proceso correcto. En el uniforme basta con que lo haya entregado cualquiera.",
+   "p": 34
+  },
+  {
+   "id": "t9-04",
+   "t": "t9",
+   "q": "¿Qué garantiza el orden total en multicast?",
+   "o": [
+    "Que todos entregan los mensajes en el mismo orden",
+    "Que todos entregan los mensajes en el orden de envío",
+    "Que se respeta a la vez el orden FIFO y el causal",
+    "Que se entregan según la hora real del envío"
+   ],
+   "e": "Solo exige que coincidan. Todos podrían entregar al revés dos mensajes de un mismo emisor y seguiría siendo orden total.",
+   "p": 35
+  },
+  {
+   "id": "t9-05",
+   "t": "t9",
+   "q": "En un foro se lee una respuesta antes que su pregunta. ¿Qué orden de multicast lo evitaría?",
+   "o": [
+    "El orden causal",
+    "El orden FIFO",
+    "Cualquier orden total",
+    "El multicast fiable"
+   ],
+   "e": "Quien responde ha leído la pregunta: hay una relación causal entre dos emisores distintos. FIFO solo ordena los mensajes de un mismo emisor.",
+   "p": 35
+  },
+  {
+   "id": "t9-06",
+   "t": "t9",
+   "q": "¿Qué pide la propiedad de terminación en el consenso?",
+   "o": [
+    "Que todo proceso correcto acabe decidiendo",
+    "Que todos los procesos correctos decidan lo mismo",
+    "Que los procesos que fallan acaben recuperándose",
+    "Que se decida un valor propuesto por la mayoría"
+   ],
+   "e": "Es la parte de progreso. Que decidan lo mismo es el acuerdo.",
+   "p": 36
+  },
+  {
+   "id": "t9-07",
+   "t": "t9",
+   "q": "¿En qué se diferencia el problema de los generales bizantinos del consenso?",
+   "o": [
+    "En que solo un proceso propone el valor",
+    "En que cada proceso decide un valor distinto",
+    "En que no se admite ningún fallo",
+    "En que se decide un vector de valores"
+   ],
+   "e": "El comandante propone y los demás deben ponerse de acuerdo. En el consenso proponen todos, y el vector es de la consistencia interactiva.",
+   "p": 36
+  },
+  {
+   "id": "t9-08",
+   "t": "t9",
+   "q": "¿Por qué tres procesos no pueden tolerar uno bizantino?",
+   "o": [
+    "Porque un leal no puede saber cuál de los otros dos miente",
+    "Porque con tres procesos nunca hay mayoría posible",
+    "Porque el traidor puede impedir que lleguen los mensajes",
+    "Porque hacen falta relojes sincronizados para votar"
+   ],
+   "e": "Recibe dos versiones contradictorias y nada le permite distinguirlas. Para f traidores hacen falta al menos 3f + 1 procesos.",
+   "p": 37
+  },
+  {
+   "id": "t10-01",
+   "t": "t10",
+   "q": "En primary-backup, ¿qué hacen las réplicas de respaldo mientras el primario funciona?",
+   "o": [
+    "Están pasivas, preparadas para relevarlo",
+    "Atienden las lecturas de los clientes para descargarlo",
+    "Atienden las escrituras por turnos",
+    "Votan cada operación del primario"
+   ],
+   "e": "Solo el primario atiende a los clientes. Si las demás respondieran lecturas, sería un esquema de líder y seguidores.",
+   "p": 40
+  },
+  {
+   "id": "t10-02",
+   "t": "t10",
+   "q": "Un backup deja de recibir los latidos (heartbeats) del primario. ¿Qué puede concluir en un sistema asíncrono?",
+   "o": [
+    "Nada seguro: puede haber caído o ir lento",
+    "Que el primario ha caído con certeza",
+    "Que el propio backup ha quedado aislado",
+    "Que otro backup ya ha tomado el relevo"
+   ],
+   "e": "Sin cota para los retardos, no se distingue lento de caído. Relevarlo por error podría dejar dos primarios.",
+   "p": 40
+  },
+  {
+   "id": "t10-03",
+   "t": "t10",
+   "q": "¿Qué ventaja tiene que solo el líder acepte escrituras?",
+   "o": [
+    "Que no hay conflictos entre escritores",
+    "Que las lecturas siempre dan el último valor",
+    "Que la escritura no depende de un solo nodo",
+    "Que no hace falta propagar los cambios"
+   ],
+   "e": "Un único escritor fija el orden. Aun así, hay que propagar, y con replicación asíncrona un seguidor puede dar valores antiguos.",
+   "p": 42
+  },
+  {
+   "id": "t10-04",
+   "t": "t10",
+   "q": "Un seguidor lento retrasa las escrituras de todos los clientes. ¿Qué replicación se está usando?",
+   "o": [
+    "Síncrona",
+    "Asíncrona",
+    "Eventual",
+    "Sin líder"
+   ],
+   "e": "El líder espera a los seguidores antes de confirmar. En la asíncrona confirma sin esperarlos.",
+   "p": 42
+  },
+  {
+   "id": "t10-05",
+   "t": "t10",
+   "q": "Según el teorema CAP, ¿qué hay que elegir durante una partición de red?",
+   "o": [
+    "Entre consistencia y disponibilidad",
+    "Entre latencia y número de réplicas",
+    "Entre disponibilidad y tolerancia a fallos",
+    "Entre consistencia y escalabilidad"
+   ],
+   "e": "Con la red partida, una réplica aislada responde aunque el dato pueda ser viejo (AP) o lo rechaza (CP).",
+   "p": 44
+  },
+  {
+   "id": "t10-06",
+   "t": "t10",
+   "q": "Una réplica aislada por una partición sigue contestando, quizá con datos antiguos. ¿Qué prioriza el sistema?",
+   "o": [
+    "La disponibilidad (AP)",
+    "La consistencia de los datos (CP)",
+    "La durabilidad (CA)",
+    "El orden total (CP)"
+   ],
+   "e": "Prefiere dar una respuesta posiblemente obsoleta antes que un error. Es el comportamiento de Cassandra o DynamoDB.",
+   "p": 44
+  },
+  {
+   "id": "t10-07",
+   "t": "t10",
+   "q": "¿Qué distingue la consistencia secuencial de la linealizable?",
+   "o": [
+    "Que la secuencial no tiene que respetar el tiempo real",
+    "Que la secuencial permite un orden distinto en cada proceso",
+    "Que la linealizable solo ordena lo relacionado causalmente",
+    "Que la linealizable no respeta el orden de cada programa"
+   ],
+   "e": "En las dos hay un único orden para todos. La linealizable exige además que coincida con el momento real de las operaciones.",
+   "p": 46
+  },
+  {
+   "id": "t10-08",
+   "t": "t10",
+   "q": "En la consistencia causal, ¿cómo pueden verse dos escrituras concurrentes?",
+   "o": [
+    "En distinto orden según el proceso",
+    "En el mismo orden, pero solo si no hay fallos",
+    "Siempre en el orden en que se hicieron",
+    "Solo la última; la otra se descarta"
+   ],
+   "e": "Solo obliga a que todos vean en el mismo orden lo que está relacionado causalmente.",
+   "p": 47
+  },
+  {
+   "id": "t10-09",
+   "t": "t10",
+   "q": "Publicas un comentario, recargas la página y no aparece. ¿Qué garantía de sesión falta?",
+   "o": [
+    "Read-your-writes",
+    "Monotonic reads",
+    "Monotonic writes",
+    "Writes-follow-reads"
+   ],
+   "e": "Un cliente debería ver sus propias escrituras aunque le atienda otra réplica. Monotonic reads habla de no retroceder en lo ya leído.",
+   "p": 50
+  },
+  {
+   "id": "t10-10",
+   "t": "t10",
+   "q": "¿Qué aportan las garantías de sesión?",
+   "o": [
+    "Coherencia para un cliente que puede cambiar de réplica",
+    "Un mismo orden de operaciones para todos los clientes",
+    "Réplicas idénticas en todo momento",
+    "Un único líder durante toda la sesión"
+   ],
+   "e": "Están centradas en un cliente. No hacen que las réplicas coincidan, solo evitan que ese cliente vea cosas incoherentes.",
+   "p": 49
+  },
+  {
+   "id": "t10-11",
+   "t": "t10",
+   "q": "En un quórum, ¿qué evita la condición W > N/2?",
+   "o": [
+    "Que haya dos escrituras sin réplica común",
+    "Que una lectura obtenga un valor que ya es antiguo",
+    "Que una réplica caída impida leer",
+    "Que haya más lectores que escritores"
+   ],
+   "e": "Dos mayorías siempre comparten alguna réplica, y ahí se detecta el conflicto. Lo de las lecturas depende de R + W > N.",
+   "p": 52
+  },
+  {
+   "id": "t10-12",
+   "t": "t10",
+   "q": "¿Qué caracteriza a la configuración ROWA de un quórum?",
+   "o": [
+    "Lee una réplica y escribe en todas",
+    "Lee todas las réplicas y escribe en una",
+    "Lee y escribe en la mayoría",
+    "Lee y escribe en una sola réplica"
+   ],
+   "e": "Read One, Write All: las lecturas son muy rápidas, pero una sola réplica caída impide escribir.",
+   "p": 53
+  }
+ ]
+}

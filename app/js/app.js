@@ -3,6 +3,7 @@ import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
 import { labCode, labNotes, labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
 import { closeSimulator, openSimulator } from "./simulator.js";
 import { closeEstudio, openEstudio } from "./estudio/index.js";
+import { openTheory, renderTheoryBanner } from "./teoria.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -459,6 +460,11 @@ async function route() {
     leaveCurrentView();
     window.scrollTo({ top: 0, behavior: "instant" });
     await openEstudio($("#view"), studyMatch[1] || "", studyContext());
+  } else if (location.hash.startsWith("#/teoria")) {
+    state.filter.subject = "ssdd"; // al volver, a la pestaña de la que sale
+    leaveCurrentView();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await openTheory($("#view"), { openPage: (page) => studyContext().openPage("apuntes", page) });
   } else if (labMatch) {
     openLabTest(decodeURIComponent(labMatch[1]));
   } else if (location.hash.startsWith("#/laboratorio")) {
@@ -566,7 +572,7 @@ function studyContext() {
         decks: isLab ? [lab] : decks,
         suggestions: [slide],
         title: isLab ? "Apuntes del laboratorio" : "Temario de Sistemas Distribuidos",
-        sub: "Material de la pestaña Estudio",
+        sub: "Material de estudio",
       });
     },
     sources: () => ({
@@ -702,6 +708,8 @@ function renderCatalog() {
         />
       </div>
     </div>
+
+    <div id="theory-slot"></div>
 
     <div class="tabs status-tabs" id="status-tabs" role="group" aria-label="Filtrar por estado del examen"></div>
 
@@ -901,6 +909,7 @@ function renderGrid() {
   const count = $("#results-count");
   if (!grid || !state.data) return;
 
+  $("#theory-slot").innerHTML = state.filter.subject === "ssdd" ? renderTheoryBanner() : "";
   const statusTabs = $("#status-tabs");
   if (state.filter.subject === LAB_TAB) {
     if (statusTabs) statusTabs.hidden = true;

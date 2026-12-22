@@ -1,0 +1,269 @@
+@ e4 1
+? Ejercicio 4: ¿qué problema del ejercicio 3 resuelve?
++ Las sesiones que deja abiertas un cliente que muere
+- Las contraseñas débiles de los usuarios de ejemplo
+- Los usuarios que abren más de una sesión a la vez
+- Los cortes de audio cuando la red va despacio
+= Un cliente que termina de forma abrupta no llega a invocar close(), y su sesión y su flujo ocuparían recursos del servidor para siempre.
+x No cambia la gestión de credenciales ni limita el número de sesiones. Tampoco afecta al ritmo del streaming.
+
+@ e4 1
+? Ejercicio 4: ¿de qué parte, a diferencia de los ejercicios 2, 3, 5 y 6?
++ Del ejercicio 3, porque necesita su autenticación
+- Del proyecto base, igual que todos los demás
+- Del ejercicio 2, porque usa sus playlists
+- Del ejercicio 5, porque necesita IceStorm
+= Continúa otro ejercicio: las sesiones que caducan son las que crea authenticate(). spotifice_v4.ice sustituye a la versión 3.
+x Los otros cuatro parten del proyecto base. Aquí no aparecen ni playlists ni eventos.
+
+@ e4 1
+? Ejercicio 4: ¿cuáles son las tres operaciones nuevas y dónde está cada una?
++ renew() e is_alive() en Session; is_valid_session() en AuthManager
+- renew() en Session; is_alive() e is_valid_session() en AuthManager
+- Las tres en Session, porque todas tratan de una sesión concreta y nada más
+- Las tres en AuthManager, porque es quien crea las sesiones
+= Dos se invocan sobre la propia sesión y la tercera se pregunta al MediaProvider, pasándole el proxy de la sesión.
+x La diferencia importa: si la sesión ya no existe, no hay a quién invocar is_alive(), pero el provider sigue ahí para responder.
+
+@ e4 1
+? Ejercicio 4: una sesión ha agotado su plazo, pero el provider aún no la ha revisado. ¿Qué debe responder is_alive()?
++ false, aunque el objeto todavía exista
+- true, porque el objeto todavía existe
+- Nada: llega Ice.ObjectNotExistException
+- true, y de paso renueva el plazo
+= Como la revisión es periódica, una sesión caducada puede existir un tiempo. El enunciado pide que en ese caso la respuesta sea false.
+x La excepción solo llega cuando el objeto ya se ha retirado. Y consultar is_alive() no renueva el alquiler.
+
+@ e4 1
+? Ejercicio 4: el cliente quiere saber si una sesión sigue activa sin tener que capturar excepciones de Ice. ¿Qué usa?
++ is_valid_session(), que se pregunta al provider
+- is_alive(), que devuelve false si el objeto no existe
+- renew(), que devuelve si la renovación ha funcionado
+- get_user_info(), que devuelve nulo si no hay sesión
+= is_valid_session() responde lo mismo que is_alive(), pero el provider sigue existiendo aunque la sesión no, así que devuelve false.
+x is_alive() se invoca sobre la sesión: si no existe, llega ObjectNotExistException. renew() es void y UserInfo es una struct, que no puede ser nula.
+
+@ e4 1
+? Ejercicio 4: is_valid_session() declara BadReference. ¿En qué caso encaja?
++ Cuando el proxy recibido no es una referencia válida
+- Cuando la sesión ha caducado hace demasiado tiempo
+- Cuando pregunta un cliente distinto del que se autenticó
+- Cuando el usuario de la sesión ya no está en users.json
+= Igual que en las demás operaciones, BadReference señala una referencia que no sirve, por ejemplo nula.
+x Que la sesión haya caducado no es un error, sino la respuesta false. El enunciado permite preguntar por «una sesión cualquiera».
+
+@ e4 1
+? Ejercicio 4: ¿qué hace renew()?
++ Alarga el plazo de la sesión y nada más
+- Alarga el plazo y devuelve los segundos que quedan
+- Alarga el plazo y vuelve a comprobar la contraseña
+- Crea otra sesión y destruye la que va a caducar
+= El enunciado la describe así: renueva el plazo «sin hacer nada más». Es la forma de mantener viva una sesión sin actividad de streaming.
+x No necesita credenciales, no cambia el objeto y es void, así que no informa de cuánto queda.
+
+@ e4 2
+? Ejercicio 4: según el enunciado, ¿qué actividad mantiene viva una sesión?
++ renew(), open_stream() y get_chunk()
+- renew(), get_user_info() e is_alive()
+- Cualquier invocación sobre la sesión
+- Solo renew(), que se añadió para eso
+= Renuevan renew() y las dos operaciones de streaming que cita el enunciado. get_user_info() e is_alive() no lo hacen, de forma explícita.
+x Si cualquier consulta renovara, preguntar si la sesión sigue viva la mantendría viva.
+
+@ e4 2
+? Ejercicio 4: ¿por qué es razonable que is_alive() no renueve el plazo?
++ Porque preguntar por el estado lo cambiaría
+- Porque las operaciones idempotentes no modifican nada
+- Porque la invoca el provider y no los clientes
+- Porque no toma el cerrojo de la sesión
+= Una consulta que alarga la vida de lo consultado impediría que caducara una sesión vigilada pero sin uso real.
+x renew() también es idempotente y sí modifica el plazo. is_alive() la invocan los clientes. Los cerrojos son cosa de cada implementación.
+
+@ e4 2
+? Ejercicio 4: un render está reproduciendo una pista larga. ¿Qué tiene que hacer para que su sesión no caduque?
++ Nada especial: pedir bloques ya la renueva
+- Invocar open_stream() cada cierto tiempo
+- Pausar la pista para poder invocar renew()
+- Pedir al control que se autentique otra vez
+= get_chunk() renueva el alquiler, y mientras suena se invoca continuamente.
+x Volver a abrir el flujo reiniciaría la pista. renew() se puede invocar en cualquier momento, sin parar nada, y no hace falta autenticarse otra vez.
+
+@ e4 2
+? Ejercicio 4: un render está vinculado pero parado. ¿Quién es responsable de mantener viva la sesión?
++ El propio render, renovándola cada cierto tiempo
+- El control, porque es quien se autenticó y conoce al usuario
+- El provider, que no cierra sesiones vinculadas
+- Nadie: una sesión vinculada no caduca
+= El enunciado lo dice: es responsabilidad del render mantenerla viva mientras siga vinculado, y reaccionar si descubre que ya no existe.
+x El control puede haber terminado hace rato. El provider no sabe si la sesión está vinculada a un render, solo cuándo se usó por última vez.
+
+@ e4 2
+? Ejercicio 4: ¿por qué el render no puede renovar la sesión desde bind_media_provider()?
++ Porque esa invocación ya ha terminado
+- Porque ahí todavía no conoce la sesión
+- Porque esa operación no declara AuthError
+- Porque el cerrojo del render se lo impide
+= bind retorna enseguida, y la renovación tiene que ocurrir durante todo el tiempo que siga vinculado. Hace falta algo que se ejecute aparte, como un hilo.
+x La sesión llega justo en esa operación. Las excepciones declaradas y los cerrojos no son el motivo que da el enunciado.
+
+@ e4 2
+? Ejercicio 4: ¿por qué no basta con comprobar la caducidad al recibir una invocación sobre la sesión?
++ Porque una sesión abandonada no recibe invocaciones
+- Porque un objeto no puede destruirse desde sus operaciones
+- Porque la invocación renovaría el plazo antes de mirarlo
+- Porque el provider no puede leer el reloj en una operación
+= Precisamente la sesión que hay que limpiar es la que nadie va a volver a invocar. El provider debe revisar por su cuenta, aunque no le llegue nada.
+x close() ya destruye la sesión desde una de sus operaciones. El orden entre comprobar y renovar lo decide quien programa.
+
+@ e4 2
+? Ejercicio 4: ¿qué ventaja da el patrón Lease frente a intentar detectar la caída de los clientes?
++ Basta con que dejen de renovar para recuperar los recursos
+- El servidor se entera al instante de que un cliente ha caído
+- Los clientes conservan el recurso sin tener que hacer nada
+- El recurso se concede indefinidamente, con menos mensajes
+= El servidor concede el recurso por un plazo. No necesita saber si el cliente ha muerto: si no renueva, se recupera.
+x La recuperación no es inmediata, sino al vencer el plazo. Y la contrapartida es que el cliente debe renovar mientras lo necesite.
+
+@ e4 2
+? Ejercicio 4: ¿qué efecto tiene que el provider cierre una sesión caducada?
++ El mismo que close(): el objeto desaparece
+- La sesión queda suspendida hasta otro renew()
+- Se cierra el flujo, pero el objeto responde
+- Se avisa al render para que se desvincule
+= El objeto deja de atender invocaciones. El cliente que lo intente recibirá Ice.ObjectNotExistException.
+x No se puede resucitar con renew(). Y el provider no notifica nada al render: es él quien debe descubrirlo y reaccionar.
+
+@ e4 2
+? Ejercicio 4: ¿qué propiedades se añaden y cuáles son sus valores por defecto?
++ SessionTimeoutSecs, 300; SessionRenewSecs, 60
+- SessionTimeoutSecs, 60; SessionRenewSecs, 300
+- SessionTimeoutSecs, 30; SessionRenewSecs, 10
+- SessionTimeoutSecs, 300; CheckIntervalSecs, 60
+= El plazo es del provider (300 s) y el periodo de renovación, del render (60 s). Con esos valores caben varias renovaciones dentro de un plazo.
+x Al revés, la sesión caducaría siempre antes de la primera renovación. El enunciado no fija ninguna propiedad para el intervalo de revisión.
+
+@ e4 2
+? Ejercicio 4: alguien configura SessionTimeoutSecs = 60 y SessionRenewSecs = 90. ¿Qué pasará con un render vinculado y parado?
++ Perderá la sesión antes de su primera renovación
+- Nada: el render ajusta su periodo al plazo
+- La sesión durará 150 s, la suma de los dos
+- El provider rechazará el vínculo por incompatible
+= Son dos propiedades de componentes distintos y nadie las coordina. El periodo de renovación tiene que ser claramente menor que el plazo.
+x Ni el render conoce el plazo del provider ni el provider conoce el periodo del render, así que no hay ajuste ni rechazo.
+
+@ e4 2
+? Ejercicio 4: con los valores por defecto (300 y 60), falla una única renovación de un render parado. ¿Qué pasa con la sesión?
++ Sobrevive: quedan más intentos antes del plazo
+- Caduca en ese momento, porque se ha roto el alquiler
+- Caduca a los 60 segundos del fallo
+- Sobrevive para siempre, porque sigue vinculado
+= El plazo cuenta desde la última renovación correcta. Con 300 / 60 hay margen para varios intentos, y ese es el motivo de renovar mucho más a menudo.
+x Un fallo aislado no cancela el alquiler ni cambia el plazo. Y estar vinculado no evita la caducidad si nadie renueva.
+
+@ e4 3
+? Ejercicio 4: ¿qué hay que cambiar en media_control.py?
++ Solo el fichero de interfaces que carga
+- Un hilo que renueve la sesión mientras viva
+- Una propiedad con el plazo, para avisar
+- Nada en absoluto: sirve spotifice_v3.ice
+= Los cambios de comportamiento están en el provider (registro, caducidad y operaciones) y en el render (renovación). El control carga spotifice_v4.ice como los demás.
+x La renovación es responsabilidad del render mientras esté vinculado. El enunciado pide que los tres componentes carguen la versión 4.
+
+@ e4 3
+? Ejercicio 4: ¿qué debe mantener ahora el provider para poder revisar las sesiones?
++ Un registro de las sesiones activas
+- Las contraseñas de los usuarios conectados
+- La identidad de cada render vinculado
+- El histórico de pistas de cada sesión
+= Para revisar periódicamente las sesiones hay que saber cuáles hay. En el 3 bastaba con añadir el objeto al adaptador.
+x Las credenciales no hacen falta después de validar. El provider no sabe qué render usa cada sesión ni necesita su histórico.
+
+@ e4 3
+? Ejercicio 4: ¿cómo propone el enunciado probar la caducidad sin esperar cinco minutos?
++ Con un plazo muy corto en la configuración de la prueba
+- Adelantando el reloj del sistema durante la prueba
+- Invocando close() para simular que ha caducado
+- Matando el proceso del provider a mitad de la prueba
+= Como el plazo es una propiedad, las pruebas ponen 1 segundo de plazo y 0,3 de renovación.
+x Cambiar el reloj afecta a toda la máquina. close() probaría el cierre explícito, no la caducidad, y matar el provider elimina todas las sesiones.
+
+@ e4 3
+? Ejercicio 4: ¿qué dos situaciones pide comprobar en las pruebas?
++ Que una sesión inactiva muere y una con actividad sobrevive
+- Que una sesión cerrada muere y que se puede volver a abrir
+- Que el render renueva y que el control recibe un aviso
+- Que el plazo por defecto es 300 y el de renovación es 60 segundos
+= Hay que probar los dos lados. Una implementación que lo cierre todo pasaría la primera comprobación, y una que no cierre nada, la segunda.
+x Una sesión cerrada no se reabre. No existe ningún aviso al control, y los valores por defecto no prueban el comportamiento.
+
+@ e4 3
+? Ejercicio 4: ¿por qué desaconseja el enunciado las esperas fijas y largas en las pruebas?
++ Porque la batería se vuelve lenta y frágil
+- Porque caducarían las sesiones de otras pruebas
+- Porque Ice cierra las conexiones que están inactivas
+- Porque ocultan los errores de concurrencia del revisor
+= Conviene esperar lo justo y en función del plazo configurado: se termina antes y no falla en una máquina más lenta.
+x Son efectos que podrían darse o no, pero el motivo que se da es la lentitud y la fragilidad de la batería.
+
+@ e4 2
+? Ejercicio 4: ¿qué debe hacer el render si descubre que su sesión ya no existe?
++ Tratar el caso: esa sesión ya no le sirve
+- Volver a autenticarse con las credenciales que guardó
+- Seguir renovando hasta que el provider la restaure
+- Terminar su proceso para que lo relance el usuario
+= El enunciado pide «reaccionar» y «tratar el caso en que haya caducado». Lo coherente es dejar de estar vinculado a ella.
+x El render nunca tuvo las credenciales: las envió el control. Una sesión destruida no se restaura, y tirar el proceso es desproporcionado.
+
+@ e4 2
+? Ejercicio 4: el provider se cae y arranca de nuevo. ¿Qué pasa con una sesión que estaba al día en sus renovaciones?
++ Ya no existe, aunque no hubiera vencido su plazo
+- Sigue viva hasta que venza el plazo pendiente
+- Se recupera con el primer renew() del render
+- Se recrea sola, porque el usuario sigue en users.json
+= Las sesiones son objetos en la memoria del provider. El alquiler limita cuánto duran, pero no las conserva entre ejecuciones.
+x renew() se invoca sobre un objeto que ya no está, así que da ObjectNotExistException. users.json guarda usuarios, no sesiones.
+
+@ e4 2
+? Ejercicio 4: el control se autentica, vincula el render y termina sin invocar close(). ¿Qué pasa con la sesión?
++ Sigue viva mientras el render la renueve o reproduzca
+- Se destruye en cuanto se cierra la conexión del control
+- Caduca a los 300 s, porque su dueño ya no está
+- Queda viva para siempre, igual que en el ejercicio 3
+= El alquiler no depende del control, sino de que alguien lo renueve. El render vinculado es quien se encarga.
+x El provider no liga la sesión a una conexión ni a quien se autenticó. Y si el render muriera, entonces sí vencería el plazo.
+
+@ e4 3
+? Ejercicio 4: ¿qué pide el enunciado sobre las pruebas del ejercicio 3?
++ Que sigan pasando con la nueva versión
+- Que se adapten a las tres operaciones nuevas
+- Que se eliminen, porque las sesiones ahora caducan
+- Que se ejecuten con un plazo de un segundo
+= La versión 4 solo añade operaciones: el resto de la especificación no cambia, así que lo anterior debe seguir funcionando.
+x En el ejercicio 3 sí había que adaptar pruebas, porque cambiaban operaciones existentes. El plazo corto es para las pruebas nuevas.
+
+@ e4 1
+? Ejercicio 4: las tres operaciones nuevas son idempotent. ¿Por qué puede serlo renew(), si modifica el plazo?
++ Porque repetirla enseguida deja la sesión igual de viva
+- Porque el plazo se guarda en el cliente y no en el servidor
+- Porque dos renovaciones seguidas suman sus plazos
+- Porque solo la puede invocar un hilo a la vez
+= Invocarla dos veces seguidas equivale a una: el plazo vuelve a contar desde el último renew(). Que Ice la reintente no causa ningún daño.
+x Los plazos no se acumulan; si lo hicieran, no sería idempotente. El plazo lo lleva el provider, y cualquiera con el proxy puede renovar.
+
+@ e4 2
+? Ejercicio 4: un cliente consulta get_user_info() cada 10 segundos, con un plazo de 300 y sin ninguna otra actividad. ¿Qué ocurre?
++ La sesión caduca igualmente al agotarse los 300 segundos
+- La sesión no caduca, porque recibe invocaciones
+- La sesión caduca a los 10 segundos de la última consulta
+- get_user_info() empieza a lanzar AuthError al vencer el plazo
+= get_user_info() no renueva el alquiler. Para el provider, esa sesión lleva inactiva desde su creación o su última renovación.
+x Recibir invocaciones no basta: tienen que ser de las que renuevan. Cuando el objeto desaparece, el error es ObjectNotExistException.
+
+@ e4 1
+? Ejercicio 4: ¿por qué tiene sentido que is_valid_session() reciba el proxy de la sesión y no el nombre de usuario?
++ Porque un usuario puede tener varias sesiones
+- Porque el nombre de usuario es un dato secreto
+- Porque el provider no guarda los nombres de usuario
+- Porque una operación idempotente no admite cadenas
+= Se pregunta por una sesión concreta, y lo que la identifica es su proxy. El mismo usuario puede haberse autenticado varias veces.
+x El nombre no es secreto: lo devuelve get_user_info(). Los parámetros de una operación idempotente pueden ser de cualquier tipo.

@@ -1,0 +1,498 @@
+# Preguntas teóricas de la Prueba 2 redactadas a partir de los apuntes de la asignatura.
+# «@ tema página» (de los apuntes), «? pregunta», «+ correcta», tres «- incorrecta», «= por qué».
+
+@ t5 2
+? ¿Qué orden existe entre los eventos de un mismo proceso?
++ Un orden total: siempre se sabe cuál fue antes
+- Un orden parcial, porque algunos pueden ser concurrentes
+- Ninguno, salvo que el proceso use relojes vectoriales
+- El que decida el observador que recibe los avisos
+= Dentro de un proceso los eventos ocurren uno detrás de otro. La concurrencia solo aparece entre eventos de procesos distintos.
+
+@ t5 4
+? Dos relojes marcan ahora mismo la misma hora, pero uno avanza más deprisa. ¿Qué hay entre ellos?
++ Deriva, aunque en este instante no hay sesgo
+- Sesgo, aunque todavía no hay deriva
+- Ni sesgo ni deriva mientras coincidan
+- Una diferencia de resolución, no de ritmo
+= El sesgo (skew) es la diferencia en un instante, que ahora es cero. La deriva (drift) es la diferencia de ritmo, que acabará produciendo sesgo.
+
+@ t5 3
+? ¿Qué ocurre si dos eventos están más próximos que la resolución del reloj?
++ Reciben la misma marca y no se sabe cuál fue antes
+- El segundo recibe una marca menor que la del primero
+- El reloj aumenta su resolución para poder distinguirlos
+- Se consideran el mismo evento a todos los efectos
+= La resolución es el tiempo entre dos actualizaciones del reloj. Entre una y otra, el valor leído es el mismo.
+
+@ t5 5
+? ¿En qué se diferencian TAI y UTC?
++ UTC se basa en TAI, pero añade segundos intercalares
+- TAI se basa en la rotación de la Tierra y UTC, en relojes atómicos
+- TAI es una escala local y UTC, una escala mundial
+- UTC es más precisa porque usa más relojes atómicos
+= Las dos se apoyan en relojes atómicos. Los segundos intercalares de UTC la mantienen cerca del tiempo astronómico.
+
+@ t5 6
+? Un grupo tiene sincronización externa con cota D. ¿Qué se puede afirmar de su sincronización interna?
++ Que se cumple con una cota de 2D
+- Que se cumple con la misma cota D
+- Que se cumple con una cota de D/2
+- Nada: son propiedades independientes
+= Un reloj puede ir D por delante de la referencia y otro, D por detrás: entre ellos hay como mucho 2D.
+
+@ t5 6
+? ¿Por qué la sincronización interna no implica la externa?
++ Porque los relojes pueden coincidir y estar todos mal
+- Porque la interna solo se aplica a relojes lógicos
+- Porque la externa exige que los relojes tengan la misma deriva
+- Porque la interna solo funciona con dos procesos
+= Interna significa cerca unos de otros. Si nadie consulta una referencia, todo el grupo puede alejarse de UTC a la vez.
+
+@ t5 6
+? Un reloj software va adelantado. ¿Cómo debe corregirse para que siga siendo monótono?
++ Haciendo que avance más despacio durante un tiempo
+- Restándole de golpe la diferencia, para que el error dure lo menos posible
+- Reiniciándolo a cero y sumando la hora correcta
+- Aumentando su resolución hasta que coincida
+= Un salto atrás haría que un evento posterior tuviera una marca menor. Por eso se ralentiza en vez de retrasarse.
+
+@ t5 7
+? ¿Qué suposición hace el algoritmo de Cristian sobre la red?
++ Que la ida y la vuelta tardan lo mismo
+- Que los mensajes llegan siempre en orden de envío
+- Que el tiempo de transmisión es despreciable
+- Que la latencia es idéntica para todos los clientes
+= Por eso suma a la hora del servidor la mitad del tiempo de ida y vuelta. Si el trayecto es asimétrico, aparece el error.
+
+@ t5 7
+? En Berkeley, ¿por qué el maestro envía a cada proceso una corrección y no la hora?
++ Porque la hora habría cambiado al llegar el mensaje
+- Porque los demás procesos no pueden leer su propio reloj
+- Porque así se evita calcular la media de los desfases
+- Porque la corrección es igual para todos y basta un mensaje
+= «Adelanta 15 minutos» sigue siendo válido al llegar, tarde lo que tarde. Además, cada proceso recibe una corrección distinta.
+
+@ t5 8
+? ¿Cuál de estas NO es una de las reglas de la relación happened-before?
++ Si un evento tiene menor marca de Lamport, ocurrió antes
+- El envío de un mensaje ocurre antes que su recepción
+- En un mismo proceso, el evento anterior ocurre antes
+- Si a → b y b → c, entonces a → c
+= La relación se define con el orden local, los mensajes y la transitividad. De una marca menor no se deduce que haya ocurrido antes.
+
+@ t5 9
+? ¿Qué significa que dos eventos sean concurrentes?
++ Que ninguno pudo influir en el otro
+- Que ocurrieron exactamente en el mismo instante
+- Que pertenecen al mismo proceso y al mismo mensaje
+- Que tienen la misma marca en el reloj de Lamport
+= Son concurrentes si no hay happened-before en ningún sentido. Pueden haber ocurrido en instantes muy distintos.
+
+@ t5 9
+? ¿Por qué se habla de causalidad «potencial»?
++ Porque e → e' indica que e pudo influir en e'
+- Porque la relación solo se conoce cuando termina la ejecución
+- Porque depende de la precisión de los relojes físicos
+- Porque solo se cumple si no se pierde ningún mensaje
+= Un proceso puede recibir un mensaje y después hacer algo que no tenga nada que ver. La relación solo garantiza que la influencia era posible.
+
+@ t5 10
+? Los relojes de Lamport cumplen que, si e → e', entonces L(e) < L(e'). ¿Y al revés?
++ No: con L(e) < L(e') pueden ser concurrentes
+- Sí: es una equivalencia en los dos sentidos
+- Sí, siempre que se desempate con el identificador
+- No: con L(e) < L(e') se sabe que e' → e
+= La marca menor solo descarta que el evento de marca mayor ocurriera antes. Para tener la equivalencia hacen falta relojes vectoriales.
+
+@ t5 11
+? ¿Para qué se añade el identificador del proceso a la marca de Lamport?
++ Para obtener un orden total común a todos
+- Para detectar qué eventos son concurrentes
+- Para saber qué proceso tiene el reloj más preciso
+- Para que el receptor pueda responder al emisor
+= Deshace los empates entre marcas iguales. El orden entre eventos concurrentes es arbitrario, pero común a todos.
+
+@ t5 12
+? ¿Qué cuenta la casilla j del reloj vectorial de un proceso i, con j distinto de i?
++ Los eventos de j que pueden haber influido en i
+- Los mensajes que i ha enviado a j
+- Los eventos que j ha tenido en total hasta ese momento
+- Los mensajes de j que i todavía no ha leído
+= Es lo que i sabe de j a través de los mensajes, directa o indirectamente. El proceso j puede haber tenido más eventos.
+
+@ t5 13
+? ¿Cuál es el precio de los relojes vectoriales frente a los de Lamport?
++ Cada mensaje lleva un valor por cada proceso
+- Hay que sincronizarlos con un servidor de tiempo
+- Solo funcionan si los canales son FIFO
+- No permiten saber si un evento precede a otro
+= A cambio de detectar la concurrencia, su tamaño crece con el número de procesos. En Lamport basta un entero.
+
+@ t6 14
+? Al recoger basura en un sistema distribuido, ¿qué referencia es fácil pasar por alto?
++ La que viaja en un mensaje que aún no ha llegado
+- La que guarda el proceso que creó el objeto
+- La que tienen dos procesos a la vez
+- La que apunta a un objeto del mismo proceso
+= Ningún proceso la tiene en ese momento, pero alguien la va a recibir. Por eso el estado global incluye los canales.
+
+@ t6 14
+? Todos los procesos de un algoritmo están pasivos. ¿Ha terminado?
++ Solo si tampoco hay mensajes en tránsito
+- Sí: si nadie trabaja, el algoritmo ha terminado
+- Solo si sus relojes están sincronizados
+- No se puede saber en ningún caso
+= Un mensaje en camino puede reactivar a su receptor. Hay que mirar los procesos y también los canales.
+
+@ t6 15
+? Un corte incluye el envío de un mensaje, pero no su recepción. ¿Es consistente?
++ Sí: el mensaje está en tránsito
+- No: falta la mitad de la comunicación
+- Solo si el emisor no hace nada después
+- No, salvo que el canal sea FIFO
+= Un corte consistente puede contener causas sin sus efectos. Lo que no puede es contener un efecto sin su causa.
+
+@ t6 16
+? ¿Qué exige el algoritmo de Chandy y Lamport de los canales?
++ Que sean fiables y entreguen en orden FIFO
+- Que tengan una latencia máxima conocida
+- Que sean bidireccionales y cifrados
+- Que se vacíen antes de iniciar la captura
+= Los mensajes no se pierden y llegan en orden, y así la marca separa lo anterior de lo posterior a la captura.
+
+@ t6 17
+? En Chandy-Lamport, ¿qué hace un proceso al recibir la primera marca?
++ Graba su estado y envía marcas por sus canales de salida
+- Se detiene hasta recibir una marca por cada uno de sus canales
+- Devuelve la marca al proceso que inició la captura
+- Graba solo los mensajes que tiene pendientes de enviar
+= También anota vacío el canal por el que llegó y empieza a grabar los demás. La aplicación no se detiene.
+
+@ t6 17
+? En Chandy-Lamport, ¿qué mensajes forman el estado de un canal?
++ Los que estaban en tránsito entre las dos capturas locales
+- Todos los que han pasado por él desde el arranque del sistema
+- Los enviados después de la marca, que ya son del nuevo estado
+- Los que se han perdido y habrá que volver a enviar
+= Se enviaron antes de la marca y llegaron cuando el receptor ya había grabado su estado.
+
+@ t6 17
+? ¿Por qué necesita Chandy-Lamport que los canales sean FIFO?
++ Para que ningún mensaje adelante a la marca
+- Para que las marcas lleguen a todos al mismo tiempo
+- Para poder numerar los mensajes de cada canal
+- Para que el sistema se detenga durante la captura
+= Si un mensaje enviado tras la marca llegara antes que ella, el receptor registraría un efecto sin su causa.
+
+@ t6 18
+? El estado que captura Chandy-Lamport, ¿tuvo que existir en la ejecución real?
++ No, pero es consistente y pudo haber existido
+- Sí, justo en el instante en que se envió la primera marca
+- Sí, en el instante en que llegó la última marca
+- No, y por eso puede contener efectos sin causa
+= Los estados locales se graban en momentos distintos. El conjunto corresponde a un orden equivalente de los eventos.
+
+@ t6 18
+? ¿En qué se diferencian un run y una linealización?
++ La linealización respeta además el orden de los mensajes
+- El run respeta además el orden de los mensajes
+- El run incluye solo los eventos de un proceso, y la linealización, los de todos
+- La linealización descarta los eventos concurrentes
+= Los dos ordenan todos los eventos y respetan el orden de cada proceso. Solo la linealización respeta happened-before.
+
+@ t6 20
+? ¿Qué significa «definitely φ»?
++ Que en toda ejecución posible φ se cumple en algún momento
+- Que φ se cumple en todos los estados de cualquier ejecución posible
+- Que φ se cumple en el estado final de la ejecución
+- Que φ se cumple en algún estado de alguna ejecución
+= Todas las linealizaciones pasan por algún estado con φ cierto. No exige que se cumpla siempre, y la última opción es «possibly».
+
+@ t6 20
+? ¿Qué es un predicado estable?
++ El que, una vez cierto, sigue siéndolo siempre
+- El que es cierto en todos los estados alcanzables
+- El que da el mismo valor en todos los procesos
+- El que no cambia si se pierden mensajes
+= Que un objeto sea basura o que haya interbloqueo son ejemplos: no dejan de cumplirse por sí solos.
+
+@ t7 22
+? ¿Qué pide el requisito de ordering en exclusión mutua?
++ Que se respete happened-before entre peticiones
+- Que se entre por orden de identificador de proceso
+- Que se entre en el orden en que llegan al servidor
+- Que ningún proceso entre dos veces seguidas
+= Si una petición ocurrió antes que otra, debe concederse antes. El orden de llegada a un servidor puede no coincidir con ese.
+
+@ t7 23
+? ¿Por qué el servidor central no garantiza ordering?
++ Porque una petición anterior puede llegar más tarde
+- Porque atiende antes a los procesos de mayor identificador
+- Porque no guarda las peticiones que no puede atender
+- Porque puede conceder el permiso a dos procesos
+= Atiende por orden de llegada, y la red puede retrasar el mensaje que se envió primero.
+
+@ t7 25
+? En el algoritmo de anillo para exclusión mutua, ¿qué decide el orden de entrada?
++ La posición de cada proceso respecto al testigo
+- La marca de Lamport de cada petición
+- El identificador, de mayor a menor
+- El orden en que se hicieron las peticiones
+= Entra el siguiente interesado por el que pasa el testigo, aunque otro lo hubiera pedido antes.
+
+@ t7 26
+? En Ricart y Agrawala, ¿cuándo aplaza un proceso su respuesta?
++ Si está dentro, o quiere entrar y su petición es anterior
+- Si está dentro, o el proceso que pide tiene menor identificador
+- Siempre que quiera entrar, sea cual sea su marca
+- Solo si está dentro de la sección crítica
+= En HELD aplaza siempre. En WANTED compara marcas: si la suya va antes, aplaza; si no, responde. En RELEASED responde enseguida.
+
+@ t7 26
+? En Ricart y Agrawala, dos peticiones tienen la misma marca de Lamport. ¿Quién entra antes?
++ El proceso con menor identificador
+- El proceso que reciba antes una respuesta
+- Ninguno: los dos repiten la petición
+- El proceso que entró hace más tiempo
+= Se usa el par (marca, identificador). El desempate es arbitrario, pero todos los procesos llegan al mismo resultado.
+
+@ t7 27
+? ¿De qué propiedad de los conjuntos depende la seguridad de Maekawa?
++ De que dos cualesquiera compartan algún proceso
+- De que no haya ningún proceso en dos conjuntos
+- De que todos incluyan al proceso coordinador
+- De que tengan tamaños diferentes
+= El proceso compartido da su voto a uno solo, así que dos procesos no pueden reunir todos los votos a la vez.
+
+@ t7 28
+? ¿Qué problema tiene el algoritmo original de Maekawa?
++ Puede acabar en interbloqueo
+- Permite que entren dos procesos a la vez
+- Necesita más mensajes que Ricart y Agrawala
+- Depende de un único servidor de votos
+= Varios procesos pueden quedarse cada uno con parte de los votos, a la espera del resto. La variante de Sanders lo evita ordenando las peticiones.
+
+@ t7 29
+? Se cae el proceso que hace de servidor central de exclusión mutua. ¿Qué ocurre?
++ Nadie más puede entrar hasta que se elija a otro
+- Entra el primero de la cola, que ya tenía el permiso
+- Los demás pasan a pedirse permiso entre ellos
+- Nada, porque el permiso lo tiene quien está dentro
+= Es un punto único de fallo. Lo habitual es sustituirlo mediante un algoritmo de elección.
+
+@ t8 30
+? ¿Qué exige safety en un algoritmo de elección?
++ Que solo se elija al proceso vivo de mayor id
+- Que todos los procesos acaben eligiendo a alguien
+- Que el elegido no pueda fallar después
+- Que solo un proceso pueda convocar elecciones
+= Cada participante o todavía no ha elegido, o ha elegido al proceso correcto. Que todos acaben eligiendo es liveness.
+
+@ t8 30
+? En el anillo de Chang y Roberts, ¿qué hace un proceso que recibe un identificador mayor que el suyo?
++ Lo reenvía al siguiente sin cambiarlo
+- Lo sustituye por el suyo y lo reenvía
+- Lo descarta y convoca otra elección
+- Contesta a quien lo envió que sigue vivo
+= Así sobrevive el identificador mayor. Solo lo sustituye si es menor que el suyo y aún no participaba.
+
+@ t8 30
+? En Chang y Roberts, ¿cómo sabe un proceso que ha ganado?
++ Porque recibe su propio identificador
+- Porque nadie le contesta dentro del plazo
+- Porque recibe un voto de cada proceso
+- Porque el coordinador anterior se lo comunica
+= Si su identificador ha dado la vuelta completa, nadie tenía uno mayor. Después lo anuncia con el mensaje elected.
+
+@ t8 31
+? ¿Qué supone el algoritmo del abusón que no supone el anillo?
++ Un sistema síncrono, en el que valen los plazos
+- Unos canales de comunicación en los que se pierden mensajes
+- Unos identificadores que se pueden repetir
+- Un anillo lógico conocido por todos
+= Detecta las caídas porque no llega respuesta a tiempo, y eso solo es fiable si los retardos están acotados.
+
+@ t8 31
+? En el algoritmo del abusón, ¿qué debe conocer cada proceso?
++ Los identificadores de todos los demás
+- Solo el identificador del siguiente proceso
+- Solo el identificador del coordinador actual
+- La carga de trabajo de todos los demás
+= Convoca enviando el mensaje a los de identificador mayor, así que tiene que saber cuáles son.
+
+@ t8 32
+? En el algoritmo del abusón, ¿qué hace quien recibe un mensaje election?
++ Contesta y convoca su propia elección
+- Contesta que está vivo y espera el resultado
+- Lo reenvía al siguiente de mayor identificador
+- Se declara coordinador si no hay otro
+= Tiene un identificador mayor que quien convocó, así que se encarga él. Quien no recibe respuesta de ninguno mayor es el que gana.
+
+@ t8 33
+? Con el abusón, se recupera un proceso con el mayor identificador. ¿Qué ocurre?
++ Se proclama coordinador aunque ya hubiera otro
+- Queda como suplente del coordinador actual
+- Espera a que falle el coordinador actual
+- Solo es coordinador si los demás lo votan
+= De ahí el nombre: el mayor se impone siempre, aunque el coordinador actual funcione bien.
+
+@ t9 33
+? ¿Qué diferencia hay entre recibir y entregar un mensaje multicast?
++ Entregar es pasarlo a la aplicación, quizá tras retenerlo
+- Recibir es pasarlo a la aplicación, y entregar es enviarlo al grupo
+- Entregar es confirmar al emisor que ha llegado
+- Ninguna: son dos nombres de la misma operación
+= Un mensaje recibido puede quedar retenido hasta que le toque por orden. Las garantías se definen sobre la entrega.
+
+@ t9 34
+? ¿Cuándo deja de ser suficiente el multicast básico?
++ Si el emisor cae sin terminar el envío
+- Si el grupo tiene más de un emisor
+- Si los mensajes son concurrentes entre sí
+- Si el emisor también pertenece al grupo
+= Es un envío a cada miembro. Una caída a mitad deja el mensaje entregado solo en una parte del grupo.
+
+@ t9 34
+? ¿Qué añade el acuerdo uniforme al acuerdo del multicast fiable?
++ Que cuenta también lo entregado por un proceso que luego falla
+- Que todos los procesos entregan al mismo tiempo
+- Que todos los procesos entregan en el mismo orden, aunque sean mensajes de distintos emisores
+- Que el mensaje se entrega exactamente una vez
+= En el acuerdo simple solo obliga lo que entrega un proceso correcto. En el uniforme basta con que lo haya entregado cualquiera.
+
+@ t9 35
+? ¿Qué garantiza el orden total en multicast?
++ Que todos entregan los mensajes en el mismo orden
+- Que todos entregan los mensajes en el orden de envío
+- Que se respeta a la vez el orden FIFO y el causal
+- Que se entregan según la hora real del envío
+= Solo exige que coincidan. Todos podrían entregar al revés dos mensajes de un mismo emisor y seguiría siendo orden total.
+
+@ t9 35
+? En un foro se lee una respuesta antes que su pregunta. ¿Qué orden de multicast lo evitaría?
++ El orden causal
+- El orden FIFO
+- Cualquier orden total
+- El multicast fiable
+= Quien responde ha leído la pregunta: hay una relación causal entre dos emisores distintos. FIFO solo ordena los mensajes de un mismo emisor.
+
+@ t9 36
+? ¿Qué pide la propiedad de terminación en el consenso?
++ Que todo proceso correcto acabe decidiendo
+- Que todos los procesos correctos decidan lo mismo
+- Que los procesos que fallan acaben recuperándose
+- Que se decida un valor propuesto por la mayoría
+= Es la parte de progreso. Que decidan lo mismo es el acuerdo.
+
+@ t9 36
+? ¿En qué se diferencia el problema de los generales bizantinos del consenso?
++ En que solo un proceso propone el valor
+- En que cada proceso decide un valor distinto
+- En que no se admite ningún fallo
+- En que se decide un vector de valores
+= El comandante propone y los demás deben ponerse de acuerdo. En el consenso proponen todos, y el vector es de la consistencia interactiva.
+
+@ t9 37
+? ¿Por qué tres procesos no pueden tolerar uno bizantino?
++ Porque un leal no puede saber cuál de los otros dos miente
+- Porque con tres procesos nunca hay mayoría posible
+- Porque el traidor puede impedir que lleguen los mensajes
+- Porque hacen falta relojes sincronizados para votar
+= Recibe dos versiones contradictorias y nada le permite distinguirlas. Para f traidores hacen falta al menos 3f + 1 procesos.
+
+@ t10 40
+? En primary-backup, ¿qué hacen las réplicas de respaldo mientras el primario funciona?
++ Están pasivas, preparadas para relevarlo
+- Atienden las lecturas de los clientes para descargarlo
+- Atienden las escrituras por turnos
+- Votan cada operación del primario
+= Solo el primario atiende a los clientes. Si las demás respondieran lecturas, sería un esquema de líder y seguidores.
+
+@ t10 40
+? Un backup deja de recibir los latidos (heartbeats) del primario. ¿Qué puede concluir en un sistema asíncrono?
++ Nada seguro: puede haber caído o ir lento
+- Que el primario ha caído con certeza
+- Que el propio backup ha quedado aislado
+- Que otro backup ya ha tomado el relevo
+= Sin cota para los retardos, no se distingue lento de caído. Relevarlo por error podría dejar dos primarios.
+
+@ t10 42
+? ¿Qué ventaja tiene que solo el líder acepte escrituras?
++ Que no hay conflictos entre escritores
+- Que las lecturas siempre dan el último valor
+- Que la escritura no depende de un solo nodo
+- Que no hace falta propagar los cambios
+= Un único escritor fija el orden. Aun así, hay que propagar, y con replicación asíncrona un seguidor puede dar valores antiguos.
+
+@ t10 42
+? Un seguidor lento retrasa las escrituras de todos los clientes. ¿Qué replicación se está usando?
++ Síncrona
+- Asíncrona
+- Eventual
+- Sin líder
+= El líder espera a los seguidores antes de confirmar. En la asíncrona confirma sin esperarlos.
+
+@ t10 44
+? Según el teorema CAP, ¿qué hay que elegir durante una partición de red?
++ Entre consistencia y disponibilidad
+- Entre latencia y número de réplicas
+- Entre disponibilidad y tolerancia a fallos
+- Entre consistencia y escalabilidad
+= Con la red partida, una réplica aislada responde aunque el dato pueda ser viejo (AP) o lo rechaza (CP).
+
+@ t10 44
+? Una réplica aislada por una partición sigue contestando, quizá con datos antiguos. ¿Qué prioriza el sistema?
++ La disponibilidad (AP)
+- La consistencia de los datos (CP)
+- La durabilidad (CA)
+- El orden total (CP)
+= Prefiere dar una respuesta posiblemente obsoleta antes que un error. Es el comportamiento de Cassandra o DynamoDB.
+
+@ t10 46
+? ¿Qué distingue la consistencia secuencial de la linealizable?
++ Que la secuencial no tiene que respetar el tiempo real
+- Que la secuencial permite un orden distinto en cada proceso
+- Que la linealizable solo ordena lo relacionado causalmente
+- Que la linealizable no respeta el orden de cada programa
+= En las dos hay un único orden para todos. La linealizable exige además que coincida con el momento real de las operaciones.
+
+@ t10 47
+? En la consistencia causal, ¿cómo pueden verse dos escrituras concurrentes?
++ En distinto orden según el proceso
+- En el mismo orden, pero solo si no hay fallos
+- Siempre en el orden en que se hicieron
+- Solo la última; la otra se descarta
+= Solo obliga a que todos vean en el mismo orden lo que está relacionado causalmente.
+
+@ t10 50
+? Publicas un comentario, recargas la página y no aparece. ¿Qué garantía de sesión falta?
++ Read-your-writes
+- Monotonic reads
+- Monotonic writes
+- Writes-follow-reads
+= Un cliente debería ver sus propias escrituras aunque le atienda otra réplica. Monotonic reads habla de no retroceder en lo ya leído.
+
+@ t10 49
+? ¿Qué aportan las garantías de sesión?
++ Coherencia para un cliente que puede cambiar de réplica
+- Un mismo orden de operaciones para todos los clientes
+- Réplicas idénticas en todo momento
+- Un único líder durante toda la sesión
+= Están centradas en un cliente. No hacen que las réplicas coincidan, solo evitan que ese cliente vea cosas incoherentes.
+
+@ t10 52
+? En un quórum, ¿qué evita la condición W > N/2?
++ Que haya dos escrituras sin réplica común
+- Que una lectura obtenga un valor que ya es antiguo
+- Que una réplica caída impida leer
+- Que haya más lectores que escritores
+= Dos mayorías siempre comparten alguna réplica, y ahí se detecta el conflicto. Lo de las lecturas depende de R + W > N.
+
+@ t10 53
+? ¿Qué caracteriza a la configuración ROWA de un quórum?
++ Lee una réplica y escribe en todas
+- Lee todas las réplicas y escribe en una
+- Lee y escribe en la mayoría
+- Lee y escribe en una sola réplica
+= Read One, Write All: las lecturas son muy rápidas, pero una sola réplica caída impide escribir.

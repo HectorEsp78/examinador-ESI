@@ -46,8 +46,8 @@ body {
 .toc { break-after: page; }
 .toc ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 10mm; }
 .toc li.l1 { break-after: avoid; }
-.toc li { margin: .8mm 0; }
-.toc li.l1 { font-weight: 700; margin-top: 2.4mm; font-size: 10.5pt; }
+.toc li { margin: .55mm 0; line-height: 1.3; }
+.toc li.l1 { font-weight: 700; margin-top: 2mm; font-size: 10.5pt; }
 .toc li.l1:first-child { margin-top: 0; }
 .toc li.l2 { padding-left: 6mm; color: #374151; }
 .toc a { color: inherit; text-decoration: none; }
@@ -144,6 +144,7 @@ th code { background: rgba(255,255,255,.2); color: #fff; }
 .anexo .ln b { flex: 1; min-width: 0; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; }
 .anexo .ln.hit { background: #fef3c7; border-color: #d97706; }
 .anexo .ln.hit i { color: #92400e; }
+.anexo .qa .cap { margin-bottom: 1.6mm; }
 .anexo .qa { margin: 0 0 2.8mm; padding-left: 3mm; border-left: 2px solid #99f6e4; font-size: 9pt; line-height: 1.42; }
 .anexo .qa p { margin: 0 0 .6mm; text-align: left; hyphens: manual; }
 .anexo .q { font-weight: 700; color: #111827; }

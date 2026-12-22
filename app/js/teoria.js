@@ -1,0 +1,310 @@
+/* Preguntas teóricas de la Prueba 2: tarjetas de una en una, en tandas de 10.
+ *
+ * Sin problemas ni comunicación indirecta (la selección se hace en tools/build_teoria.py).
+ * En data/teoria_p2.json la primera opción es la correcta; aquí se barajan. Al responder se
+ * dice en el momento si está bien y por qué, y al acabar la tanda, la puntuación. Primero salen
+ * las que aún no se han visto; después, las que se fallaron la última vez.
+ */
+
+const KEY = "examinador:v1:teoria";
+const ROUND = 10;
+const LETTERS = ["a", "b", "c", "d"];
+// «Ninguna de las anteriores» y similares van siempre al final
+const LAST = /^(tod[oa]s (los|las|son|est)|ningun[oa] (de|es|respuesta)|ambos |no hay relación)/i;
+
+let data = null;
+let ctx = null; // { openPage(page) }
+let root = null;
+let saved = null; // { last: {id: 1|0}, rounds: [{date, ok, total, topic}], current }
+
+const $ = (selector) => root.querySelector(selector);
+const esc = (value) =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function load() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(KEY)) || {};
+    return { last: stored.last || {}, rounds: stored.rounds || [], current: stored.current || null };
+  } catch {
+    return { last: {}, rounds: [], current: null };
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {
+    /* sin almacenamiento el test sigue funcionando, pero no recuerda nada */
+  }
+}
+
+/* Banner de la pestaña «Sistemas Distribuidos» */
+export function renderTheoryBanner() {
+  const { rounds, current } = load();
+  const last = rounds.at(-1);
+  const note = current
+    ? "Tienes una tanda a medias."
+    : last
+      ? `Última tanda: ${last.ok} de ${last.total}.`
+      : "";
+  return `
+    <a class="th-banner" href="#/teoria">
+      <span class="th-banner-cards" aria-hidden="true"><i></i><i></i><i>?</i></span>
+      <span class="th-banner-text">
+        <strong>Preguntas teóricas · Prueba 2</strong>
+        <span>Tarjetas de una en una, en tandas de 10, con la explicación al momento. Sin problemas
+        ni comunicación indirecta. ${note}</span>
+      </span>
+      <span class="btn primary">${current ? "Continuar" : "Empezar"}</span>
+    </a>`;
+}
+
+export async function openTheory(view, context) {
+  root = view;
+  ctx = context;
+  saved = load();
+  document.title = "Preguntas teóricas · Examinador";
+  if (!data) {
+    try {
+      const response = await fetch("data/teoria_p2.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      data = await response.json();
+    } catch (error) {
+      console.error(error);
+      if (isOpen()) root.innerHTML = `<div class="empty-state th"><strong>No se pudieron cargar las preguntas.</strong><br />Comprueba la conexión y recarga la página.</div>`;
+      return;
+    }
+    if (!isOpen()) return;
+  }
+  const { current } = saved;
+  const valid = current?.items?.length && current.items.every((item) => question(item.id));
+  if (valid) showCard();
+  else showStart();
+}
+
+const isOpen = () => location.hash.startsWith("#/teoria");
+const question = (id) => data.questions.find((q) => q.id === id);
+const topicName = (id) => data.topics.find((t) => t.id === id)?.title || "Todos los temas";
+const inTopic = (topic) => data.questions.filter((q) => topic === "all" || q.t === topic);
+
+/* ------------------------------------------------------------------ Inicio */
+
+function showStart() {
+  const topics = [{ id: "all", title: "Todos los temas" }, ...data.topics];
+  const chips = topics
+    .map((topic) => {
+      const list = inTopic(topic.id);
+      const known = list.filter((q) => saved.last[q.id] === 1).length;
+      return `<button type="button" class="th-topic ${topic.id === "all" ? "all" : ""}" data-topic="${topic.id}">
+          <strong>${esc(topic.title)}</strong>
+          <span>${known} de ${list.length} acertadas</span>
+          <i style="--done:${(known / list.length) * 100}%"></i>
+        </button>`;
+    })
+    .join("");
+  const pending = saved.current;
+  const done = pending ? pending.items.filter((item) => item.next).length : 0;
+  const rounds = saved.rounds.slice(-12);
+  const history = rounds.length
+    ? `<div class="th-history"><h2>Tus últimas tandas</h2><ol>${rounds
+        .map((r) => `<li class="${r.ok / r.total >= 0.5 ? "ok" : "bad"}" title="${esc(topicName(r.topic))}">${r.ok}<small>/${r.total}</small></li>`)
+        .join("")}</ol></div>`
+    : "";
+  root.innerHTML = `
+    <div class="th">
+      <a class="back-link" href="#/" data-back>← Exámenes</a>
+      <h1>Preguntas teóricas</h1>
+      <p class="th-lead">Prueba 2 de Sistemas Distribuidos. ${ROUND} tarjetas por tanda: respondes, ves si has
+        acertado y por qué, y pasas a la siguiente. No hay problemas de cálculo ni con figuras, y no entra
+        comunicación indirecta (tema 4).</p>
+      ${pending ? `<p class="th-resume"><button type="button" class="btn primary">Continuar la tanda, pregunta ${done + 1} de ${pending.items.length}</button></p>` : ""}
+      <div class="th-topics">${chips}</div>
+      ${history}
+    </div>`;
+  $(".th-resume button")?.addEventListener("click", showCard);
+  root.querySelectorAll("[data-topic]").forEach((button) =>
+    button.addEventListener("click", () => startRound(button.dataset.topic)),
+  );
+}
+
+/* ------------------------------------------------------------------- Tanda */
+
+function draw(topic) {
+  const rank = (q) => (saved.last[q.id] === undefined ? 0 : saved.last[q.id] === 0 ? 1 : 2);
+  const list = shuffle(inTopic(topic)).sort((a, b) => rank(a) - rank(b)); // sort es estable
+  return shuffle(list.slice(0, ROUND));
+}
+
+function startRound(topic, questions = draw(topic)) {
+  saved.current = {
+    topic,
+    items: questions.map((q) => {
+      const order = shuffle(q.o.map((_, i) => i));
+      const last = order.filter((i) => q.o[i].length < 45 && LAST.test(q.o[i]));
+      return { id: q.id, order: [...order.filter((i) => !last.includes(i)), ...last], pick: null };
+    }),
+  };
+  save();
+  showCard();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function showCard() {
+  const { items, topic } = saved.current;
+  const index = items.findIndex((item) => item.pick === null || !item.next);
+  if (index < 0) {
+    showResult();
+    return;
+  }
+  const item = items[index];
+  const q = question(item.id);
+  const left = items.length - index - 1;
+  root.innerHTML = `
+    <div class="th">
+      <div class="th-top">
+        <button type="button" class="back-link th-quit">← Temas</button>
+        <span>${esc(topicName(topic))}</span>
+      </div>
+      <ol class="th-dots" aria-label="Progreso de la tanda">${dots(index)}</ol>
+      <div class="th-deck" data-left="${Math.min(left, 2)}">
+        <article class="th-card" aria-labelledby="th-q">
+          <p class="th-tag"><b>${index + 1} de ${items.length}</b>${esc(topicName(q.t))}${q.x ? ` · ${esc(q.x)}` : ""}</p>
+          <h1 id="th-q" tabindex="-1">${esc(q.q)}</h1>
+          <div class="th-options">${item.order
+            .map((opt, pos) => `<button type="button" class="th-option" data-opt="${opt}">
+                <b>${LETTERS[pos]}</b><span>${esc(q.o[opt])}</span></button>`)
+            .join("")}</div>
+          <div class="th-feedback" role="status"></div>
+        </article>
+      </div>
+    </div>`;
+  $(".th-quit").addEventListener("click", showStart);
+  $("#th-q").focus({ preventScroll: true });
+  $(".th-options").addEventListener("click", (event) => {
+    const button = event.target.closest(".th-option");
+    if (button && item.pick === null) answer(item, q, index, Number(button.dataset.opt));
+  });
+  if (item.pick !== null) reveal(item, q, index); // se recargó con la respuesta a la vista
+}
+
+function dots(index) {
+  return saved.current.items
+    .map((item, i) => {
+      const state = item.pick === null ? "" : item.pick === 0 ? "ok" : "bad";
+      const text = state === "ok" ? "acertada" : state === "bad" ? "fallada" : "pendiente";
+      return `<li class="${state} ${i === index ? "now" : ""}"><span class="th-sr">Pregunta ${i + 1}, ${text}</span></li>`;
+    })
+    .join("");
+}
+
+function answer(item, q, index, opt) {
+  item.pick = opt;
+  saved.last[q.id] = opt === 0 ? 1 : 0;
+  save();
+  reveal(item, q, index);
+}
+
+function reveal(item, q, index) {
+  const ok = item.pick === 0;
+  root.querySelectorAll(".th-option").forEach((button) => {
+    const opt = Number(button.dataset.opt);
+    button.disabled = true;
+    if (opt === 0) button.classList.add("ok");
+    else if (opt === item.pick) button.classList.add("bad");
+  });
+  $(".th-dots").innerHTML = dots(index);
+  $(".th-card").classList.add(ok ? "is-ok" : "is-bad");
+  const final = index + 1 === saved.current.items.length;
+  $(".th-feedback").innerHTML = `
+    <p class="th-verdict">${ok ? "¡Correcto!" : `Incorrecto. La correcta es la ${LETTERS[item.order.indexOf(0)]}.`}</p>
+    <p>${esc(q.e)}</p>
+    <div class="th-actions">
+      ${q.p ? `<button type="button" class="btn ghost small th-page">Ver en los apuntes · p. ${q.p}</button>` : ""}
+      <button type="button" class="btn primary th-next">${final ? "Ver puntuación" : "Siguiente"}</button>
+    </div>`;
+  $(".th-page")?.addEventListener("click", () => ctx.openPage(q.p));
+  $(".th-next").addEventListener("click", () => next(item));
+  $(".th-next").focus({ preventScroll: true });
+  $(".th-next").scrollIntoView({ block: "nearest" });
+}
+
+function next(item) {
+  if (item.next) return; // doble clic durante la animación
+  item.next = true;
+  save();
+  const go = () => {
+    if (!isOpen()) return;
+    showCard();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) go();
+  else {
+    $(".th-card").classList.add("leave");
+    setTimeout(go, 240);
+  }
+}
+
+/* -------------------------------------------------------------- Puntuación */
+
+function showResult() {
+  const { items, topic } = saved.current;
+  const ok = items.filter((item) => item.pick === 0).length;
+  const total = items.length;
+  const wrong = items.filter((item) => item.pick !== 0).map((item) => [item, question(item.id)]);
+  saved.rounds = [...saved.rounds, { date: new Date().toISOString(), ok, total, topic }].slice(-60);
+  saved.current = null;
+  save();
+  const pct = ok / total;
+  const text = pct === 1 ? "Pleno. Esto lo tienes." : pct >= 0.8 ? "Muy bien." : pct >= 0.5 ? "Aprobado. Repasa las falladas." : "Toca repasar antes de la siguiente tanda.";
+  root.innerHTML = `
+    <div class="th">
+      <section class="th-result ${pct >= 0.5 ? "ok" : "bad"}">
+        <p class="th-score"><strong>${ok}</strong><span>de ${total}</span></p>
+        <h1 tabindex="-1">${text}</h1>
+        <p>${esc(topicName(topic))} · ${ok} ${ok === 1 ? "acierto" : "aciertos"} y ${wrong.length} ${wrong.length === 1 ? "fallo" : "fallos"}</p>
+        <div class="th-actions">
+          <button type="button" class="btn primary" data-do="again">Otra tanda</button>
+          ${wrong.length ? `<button type="button" class="btn ghost" data-do="wrong">Repetir ${wrong.length === 1 ? "la fallada" : `las ${wrong.length} falladas`}</button>` : ""}
+          <button type="button" class="btn ghost" data-do="topics">Cambiar de tema</button>
+        </div>
+      </section>
+      ${wrong.length ? `<section class="th-review"><h2>Para repasar</h2>${wrong
+        .map(([item, q]) => `<article>
+            <h3>${esc(q.q)}</h3>
+            <p class="bad"><b>Tu respuesta</b> ${esc(q.o[item.pick])}</p>
+            <p class="ok"><b>Correcta</b> ${esc(q.o[0])}</p>
+            <p>${esc(q.e)}</p>
+            ${q.p ? `<button type="button" class="btn ghost small" data-page="${q.p}">Ver en los apuntes · p. ${q.p}</button>` : ""}
+          </article>`)
+        .join("")}</section>` : ""}
+    </div>`;
+  $("h1").focus({ preventScroll: true });
+  $('[data-do="again"]').addEventListener("click", () => startRound(topic));
+  $('[data-do="wrong"]')?.addEventListener("click", () => startRound(topic, shuffle(wrong.map(([, q]) => q))));
+  $('[data-do="topics"]').addEventListener("click", showStart);
+  root.querySelectorAll("[data-page]").forEach((button) =>
+    button.addEventListener("click", () => ctx.openPage(Number(button.dataset.page))),
+  );
+}
+
+/* Teclado: a-d o 1-4 para responder. Intro pulsa «Siguiente», que recibe el foco. */
+document.addEventListener("keydown", (event) => {
+  if (!isOpen() || event.ctrlKey || event.metaKey || event.altKey || document.querySelector(".modal-backdrop")) return;
+  const key = event.key.toLowerCase();
+  const pos = LETTERS.includes(key) ? LETTERS.indexOf(key) : Number(key) - 1;
+  const button = document.querySelectorAll(".th-option")[pos];
+  if (button && !button.disabled) button.click();
+});

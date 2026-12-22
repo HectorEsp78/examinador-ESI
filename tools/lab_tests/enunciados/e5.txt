@@ -1,0 +1,269 @@
+@ e5 1
+? Ejercicio 5: find_track() no devuelve nada. ¿Cómo llega entonces la respuesta a quien busca?
++ El provider invoca track_found() sobre el listener que recibió
+- Quien busca consulta el topic hasta que aparece un resultado
+- IceStorm reúne las respuestas y las entrega todas juntas
+- El provider publica track_found() en el mismo topic de búsqueda
+= Es una llamada de vuelta (callback): el listener viaja como parámetro y cada provider que tiene la pista lo invoca directamente.
+x El topic solo se usa para repartir la pregunta. IceStorm no almacena ni agrupa respuestas, y nadie tiene que consultar nada.
+
+@ e5 1
+? Ejercicio 5: ¿por qué ni find_track() ni track_found() declaran excepciones?
++ Porque quien publica en un topic no espera respuesta
+- Porque la búsqueda no puede fallar en ningún caso
+- Porque todos los errores se notifican con un TrackInfo nulo
+- Porque IceStorm las convierte en eventos de otro topic
+= Un evento viaja en un solo sentido: no hay valor de retorno ni excepción que pueda volver al emisor. La interfaz ya lo refleja.
+x Claro que puede haber fallos (un listener inalcanzable, por ejemplo), pero los trata cada provider en su lado. No existe ese topic de errores ni el convenio del nulo.
+
+@ e5 1
+? Ejercicio 5: ¿qué recibe track_found()?
++ La información de la pista y el proxy del provider que la tiene
+- La información de la pista y el número de providers que quedan por contestar
+- El identificador de la pista y su contenido de audio
+- Solo el proxy del provider; la pista ya la conoce quien busca
+= Con el TrackInfo se sabe qué se ha encontrado y con el proxy se puede trabajar con ese provider: vincular el render, abrir flujos, etc.
+x Nadie sabe cuántos providers quedan por responder. Y el audio se pide después, bloque a bloque.
+
+@ e5 2
+? Ejercicio 5: ¿qué limitación de las versiones anteriores motiva este ejercicio?
++ Que el cliente tenía que conocer de antemano el proxy del provider
+- Que un provider solo podía atender a un cliente a la vez
+- Que el identificador de una pista cambiaba de un provider a otro
+- Que el render no podía cambiar de provider una vez vinculado
+= Conociendo solo un proxy, el cliente estaba limitado a las pistas de ese provider. Con varios, no sabe cuál tiene la que busca ni cuántos hay.
+x Varios clientes ya podían usar el mismo provider. El identificador depende del contenido de la pista, y bind siempre ha permitido cambiar de provider.
+
+@ e5 2
+? Ejercicio 5: ¿qué hace un provider que no tiene la pista buscada?
++ No responde
+- Invoca track_found() con un TrackInfo nulo
+- Reenvía la búsqueda a otro provider
+- Lanza TrackError hacia el listener
+= El enunciado es claro: el provider que no tiene la pista no responde.
+x Como consecuencia, el que busca no puede distinguir «nadie la tiene» de «todavía no han contestado». No hay respuestas negativas ni reenvíos.
+
+@ e5 2
+? Ejercicio 5: han pasado dos segundos y no ha llegado ninguna respuesta. ¿Qué se puede afirmar?
++ Nada seguro: puede que no la tenga nadie o que tarden
+- Que ningún provider suscrito tiene la pista
+- Que IceStorm está parado o el topic no existe
+- Que el listener se registró con una identidad equivocada
+= Una búsqueda sin resultados es indistinguible de una a la que aún no se han recibido respuestas. Por eso se decide un criterio de espera.
+x Las otras tres son posibles explicaciones, pero el silencio no permite elegir entre ellas.
+
+@ e5 2
+? Ejercicio 5: ¿qué criterios propone el enunciado para dar por terminada la espera?
++ La primera respuesta, un plazo, o ambos
+- Una respuesta por cada provider suscrito al topic
+- Un evento final que publica IceStorm tras repartir
+- La segunda respuesta, para poder comparar
+= Como no se sabe cuántas respuestas habrá, es quien busca quien decide cuándo deja de esperar.
+x El emisor no conoce a los suscriptores ni su número. IceStorm no anuncia el final de nada.
+
+@ e5 2
+? Ejercicio 5: ¿cómo debe obtener el provider el proxy que envía en track_found()?
++ A partir de la invocación en curso, con current
+- Leyendo de su configuración host y puerto
+- Pidiéndoselo al gestor de topics de IceStorm
+- Copiando el proxy que venía en la búsqueda
+= El enunciado pide construirlo con el adaptador y la identidad de current, no con la configuración. Así es correcto sea cual sea el puerto o el despliegue.
+x En la configuración puede no haber un puerto fijo. IceStorm conoce suscriptores, pero no se le pregunta eso, y en la búsqueda solo viaja el proxy del listener.
+
+@ e5 2
+? Ejercicio 5: ¿qué dos comprobaciones recomienda hacer sobre el listener antes de responder?
++ Que no es nulo y que es un MediaFinderListener
+- Que no es nulo y que pertenece a un usuario registrado
+- Que está suscrito al topic y que no ha recibido otra respuesta
+- Que está en la misma máquina y que su puerto es fijo
+= Se pide comprobar que la referencia no es nula y, con ice_isA(), que el objeto es realmente un MediaFinderListener.
+x En este ejercicio no hay usuarios. El listener no se suscribe al topic, puede recibir varias respuestas y puede estar en cualquier máquina.
+
+@ e5 2
+? Ejercicio 5: un listener ha dejado de existir cuando el provider intenta responderle. ¿Qué exige el enunciado?
++ Que el provider siga atendiendo las búsquedas siguientes
+- Que el provider reintente hasta que el listener conteste
+- Que el provider se dé de baja del topic y se vuelva a suscribir
+- Que el error se propague a quien publicó la búsqueda
+= Un listener que no se pueda invocar no debe impedir al provider atender búsquedas posteriores: el fallo se trata y se sigue.
+x Reintentar sin límite bloquearía un hilo. La suscripción no tiene nada que ver, y al publicador no le puede llegar ningún error.
+
+@ e5 2
+? Ejercicio 5: ¿por qué MediaControl deja de ser un cliente puro?
++ Porque tiene que ofrecer un objeto para recibir las respuestas
+- Porque pasa a almacenar una copia de las pistas encontradas
+- Porque se suscribe al topic y responde a otras búsquedas
+- Porque el render lo invoca para saber qué provider usar
+= Para que los providers puedan invocar track_found() hace falta un sirviente en un adaptador activo, y eso es ser servidor.
+x No guarda pistas ni responde búsquedas, y no está suscrito: solo publica. El render no conoce al control.
+
+@ e5 2
+? Ejercicio 5: ¿por qué el adaptador del control no necesita puerto fijo ni identidad conocida?
++ Porque su proxy viaja en la propia búsqueda
+- Porque IceStorm asigna un puerto a cada publicador
+- Porque los providers lo buscan por su nombre
+- Porque solo se comunica dentro de su máquina
+= Quien necesita invocar al listener recibe su proxy completo como parámetro. Por eso basta con endpoints «tcp» y addWithUUID().
+x IceStorm no reparte puertos. Nadie localiza el listener por nombre, y los providers pueden estar en otras máquinas.
+
+@ e5 2
+? Ejercicio 5: ¿por qué hay que activar el adaptador antes de publicar la búsqueda?
++ Porque las respuestas pueden llegar de inmediato
+- Porque sin activar no se puede crear el proxy del listener
+- Porque IceStorm comprueba el listener antes de repartir
+- Porque activar el adaptador es lo que suscribe el listener
+= Si se publica primero, un provider rápido puede contestar cuando todavía no hay nadie atendiendo.
+x El proxy se obtiene al añadir el sirviente, aunque el adaptador no esté activo. IceStorm no examina los parámetros del evento, y el listener no es un suscriptor.
+
+@ e5 2
+? Ejercicio 5: ¿por qué recomienda el enunciado algo como threading.Event en el control?
++ Porque track_found() se ejecuta en otro hilo
+- Porque find_track() bloquea el hilo principal
+- Porque Ice solo admite una invocación entrante
+- Porque IceStorm entrega los eventos sin orden
+= El hilo principal espera mientras un hilo del adaptador recibe la respuesta: hay que avisar de uno a otro de forma segura.
+x find_track() retorna enseguida, y justo por eso hay que esperar aparte. El orden de entrega no se arregla con un Event.
+
+@ e5 2
+? Ejercicio 5: tres providers tienen la pista. ¿Cuántas veces se invoca track_found() y qué implica?
++ Tres; el listener debe admitir invocaciones repetidas
+- Una; IceStorm descarta las respuestas duplicadas
+- Una; el primero que contesta cancela a los demás
+- Tres; el listener debe esperar a las tres para continuar
+= Se invoca una vez por cada provider que tenga la pista, incluso cuando el que busca ya ha dejado de esperar.
+x Las respuestas no pasan por IceStorm y los providers no se coordinan entre sí. Y no hay obligación de esperarlas todas: basta la primera.
+
+@ e5 2
+? Ejercicio 5: ¿qué debe hacer el provider con el topic de búsqueda al arrancar?
++ Suscribirse, creándolo antes si no existe
+- Suscribirse, y terminar con un error si no existe
+- Obtener su publicador, para anunciar sus pistas
+- Borrarlo y crearlo de nuevo, para que esté limpio
+= Todos los providers se suscriben al arrancar, creando el topic si hace falta, y se desuscriben al terminar.
+x No se sabe quién arranca primero, así que cualquiera tiene que poder crearlo. El publicador lo usa quien busca. Borrarlo dejaría sin suscripción a los demás.
+
+@ e5 3
+? Ejercicio 5: el provider arranca sin la propiedad IceStorm.TopicManager.Proxy. ¿Qué debe ocurrir?
++ Que funcione sin búsqueda, avisando en el log
+- Que use el valor IceStorm/TopicManager:tcp -p 5000
+- Que termine con un error de configuración
+- Que reintente hasta que alguien la defina
+= Así las pruebas que no usan la búsqueda no dependen del servicio de eventos.
+x El valor con el puerto 5000 es el que trae la configuración, pero si la propiedad falta no se debe inventar. Una propiedad ausente no va a aparecer con el tiempo.
+
+@ e5 3
+? Ejercicio 5: ¿qué cambia en media_render.py?
++ Solo el fichero de interfaces que carga
+- La operación track_found(), que ahora implementa
+- bind_media_provider(), que ahora busca la pista
+- La suscripción al topic, igual que en el provider
+= El enunciado lo dice de forma literal: no cambia, aparte del .ice. Para el render, el proxy del provider llega por bind, como siempre.
+x El listener es del control y la suscripción, del provider. El render no participa en la búsqueda.
+
+@ e5 3
+? Ejercicio 5: ¿con qué proxy de provider se vincula ahora el render?
++ Con el que ha llegado en track_found()
+- Con el que está escrito en control.config
+- Con el del publicador del topic
+- Con el del listener del control
+= Ese es el provider que ha dicho que tiene la pista. El proxy configurado podría corresponder a otro que no la tenga.
+x El publicador es un objeto de IceStorm y solo sirve para publicar. El listener no ofrece las operaciones de un provider.
+
+@ e5 3
+? Ejercicio 5: ¿a qué se invoca find_track() para buscar en todos los providers?
++ Al publicador del topic, convertido a MediaFinder
+- A cada provider suscrito, uno detrás de otro
+- Al gestor de topics, con el nombre del topic
+- Al listener, que lo reenvía a los providers
+= Se obtiene con getPublisher() y se convierte al tipo de la interfaz. Una sola invocación llega a todos los suscriptores.
+x El emisor no conoce a los suscriptores. El gestor de topics sirve para crear o recuperar topics, y el listener solo recibe respuestas.
+
+@ e5 3
+? Ejercicio 5: ¿qué se pasa a subscribeAndGetPublisher()?
++ El proxy del objeto que recibirá los eventos
+- El proxy del objeto que publicará los eventos
+- El nombre del topic y el de la interfaz
+- El proxy del listener que lanzó la búsqueda
+= Se suscribe un objeto: IceStorm invocará sobre él las mismas operaciones que se publiquen. En este caso, el propio provider.
+x El publicador no se registra. El nombre se usa antes, en retrieve() o create(), y el listener no se suscribe.
+
+@ e5 2
+? Ejercicio 5: ¿qué relación hay entre IceStorm e IceBox?
++ IceStorm es un servicio que se ejecuta dentro de icebox
+- IceBox es la base de datos donde IceStorm guarda los topics
+- IceStorm es el cliente e IceBox, el servidor de eventos
+- Son dos nombres del mismo proceso, según la versión de Ice
+= Se arranca icebox con su configuración, y este carga IceStorm como servicio. Por eso hay dos ficheros: icebox.config e icestorm.config.
+x La base de datos es el directorio db que crea el Makefile. IceBox es un contenedor de servicios, no un servidor de eventos.
+
+@ e5 4
+? Ejercicio 5: ¿cómo se comprueba en una prueba que el provider se ha dado de alta y de baja en el topic?
++ Con getSubscribers(), que da las identidades suscritas
+- Buscando el nombre del provider en el log de IceStorm
+- Publicando una búsqueda y contando las respuestas
+- Con getPublisher(), que falla si no hay suscriptores
+= El enunciado señala esa operación del topic, que permite comprobarlo al arrancar y al apagarse.
+x Contar respuestas solo detecta a los que tienen la pista. getPublisher() funciona aunque no haya nadie suscrito.
+
+@ e5 4
+? Ejercicio 5: ¿por qué conviene que cada prueba use una base de datos temporal de IceStorm?
++ Para no heredar topics ni suscripciones de otra prueba
+- Para que los eventos se entreguen en orden de publicación
+- Para que IceStorm arranque más rápido al no leer nada
+- Para poder ejecutar las pruebas sin permisos de escritura
+= IceStorm guarda topics y suscripciones en disco. Con una base limpia y un puerto libre, cada prueba empieza desde cero.
+x No influye en el orden de los eventos. Sigue necesitando escribir, solo que en otro sitio, y la velocidad no es el motivo.
+
+@ e5 4
+? Ejercicio 5: una prueba invoca find_track() y en la línea siguiente comprueba que ha llegado la respuesta. ¿Qué está mal?
++ Que la entrega es asíncrona y hay que esperar
+- Que la prueba debería suscribirse antes al topic
+- Que find_track() se debe invocar sobre el provider
+- Nada: find_track() no retorna hasta que hay respuesta
+= Las respuestas no han llegado cuando find_track() retorna. Hay que esperarlas, pero de forma acotada y sin pausas fijas largas.
+x La prueba solo necesita un listener, no una suscripción. Y publicar en el topic es justo lo que se quiere comprobar.
+
+@ e5 4
+? Ejercicio 5: ¿qué se pide sobre el proxy que llega en track_found() en las pruebas?
++ Que sirva para invocar al provider
+- Que sea igual que el de provider.config
+- Que contenga un puerto fijo
+- Que tenga la identidad del listener
+= La prueba recomendada comprueba que la búsqueda se responde con su TrackInfo y con un proxy que funciona para invocar al provider.
+x No tiene por qué coincidir con la configuración ni tener un puerto concreto. Y la identidad es la del provider.
+
+@ e5 4
+? Ejercicio 5: ¿qué conclusión busca la prueba con dos providers?
++ Que contestan los que tienen la pista, y solo ellos
+- Que contesta siempre el primero que se suscribió
+- Que contesta uno solo, elegido por IceStorm
+- Que contestan los dos, la tengan o no
+= Los dos reciben la búsqueda, pero cada uno decide si responde según su contenido.
+x Un topic reparte el evento a todos los suscriptores; no elige a uno, como haría una cola. Y quien no tiene la pista calla.
+
+@ e5 1
+? Ejercicio 5: ¿qué pueden hacer dos clientes que buscan a la vez en el mismo topic?
++ Buscar sin mezclarse: cada uno envía su propio listener
+- Recibir los dos todas las respuestas de ambas búsquedas
+- Esperar turno, porque el topic atiende una búsqueda cada vez
+- Usar un topic por cliente para no mezclar las respuestas
+= Cada find_track() lleva el listener de quien pregunta, y los providers responden directamente a ese objeto.
+x Las respuestas no se publican en el topic, así que no llegan a otros. Tampoco hay turnos ni hace falta un topic por cliente.
+
+@ e5 2
+? Ejercicio 5: se añade un cuarto provider con el sistema en marcha. ¿Qué hay que cambiar en el control para que busque también en él?
++ Nada: basta con que el provider se suscriba
+- Añadir su proxy en control.config
+- Volver a obtener el publicador del topic
+- Aumentar el número de respuestas esperadas
+= Es la ventaja del patrón publicador/suscriptor: el emisor no necesita conocer a los receptores ni saber cuántos son.
+x El control no guarda la lista de providers. El publicador es el mismo, sea quien sea el que esté suscrito.
+
+@ e5 3
+? Ejercicio 5: ¿qué ficheros concentran el trabajo?
++ media_provider.py y media_control.py
+- media_provider.py y media_render.py
+- media_render.py y media_control.py
+- Solo media_provider.py
+= El provider implementa find_track() y se suscribe; el control ofrece el listener, publica la búsqueda y espera.
+x El render solo cambia el .ice que carga. Y sin tocar el control no habría quien preguntara ni quien recibiera respuestas.

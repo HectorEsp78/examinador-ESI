@@ -1,0 +1,269 @@
+@ e6 1
+? Ejercicio 6: ¿qué operaciones nuevas tienen MediaProvider y MediaRender?
++ Ninguna: solo se anuncian
+- server_up() y server_down(), para que los invoque el directorio
+- get_media_providers() y get_media_renders()
+- find_track(), igual que en el ejercicio 5
+= El enunciado lo subraya: ni MediaProvider ni MediaRender tienen operaciones nuevas. Ellos publican; quien implementa los anuncios es el directorio.
+x server_up() y server_down() son de AnnounceListener y las consultas, de Directory. Este ejercicio parte de la base, así que no hay búsqueda.
+
+@ e6 1
+? Ejercicio 6: ¿qué dos papeles reúne la interfaz MediaDirectory?
++ Recibir los anuncios y responder a las consultas
+- Publicar los anuncios y repartirlos entre los clientes
+- Guardar las pistas y servirlas a los renders
+- Autenticar a los servidores y crear sus sesiones
+= Extiende AnnounceListener (server_up y server_down) y Directory (get_media_providers y get_media_renders).
+x Publican los servidores y reparte IceStorm. El directorio no interviene en el streaming ni en la autenticación.
+
+@ e6 1
+? Ejercicio 6: ¿por qué server_up() lleva un Object* en vez de un proxy con tipo?
++ Para que la misma operación sirva a providers y renders
+- Para que IceStorm pueda leer el proxy sin conocer el Slice
+- Porque un proxy con tipo no puede viajar en un evento
+- Porque así el proxy ocupa menos y el anuncio es más rápido
+= Con Object* se puede anunciar cualquier objeto, y es el directorio quien averigua de qué tipo es.
+x En el ejercicio 5, track_found() y find_track() llevan proxies con tipo sin problema, y find_track() viaja por un topic. El tamaño no es el motivo.
+
+@ e6 2
+? Ejercicio 6: ¿cuál es el único proxy que necesita conocer de antemano el cliente?
++ El del directorio
+- El del gestor de topics
+- El de un provider cualquiera
+- El del publicador del topic
+= Con el directorio obtiene en cualquier momento los providers y renders activos.
+x El control no usa IceStorm en este ejercicio: solo el directorio y los servidores hablan con él. Y no necesita ningún provider configurado.
+
+@ e6 2
+? Ejercicio 6: ¿qué publica cada servidor y con qué frecuencia?
++ server_up() periódicamente y server_down() una vez, al terminar
+- server_up() una vez, al arrancar, y server_down() otra, al terminar
+- server_up() y server_down() de forma alterna en cada intervalo
+- server_up() cada vez que el directorio pregunta si sigue en marcha
+= El anuncio de alta se repite mientras el servidor vive; el de baja se envía una sola vez al acabar.
+x Un único anuncio de alta no serviría a un directorio que arranque después. Y el directorio no pregunta: solo escucha.
+
+@ e6 2
+? Ejercicio 6: ¿qué dos razones da el enunciado para que el anuncio sea periódico?
++ Que el directorio puede llegar tarde y que un servidor puede morir sin avisar
+- Que IceStorm pierde mensajes y que los relojes de las máquinas no coinciden
+- Que los proxies caducan y que los puertos cambian cada cierto tiempo
+- Que hay que repartir la carga y medir la latencia de cada servidor
+= Un directorio que arranca después debe enterarse de los que ya estaban. Y un servidor muerto no debería quedarse para siempre en el inventario.
+x Los proxies no caducan, y el directorio no mide carga ni latencia. Los motivos son la llegada tardía y la muerte sin aviso.
+
+@ e6 2
+? Ejercicio 6: un servidor muere sin publicar server_down(). ¿Qué exige el enunciado?
++ Nada: reconoce el problema, pero no pide resolverlo
+- Retirarlo tras tres intervalos sin recibir anuncios
+- Hacer ping a cada servidor antes de responder
+- Publicar un server_down() en su nombre
+= Dice que no debería quedarse en el inventario para siempre, y añade que este ejercicio no exige resolver ese caso.
+x Las otras opciones serían formas razonables de tratarlo, pero irían más allá de lo que se pide.
+
+@ e6 2
+? Ejercicio 6: el directorio arranca cinco minutos después que los servidores. ¿Qué verá?
++ A todos, en cuanto se anuncien otra vez
+- A ninguno, porque los anuncios de alta ya pasaron
+- A todos al instante: IceStorm guarda los anuncios
+- Solo a los que se reinicien a partir de ese momento
+= Como server_up() se repite, en un intervalo (15 segundos por defecto) habrá recibido el anuncio de todos los que sigan en marcha.
+x IceStorm entrega a los suscriptores del momento, no guarda anuncios para los futuros. Y no hace falta reiniciar nada.
+
+@ e6 2
+? Ejercicio 6: el mismo provider se anuncia veinte veces. ¿Qué debe aparecer en get_media_providers()?
++ Un solo proxy de ese provider
+- Veinte proxies, y el cliente quita los repetidos
+- Los proxies del primer y del último anuncio
+- Uno por cada intervalo desde la última consulta
+= Los anuncios repetidos no deben provocar duplicados. El enunciado aconseja indexar los servidores por su identidad.
+x El inventario es de servidores, no de anuncios. Trasladar la limpieza a cada cliente iría contra la idea de un directorio compartido.
+
+@ e6 2
+? Ejercicio 6: ¿por qué aconseja indexar por identidad y no guardar los proxies en una lista?
++ Porque la identidad es la misma en todos sus anuncios
+- Porque dos servidores distintos no pueden compartir puerto
+- Porque la identidad indica si es un provider o un render
+- Porque las identidades se ordenan y los proxies no
+= Con un diccionario por identidad, el segundo anuncio sustituye al primero y la baja localiza al servidor sin buscar.
+x La identidad no revela el tipo: para eso está ice_isA(). El puerto y el orden no tienen que ver.
+
+@ e6 2
+? Ejercicio 6: llega server_up() con un proxy nulo. ¿Qué debe hacer el directorio?
++ Ignorarlo, avisar en el log y seguir atendiendo
+- Lanzar BadReference a quien lo ha publicado
+- Guardarlo aparte, por si se anuncia después bien
+- Terminar, porque el topic ha dejado de ser fiable
+= Se ignoran los anuncios nulos, inalcanzables o de otro tipo. Nada de eso debe impedir que atienda los siguientes.
+x server_up() no declara excepciones, y al publicador de un evento no le llegaría ninguna. Un anuncio malo no justifica parar el servicio.
+
+@ e6 2
+? Ejercicio 6: ¿cómo averigua el directorio el tipo del objeto anunciado?
++ Preguntando al objeto, con ice_id() o ice_isA()
+- Mirando el nombre de su identidad, que empieza por su tipo
+- Con un segundo parámetro que acompaña al anuncio
+- Consultando a IceStorm quién publicó el evento
+= Object* no lleva información de tipo, así que hay que invocar al objeto. Por eso puede fallar si es inalcanzable.
+x Las identidades son configurables y pueden ser un UUID. El Slice solo tiene un parámetro, e IceStorm no dice quién publica.
+
+@ e6 2
+? Ejercicio 6: se recibe server_down() de un servidor que no está en ninguna lista. ¿Qué hace el directorio?
++ Lo ignora
+- Lo añade como servidor apagado
+- Lo comprueba con ice_isA() y lo registra
+- Vacía sus listas y vuelve a construirlas
+= El enunciado lo dice de forma expresa: un server_down() de un servidor desconocido se ignora.
+x Puede ocurrir si el directorio acaba de arrancar. El inventario solo contiene servidores activos.
+
+@ e6 2
+? Ejercicio 6: el control arranca y el directorio devuelve listas vacías. ¿Qué pide el enunciado?
++ Reintentar durante un tiempo acotado antes de rendirse
+- Reintentar sin límite hasta que aparezca algún servidor
+- Usar los proxies de la configuración como alternativa
+- Mostrar un error y terminar en el primer intento
+= Los servidores se anuncian periódicamente, así que puede que el directorio todavía no los conozca. Se espera, pero no para siempre.
+x Esos proxies ya no están en la configuración del control. Rendirse a la primera fallaría en un arranque normal.
+
+@ e6 2
+? Ejercicio 6: ¿qué alternativa al directorio describe el enunciado?
++ Que el control se suscriba y construya su propio inventario
+- Que cada provider guarde la lista de los demás providers
+- Que IceStorm responda a las consultas de los clientes
+- Que el control lea los servidores de un fichero compartido
+= El control podría suscribirse al topic de descubrimiento con su propio AnnounceListener, sin ningún servicio adicional.
+x Las otras no se mencionan. IceStorm reparte eventos, pero no responde a consultas sobre ellos.
+
+@ e6 2
+? Ejercicio 6: si el control se suscribiera él mismo al topic, ¿cuánto tendría que esperar para conocer los servidores?
++ Al menos un intervalo de anuncio, en cada arranque
+- Nada: recibiría enseguida los anuncios anteriores
+- Solo la primera vez; después los recordaría
+- Lo mismo que consultando el directorio
+= Solo conoce los servidores que se anuncian después de que él arranque. Es uno de los inconvenientes que cita el enunciado.
+x IceStorm no reenvía eventos pasados. El directorio, en cambio, mantiene el inventario y lo entrega con una sola invocación.
+
+@ e6 2
+? Ejercicio 6: ¿qué inconveniente NO atribuye el enunciado a la alternativa sin directorio?
++ Que los providers tengan que conocer a cada control
+- Que el control necesite un adaptador y un objeto
+- Que el control tenga que esperar un intervalo
+- Que cada cliente repita el mismo trabajo
+= Con publicador/suscriptor, los providers nunca saben quién recibe los anuncios, haya directorio o no.
+x Los otros tres sí aparecen: el control pasa a ser servidor, tiene que esperar a los anuncios y cada cliente reconstruye lo mismo.
+
+@ e6 2
+? Ejercicio 6: ¿qué sabe un provider sobre quién recibe sus anuncios?
++ Nada: ni quiénes son ni cuántos hay
+- Que es el directorio, porque tiene su proxy
+- Cuántos son, porque IceStorm se lo indica
+- Quiénes son, porque responden a cada anuncio
+= Publica en un topic y se desentiende. Podría haber varios directorios, o ninguno, y el provider no notaría la diferencia.
+x El provider no tiene configurado el proxy del directorio. Los anuncios son void y viajan en un solo sentido.
+
+@ e6 3
+? Ejercicio 6: falta la propiedad IceStorm.TopicManager.Proxy en un render. ¿Qué debe hacer?
++ Funcionar sin anunciarse y avisar en el log
+- Anunciarse directamente al directorio
+- Terminar, porque nadie podría encontrarlo
+- Buscar el gestor de topics en el puerto 5000
+= Así las pruebas que no usan el directorio no dependen de IceStorm. Es el mismo criterio que en el ejercicio 5.
+x El render no conoce el directorio. Se le puede seguir usando con su proxy directo, así que terminar sería excesivo.
+
+@ e6 3
+? Ejercicio 6: ¿cada cuánto se anuncian los servidores por defecto y qué propiedad lo fija?
++ 15 segundos, con Spotifice.Discovery.AnnounceIntervalSecs
+- 60 segundos, con Spotifice.Discovery.AnnounceIntervalSecs
+- 15 segundos, con Spotifice.MediaDirectory.RefreshSecs
+- 5 segundos, con IceStorm.Discovery.Interval
+= La leen MediaProvider y MediaRender, que son quienes publican.
+x 60 segundos es el periodo de renovación de sesiones del ejercicio 4. El directorio no fija ningún ritmo, porque solo escucha.
+
+@ e6 3
+? Ejercicio 6: ¿qué identidad tiene por defecto cada objeto?
++ «directory» para el directorio y un UUID para los demás
+- Un UUID para el directorio y nombres fijos para los demás
+- El nombre de su topic, seguido de un número de orden
+- Un UUID para todos, incluido el directorio
+= El directorio necesita una identidad conocida, porque su proxy es lo único que configura el cliente. Los demás se descubren, así que no importa cuál tengan.
+x Un UUID en el directorio impediría escribir su proxy de antemano. Los nombres fijos de los servidores son opcionales.
+
+@ e6 3
+? Ejercicio 6: ¿qué propiedades deja de necesitar MediaControl?
++ Los proxies del provider y del render
+- El proxy del directorio
+- El nombre del topic de búsqueda
+- Los endpoints de su adaptador
+= Los obtiene del directorio, así que en su configuración solo queda Spotifice.MediaDirectory.Proxy.
+x Las otras no estaban en su configuración: parte del proyecto base, donde no tenía ni adaptador ni topics. Y el proxy del directorio es justo lo que se añade.
+
+@ e6 3
+? Ejercicio 6: ¿por qué aconseja escribir el código de los anuncios en un módulo común?
++ Porque es el mismo en el provider y en el render
+- Porque también lo usa el directorio para suscribirse
+- Porque Ice obliga a publicar desde un módulo aparte
+- Porque así el control puede anunciarse también
+= Los dos main() leen las mismas propiedades, publican server_up() cada cierto tiempo y server_down() al terminar.
+x El directorio no publica, solo escucha. El control no se anuncia, y no hay ninguna restricción de Ice en ese sentido.
+
+@ e6 3
+? Ejercicio 6: ¿qué hay que crear nuevo, además de modificar los tres componentes?
++ Un programa media_directory.py con su propio main()
+- Un servicio IceBox que sustituya a IceStorm
+- Una operación de registro en MediaProvider
+- Un fichero JSON con el inventario inicial
+= El directorio es un servidor más, con el mismo esquema: main() recibe el comunicador y lee las propiedades.
+x IceStorm se usa tal cual. Los servidores no se registran invocando al directorio, y el inventario se construye solo con los anuncios.
+
+@ e6 4
+? Ejercicio 6: ¿cómo se prueba que un provider publica server_up() periódicamente sin usar el directorio?
++ Suscribiendo al topic un AnnounceListener de la prueba
+- Consultando get_media_providers() varias veces
+- Leyendo el log del provider durante un minuto
+- Invocando server_up() sobre el propio provider
+= El enunciado lo sugiere así: la prueba hace de suscriptor y cuenta los anuncios que recibe.
+x Consultar el directorio no distingue uno de muchos anuncios. Y el provider no tiene server_up(): esa operación es de quien escucha.
+
+@ e6 4
+? Ejercicio 6: ¿por qué conviene un intervalo de anuncio corto en las pruebas?
++ Para no esperar 15 segundos a cada condición
+- Para que IceStorm no descarte los anuncios
+- Para que dos servidores no coincidan al anunciarse
+- Para comprobar que el intervalo por defecto se respeta
+= Propone, por ejemplo, 1 segundo, y esperar a que se cumpla la condición en vez de hacer pausas fijas.
+x IceStorm no descarta eventos por antiguos, y que dos anuncios coincidan no es un problema. Con otro valor, además, no se prueba el valor por defecto.
+
+@ e6 4
+? Ejercicio 6: hay dos providers y se apaga uno de forma ordenada. ¿Qué comprueba la prueba recomendada?
++ Que solo desaparece ese
+- Que desaparecen los dos y uno vuelve a anunciarse
+- Que siguen los dos hasta el siguiente intervalo
+- Que el otro ocupa su identidad
+= server_down() lleva el proxy de quien se va, así que el directorio retira solo esa identidad.
+x No hay que esperar a ningún intervalo: la baja se publica al terminar. Y las identidades no se heredan.
+
+@ e6 2
+? Ejercicio 6: ¿qué problema de configuración resuelve el directorio?
++ Que el cliente dependa de endpoints escritos a mano
+- Que cada servidor necesite su fichero de propiedades
+- Que IceStorm tenga que estar en un puerto conocido
+- Que los clientes deban cargar el fichero Slice
+= Los servidores aparecen, desaparecen y pueden no tener endpoints fijos. El cliente los localiza en vez de llevarlos configurados.
+x Los servidores siguen teniendo su configuración, IceStorm sigue necesitando un proxy conocido y todos cargan spotifice_v6.ice.
+
+@ e6 1
+? Ejercicio 6: en los ejercicios 5 y 6 hay un topic. ¿Qué se publica en cada uno?
++ En el 5, preguntas de los clientes; en el 6, anuncios de los servidores
+- En el 5, las respuestas de los providers; en el 6, las del directorio
+- En el 5, anuncios de los servidores; en el 6, preguntas de los clientes
+- En los dos, preguntas de los clientes que contesta el directorio
+= FinderTopic lleva find_track(), que publica quien busca. DiscoveryTopic lleva server_up() y server_down(), que publican provider y render.
+x En ninguno se publican respuestas: en el 5 van directas al listener y en el 6 el directorio responde a una invocación normal.
+
+@ e6 2
+? Ejercicio 6: ¿qué debe hacer el directorio con su suscripción a lo largo de su vida?
++ Darse de alta al arrancar y de baja al terminar
+- Darse de alta con cada anuncio que recibe
+- Darse de alta solo si algún cliente consulta
+- Darse de alta una vez y no darse de baja nunca
+= Se suscribe al arrancar, creando el topic si no existe, y se desuscribe al terminar.
+x La suscripción es necesaria para recibir anuncios, no una consecuencia de ellos. Dejarla sin retirar haría que IceStorm siguiera intentando invocar a un objeto que no está.

@@ -3,6 +3,8 @@
  * Cada test toma 30 preguntas al azar de un banco más grande y baraja sus opciones.
  * En data/lab_tests.json la primera opción de cada pregunta es la correcta; aquí
  * nunca se muestra en ese orden. Corrección: acierto +1, cada 3 fallos -1, en blanco 0.
+ * Las preguntas con «s» salen de los enunciados de los ejercicios; las demás, del código.
+ * Se puede elegir de dónde se sacan (ORIGINS).
  * El intento en curso y el historial se guardan en localStorage.
  */
 
@@ -15,7 +17,7 @@ const SECTION_META = {
   Laboratorio: {
     color: "#0f766e",
     blurb:
-      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. Cada parcial tiene el test completo y un test por cada ejercicio, con un banco de 130 preguntas por ejercicio.",
+      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. Cada parcial tiene el test completo y un test por cada ejercicio, con un banco de 160 preguntas por ejercicio: 130 sobre el código y 30 sobre el enunciado.",
   },
   "Problemas y Casos": {
     color: "#9333ea",
@@ -365,7 +367,8 @@ function renderLabCard(test) {
 /* Test completo de un parcial con varios ejercicios: reparte las preguntas entre los
    grupos (q.g) a partes iguales; el resto va a grupos elegidos al azar. */
 function pickQuestions(test) {
-  if (!test.balanced) return shuffle(test.questions).slice(0, test.perExam);
+  const mode = origin();
+  if (!test.balanced) return shuffle(draw(test.questions, test.perExam, mode));
   const groups = new Map();
   for (const q of test.questions) {
     if (!groups.has(q.g)) groups.set(q.g, []);
@@ -375,9 +378,31 @@ function pickQuestions(test) {
   const base = Math.floor(test.perExam / keys.length);
   const extra = new Set(shuffle(keys).slice(0, test.perExam - base * keys.length));
   const picked = keys.flatMap((key) =>
-    shuffle(groups.get(key)).slice(0, base + (extra.has(key) ? 1 : 0)),
+    draw(groups.get(key), base + (extra.has(key) ? 1 : 0), mode),
   );
   return shuffle(picked);
+}
+
+// De dónde salen las preguntas del test. Se recuerda para los siguientes.
+const ORIGINS = [
+  { id: "mix", label: "Mitad y mitad", hint: "Mitad sobre el enunciado y mitad sobre el código" },
+  { id: "statement", label: "El enunciado", hint: "Solo preguntas sobre lo que piden los enunciados" },
+  { id: "code", label: "El código", hint: "Solo preguntas sobre la implementación" },
+];
+
+function origin() {
+  const saved = read("origin", "mix");
+  return ORIGINS.some((o) => o.id === saved) ? saved : "mix";
+}
+
+// n preguntas de la lista según el origen; si faltan de un tipo, se completa con el otro
+function draw(list, n, mode) {
+  const statement = shuffle(list.filter((q) => q.s));
+  const code = shuffle(list.filter((q) => !q.s));
+  if (mode === "statement") return [...statement, ...code].slice(0, n);
+  if (mode === "code") return [...code, ...statement].slice(0, n);
+  const half = Math.random() < 0.5 ? Math.floor(n / 2) : Math.ceil(n / 2);
+  return [...statement.slice(0, half), ...code, ...statement.slice(half)].slice(0, n);
 }
 
 function newSession(test) {
@@ -561,6 +586,34 @@ function setupRail() {
   mark();
 }
 
+function originPicker() {
+  const mode = origin();
+  const buttons = ORIGINS.map(
+    (o) => `<button type="button" data-origin="${o.id}" title="${o.hint}"
+      aria-pressed="${o.id === mode}">${o.label}</button>`,
+  ).join("");
+  return `<div class="lab-origin" role="group" aria-label="Sobre qué se pregunta">
+      <span>Preguntas sobre</span>${buttons}</div>`;
+}
+
+function changeOrigin(id) {
+  if (id === origin()) return;
+  const apply = () => {
+    write("origin", id);
+    restart();
+  };
+  if (!Object.keys(current.session.answers).length) {
+    apply();
+    return;
+  }
+  ctx.showConfirm({
+    title: "¿Cambiar de preguntas?",
+    message: "Se descartan las respuestas de este intento y se eligen otras 30 preguntas.",
+    confirmLabel: "Cambiar",
+    onConfirm: apply,
+  });
+}
+
 function renderQuiz() {
   const { test, session } = current;
   const answered = Object.keys(session.answers).length;
@@ -581,6 +634,7 @@ function renderQuiz() {
           <strong>cada 3 fallos restan 1</strong>. Al responder verás en el momento si has
           acertado, la respuesta correcta y por qué; la respuesta ya no se puede cambiar.
         </p>
+        ${originPicker()}
       </div>
       <div class="lab-sticky">
         <div class="exam-progress-label">
@@ -602,10 +656,14 @@ function renderQuiz() {
 
   // Al responder, la pregunta queda fijada y se corrige en el momento.
   $(".lab-test").addEventListener("click", (event) => {
-    const notes = event.target.closest(".lab-notes");
-    if (notes) {
-      const item = session.items[Number(notes.dataset.index)];
-      openNotes(test, questionOf(item.qid), Number(notes.dataset.index) + 1);
+    const mode = event.target.closest("[data-origin]");
+    if (mode) {
+      changeOrigin(mode.dataset.origin);
+      return;
+    }
+    const source = event.target.closest(".lab-source");
+    if (source) {
+      openSource(source, test, questionOf(session.items[Number(source.dataset.index)].qid));
       return;
     }
     const button = event.target.closest(".lab-question button.review-option");
@@ -694,12 +752,36 @@ function explanationHtml(text) {
     .join("");
 }
 
+// Las preguntas de enunciado llevan además «s»: el documento y la página que las responden.
 function notesButton(question, index) {
-  if (!question.a || !data?.notes || !ctx?.openNotes) return "";
-  return `<button class="btn ghost small review-temario lab-notes" type="button"
-      data-index="${index}" title="${esc(question.a.t)}">
-      Ver en los apuntes · p. ${question.a.p}
-    </button>`;
+  if (!ctx?.openNotes) return "";
+  const button = (kind, text, title) => `<button class="btn ghost small review-temario lab-source"
+      type="button" data-source="${kind}" data-index="${index}" title="${esc(title)}">${text}</button>`;
+  const statement = question.s && data?.statements?.[question.s[0]];
+  return `<div class="lab-sources">${
+    statement ? button("statement", `Ver en el enunciado · p. ${question.s[1]}`, statement.title) : ""
+  }${
+    question.a && data?.notes ? button("notes", `Ver en los apuntes · p. ${question.a.p}`, question.a.t) : ""
+  }</div>`;
+}
+
+function openSource(button, test, question) {
+  const number = Number(button.dataset.index) + 1;
+  if (button.dataset.source === "notes") openNotes(test, question, number);
+  else openStatement(test, question, number);
+}
+
+function openStatement(test, question, number) {
+  const [doc, page] = question.s;
+  const deck = data.statements[doc];
+  ctx.openNotes({
+    decks: [deck, ...Object.values(data.statements).filter((other) => other !== deck)],
+    suggestions: [{ deck: deck.id, page, title: deck.title }],
+    title: "Enunciados del laboratorio de Sistemas Distribuidos",
+    sub: `Pregunta ${number} · ${test.title}`,
+    questionText: question.q,
+    hint: "La página sugerida es la que responde a esta pregunta. También puedes abrir los demás enunciados.",
+  });
 }
 
 function openNotes(test, question, number) {
@@ -812,11 +894,10 @@ function renderResult() {
 
   setupRail();
   $$("#lab-again, #lab-again-bottom").forEach((button) => button.addEventListener("click", restart));
-  $$(".lab-notes").forEach((button) =>
-    button.addEventListener("click", () => {
-      const detail = result.details[Number(button.dataset.index)];
-      openNotes(test, detail.question, Number(button.dataset.index) + 1);
-    })
+  $$(".lab-source").forEach((button) =>
+    button.addEventListener("click", () =>
+      openSource(button, test, result.details[Number(button.dataset.index)].question),
+    ),
   );
   $$(".lab-jumps .lab-jump").forEach((link) =>
     link.addEventListener("click", (event) => {

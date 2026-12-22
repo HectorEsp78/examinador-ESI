@@ -45,12 +45,16 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 - **Simulador de Spotifice** (pestaña «Simulador»): ejecución paso a paso del proyecto
   base, los seis ejercicios y el despliegue con IceGrid, con todos los objetos, mensajes y
   fallos en una sola pantalla.
+- **Preguntas teóricas de la Prueba 2** (pestaña «Sistemas Distribuidos», o `#/teoria`):
+  tarjetas de una en una en tandas de 10, con la corrección y una explicación breve al
+  momento y la puntuación al final. Sin problemas ni comunicación indirecta.
 - **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tests
   de 30 preguntas de Sistemas Distribuidos, elegidas al azar de bancos más grandes y
   con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
   parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
   ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
-  de 130 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
+  de 160 preguntas (130 sobre el código y 30 sobre el enunciado), y se puede elegir si
+  salen mitad y mitad o solo de un tipo. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
   abre los apuntes del laboratorio en la página que la explica, y muestra el trozo de
   código real que da la respuesta. Una pompa de jabón
   flotante muestra la nota hasta el momento sobre el total del test (lo pendiente cuenta
@@ -69,6 +73,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 │   ├── styles.css
 │   ├── js/app.js             # Catálogo, visor PDF.js, respuestas y corrección
 │   ├── js/lab-tests.js       # Tests de laboratorio y Problemas y Casos
+│   ├── js/teoria.js          # Preguntas teóricas de la Prueba 2 (estilos en teoria.css)
 │   ├── js/bubble.js          # Pompa de jabón de la nota (WebGL y física de muelles)
 │   ├── js/code.js            # Código que responde a cada pregunta de laboratorio
 │   ├── data/lab_tests.json   # Bancos de preguntas de esos tests (generado)
@@ -88,6 +93,8 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── app/js/sim/               # Modelo de cada ejercicio, sin nada del navegador
 ├── tools/sim_*.{py,mjs}      # Código que enseña el simulador y contraste con el real
 ├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
+├── tools/lab_enunciados.py   # Preguntas basadas en los enunciados (lab_tests/enunciados/)
+├── tools/build_teoria.py     # Genera data/teoria_p2.json (exámenes y tools/teoria_p2.txt)
 ├── tools/lab_codigo.py       # Extrae el código que responde a cada pregunta
 ├── tools/lab_anexo.py        # Anexo de los apuntes: el código de cada pregunta
 ├── tools/lab_fragmentos.json # Fragmentos de código extraídos (generado)
@@ -283,11 +290,11 @@ Sistemas Distribuidos:
 
 | Test | Contenido | Banco |
 |---|---|---|
-| Laboratorio · Parcial 1 completo | Proyecto base de Spotifice con el ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists), 15 preguntas de cada parte | 260 preguntas |
-| Laboratorio · Parcial 1: ejercicio 1 o 2 | Una de las dos partes por separado | 130 preguntas cada uno |
-| Laboratorio · Parcial 2 completo | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio), 7 u 8 preguntas de cada uno | 520 preguntas |
-| Laboratorio · Parcial 2: ejercicio 3, 4, 5 o 6 | Un ejercicio por separado | 130 preguntas cada uno |
-| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 130 preguntas |
+| Laboratorio · Parcial 1 completo | Proyecto base de Spotifice con el ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists), 15 preguntas de cada parte | 320 preguntas |
+| Laboratorio · Parcial 1: ejercicio 1 o 2 | Una de las dos partes por separado | 160 preguntas cada uno |
+| Laboratorio · Parcial 2 completo | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio), 7 u 8 preguntas de cada uno | 640 preguntas |
+| Laboratorio · Parcial 2: ejercicio 3, 4, 5 o 6 | Un ejercicio por separado | 160 preguntas cada uno |
+| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 160 preguntas |
 
 Cada intento toma **30 preguntas al azar** del banco y baraja sus opciones. Hay una
 única respuesta correcta. Un acierto suma 1, una pregunta en blanco 0, y **cada 3
@@ -297,12 +304,13 @@ correcta y una explicación breve. El intento en curso y el historial se guardan
 `localStorage`.
 
 Las preguntas buscan ser difíciles: casos concretos, secuencias de operaciones y
-distractores plausibles. Para que la longitud no delate la respuesta,
+distractores plausibles.
+
 A la derecha del test hay un índice con los números de las preguntas (en el móvil, en
 horizontal bajo la barra de progreso): marca las acertadas y las falladas y sirve para
 saltar de una a otra.
 
-`tools/build_lab_tests.py` rechaza un banco si la correcta es la opción más larga en
+Para que la longitud no delate la respuesta, `tools/build_lab_tests.py` rechaza un banco si la correcta es la opción más larga en
 más del 30 % de las preguntas, o la más corta en más del 35 %:
 
 ```bash
@@ -315,6 +323,23 @@ y 3, 4, 5 o 6; el 1 incluye el proyecto base): el script
 genera con ellas un test por ejercicio, comprueba que cada uno tenga al menos 30
 preguntas sin sesgo de longitud, y marca el test completo para que la app reparta
 las 30 preguntas a partes iguales entre los ejercicios. La app nunca la muestra en esa posición fija.
+
+### Preguntas sobre los enunciados
+
+De cada banco, 30 preguntas por ejercicio salen de lo que pide el enunciado y no de la
+implementación. Están en `tools/lab_tests/enunciados/*.txt`, con este formato:
+
+```
+@ e5 2                 (documento y página del enunciado)
+? Pregunta
++ Opción correcta
+- Opción incorrecta    (tres)
+= Por qué
+x Por qué no las otras
+```
+
+No llevan código: al corregirlas aparece el botón «Ver en el enunciado», que abre el PDF
+en esa página. Se añaden detrás de las demás para no cambiar los identificadores guardados.
 
 ### El código que responde a cada pregunta
 
@@ -340,7 +365,7 @@ python3 tools/lab_codigo.py
 python3 tools/build_lab_tests.py
 ```
 
-El generador rechaza una pregunta sin código o con una referencia que no exista.
+El generador rechaza una pregunta sin código (salvo las de enunciado) o con una referencia que no exista.
 
 ### Apuntes del laboratorio
 
@@ -411,6 +436,17 @@ El audio se simplifica a tres bloques por pista y el tiempo es simulado. El mode
 IceGrid se comprobó aparte con un despliegue de verdad, solo en sus comportamientos
 principales (reparto, réplicas caídas o deshabilitadas, activación bajo demanda y registry
 parado).
+
+## Preguntas teóricas de la Prueba 2
+
+`tools/build_teoria.py` junta 97 preguntas de exámenes de otros años, elegidas a mano
+(`EXAMS`), y las redactadas a partir de los apuntes en `tools/teoria_p2.txt`. Quedan fuera
+las que piden calcular o mirar una figura, las de comunicación indirecta y las de temas que
+ya no se dan. En cada tanda salen primero las que no se han visto y las falladas.
+
+```bash
+python3 tools/build_teoria.py
+```
 
 ## Estudio de Sistemas Distribuidos
 

@@ -1,0 +1,115 @@
+/* Preguntas teóricas de la Prueba 2 (js/teoria.js) */
+
+.th { width: min(720px, 100%); margin: 0 auto; padding: 1.5rem 0 4rem; }
+.th h1:focus { outline: none; }
+.th > h1 { margin: 0.6rem 0 0.4rem; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
+.th-lead { margin: 0 0 1.5rem; max-width: 62ch; color: var(--muted); line-height: 1.6; }
+.th-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
+
+/* Banner en la pestaña de Sistemas Distribuidos */
+.th-banner { display: flex; align-items: center; gap: 1.4rem; margin-bottom: 1.8rem; padding: 1.1rem 1.4rem; border: 1px solid #f0d3a8; border-radius: var(--radius); background: var(--amber-soft); text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.th-banner:hover { border-color: var(--amber); box-shadow: var(--shadow); }
+.th-banner-text { flex: 1; min-width: 0; }
+.th-banner-text strong { display: block; font-size: 1.12rem; }
+.th-banner-text span { color: #6b5638; font-size: 0.92rem; line-height: 1.5; }
+.th-banner-cards { position: relative; flex: none; width: 52px; height: 60px; }
+.th-banner-cards i { position: absolute; inset: 6px 8px; display: grid; place-items: center; border: 1.5px solid var(--amber); border-radius: 6px; background: #fff; color: var(--amber); font: 700 1.2rem var(--font); }
+.th-banner-cards i:nth-child(1) { transform: translateX(-7px) rotate(-14deg); }
+.th-banner-cards i:nth-child(2) { transform: translateX(7px) rotate(12deg); }
+
+/* Elección de tema */
+.th-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.8rem; }
+.th-topic { position: relative; overflow: hidden; padding: 1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.th-topic:hover { border-color: var(--amber); box-shadow: var(--shadow); }
+.th-topic strong { display: block; font-size: 1.02rem; }
+.th-topic span { color: var(--muted); font-size: 0.85rem; }
+.th-topic i { position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--green) var(--done), var(--line) var(--done)); }
+.th-topic.all { grid-column: 1 / -1; border-color: var(--amber); background: var(--amber); color: #fff; }
+.th-topic.all span { color: #fdf0dc; }
+.th-topic.all i { background: linear-gradient(90deg, #fff var(--done), rgba(255, 255, 255, 0.3) var(--done)); }
+.th-resume { margin: 0 0 1.2rem; }
+.th-history { margin-top: 2rem; }
+.th-history h2, .th-review h2 { font-size: 1.1rem; }
+.th-history ol { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.th-history li { min-width: 3.1rem; padding: 0.35rem 0.5rem; border-radius: 8px; font-weight: 700; text-align: center; }
+.th-history li small { font-weight: 500; }
+.th-history .ok { background: var(--green-soft); color: var(--green); }
+.th-history .bad { background: var(--red-soft); color: var(--red); }
+
+/* Tanda */
+.th-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--muted); font-size: 0.9rem; }
+.th-dots { display: flex; gap: 6px; margin: 1rem 0 1.6rem; padding: 0; list-style: none; }
+.th-dots li { flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.th-dots .now { background: #c9a46b; }
+.th-dots .ok { background: var(--green); }
+.th-dots .bad { background: var(--red); }
+
+.th-deck { position: relative; }
+.th-deck::before, .th-deck::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 18px; background: #fff; transform-origin: bottom; }
+.th-deck::before { transform: translateY(20px) scale(0.92); }
+.th-deck::after { transform: translateY(10px) scale(0.96); }
+.th-deck[data-left="1"]::before, .th-deck[data-left="0"]::before, .th-deck[data-left="0"]::after { display: none; }
+.th-card { position: relative; z-index: 1; padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); animation: th-in 0.28s ease-out; }
+.th-card.is-ok { border-color: #86cfa0; }
+.th-card.is-bad { border-color: #f0a5a5; }
+.th-card.leave { transform: translateX(-60%) rotate(-7deg); opacity: 0; transition: transform 0.24s ease-in, opacity 0.24s ease-in; }
+@keyframes th-in { from { transform: translateY(9px) scale(0.97); } }
+.th-tag { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; margin: 0 0 0.8rem; color: var(--muted); font-size: 0.84rem; }
+.th-tag b { color: var(--amber); }
+.th-card h1 { margin: 0 0 1.3rem; font-size: clamp(1.12rem, 2.6vw, 1.35rem); line-height: 1.4; }
+.th-options { display: grid; gap: 0.6rem; }
+.th-option { display: flex; gap: 0.8rem; align-items: flex-start; width: 100%; padding: 0.8rem 0.95rem; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); line-height: 1.45; text-align: left; cursor: pointer; }
+.th-option span { min-width: 0; overflow-wrap: anywhere; }
+.th-option b { flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--bg); font-size: 0.85rem; line-height: 1.55rem; text-align: center; }
+.th-option:hover:not(:disabled), .th-option:focus-visible { border-color: var(--amber); background: var(--amber-soft); }
+.th-option:disabled { cursor: default; }
+.th-option:disabled:not(.ok, .bad) { color: var(--muted); }
+.th-option.ok { border-color: var(--green); background: var(--green-soft); }
+.th-option.ok b { background: var(--green); color: #fff; }
+.th-option.bad { border-color: var(--red); background: var(--red-soft); }
+.th-option.bad b { background: var(--red); color: #fff; }
+.th-feedback:not(:empty) { margin-top: 1.2rem; line-height: 1.6; }
+.th-feedback p { margin: 0 0 0.5rem; }
+.th-verdict { font-size: 1.1rem; font-weight: 700; }
+.is-ok .th-verdict { color: var(--green); }
+.is-bad .th-verdict { color: var(--red); }
+.th-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1rem; }
+.th-next { margin-left: auto; }
+
+/* Puntuación */
+.th-result { padding: 2rem 1.2rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.th-result h1 { margin: 0.4rem 0; font-size: 1.4rem; }
+.th-result > p { color: var(--muted); }
+.th-result .th-actions { justify-content: center; }
+.th-result .th-score { margin: 0; }
+.th-score strong { font-size: 4.6rem; line-height: 1; letter-spacing: -0.04em; }
+.th-score span { margin-left: 0.5rem; font-size: 1.3rem; }
+.th-result.ok .th-score { color: var(--green); }
+.th-result.bad .th-score { color: var(--red); }
+.th-review { margin-top: 2rem; }
+.th-review article { margin-bottom: 0.9rem; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); line-height: 1.55; }
+.th-review h3 { margin: 0 0 0.6rem; font-size: 1rem; }
+.th-review p { margin: 0 0 0.5rem; }
+.th-review p b { display: block; font-size: 0.8rem; }
+.th-review .ok b { color: var(--green); }
+.th-review .bad b { color: var(--red); }
+
+/* Origen de las preguntas y enlaces en los tests de laboratorio (js/lab-tests.js) */
+.lab-origin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.9rem; }
+.lab-origin span { margin-right: 0.3rem; color: var(--muted); font-size: 0.9rem; }
+.lab-origin button { padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: 0.9rem; cursor: pointer; }
+.lab-origin button:hover { border-color: var(--navy); }
+.lab-origin button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.lab-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (max-width: 560px) {
+  .th-banner { flex-wrap: wrap; gap: 0.8rem 1rem; }
+  .th-banner-text { flex-basis: calc(100% - 70px); }
+  .th-banner .btn { width: 100%; justify-content: center; text-align: center; }
+  .th-topics { grid-template-columns: 1fr 1fr; }
+  .th-next { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-card { animation: none; }
+}

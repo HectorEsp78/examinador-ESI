@@ -1,0 +1,269 @@
+@ e3 1
+? Ejercicio 3: MediaProvider deja de extender StreamManager. ¿Quién ofrece ahora open_stream(), close_stream() y get_chunk()?
++ El objeto SecureStreamManager que devuelve authenticate()
+- El propio MediaProvider, que comprueba usuario y contraseña en cada llamada
+- El MediaRender, que pasa a guardar los flujos que le corresponden
+- La interfaz AuthManager, a la que se añaden las tres operaciones
+= Las operaciones conservan su función, pero pasan a la sesión autenticada. Sin sesión no hay forma de abrir un flujo.
+x El provider conserva MusicLibrary y añade AuthManager, que solo tiene authenticate(). Las credenciales se comprueban una vez, no en cada bloque.
+
+@ e3 1
+? Ejercicio 3: en la versión base open_stream() recibía la identidad del render. ¿Por qué ya no?
++ Porque cada sesión es específica de un cliente
+- Porque Ice ya incluye esa identidad en current
+- Porque la identidad viaja dentro del track_id
+- Porque solo puede haber un render a la vez
+= El SecureStreamManager es específico de cada cliente, así que el objeto invocado ya identifica de quién es el flujo.
+x current lleva la identidad del objeto invocado, no la del cliente. El track_id es solo la pista, y puede haber muchas sesiones simultáneas.
+
+@ e3 1
+? Ejercicio 3: ¿qué operaciones del provider puede usar un cliente que no se ha autenticado?
++ Las de MusicLibrary, porque sigue siendo pública
+- Ninguna, salvo authenticate()
+- Todas, excepto get_chunk(), que es la que entrega audio
+- Las mismas que en la versión base, pero con un límite de tiempo
+= El enunciado separa las dos partes: listar pistas y consultar su información es público; el streaming requiere autenticación.
+x Tampoco se puede abrir un flujo sin sesión, no solo leerlo. Y no se habla de límites de tiempo hasta el ejercicio 4.
+
+@ e3 1
+? Ejercicio 3: ¿qué nuevo parámetro recibe bind_media_provider() y para qué lo necesita el render?
++ La sesión, con la que abrirá y leerá los flujos
+- El usuario y la contraseña, para autenticarse cuando haga falta
+- La identidad del control, para saber quién le da órdenes
+- El fichero de usuarios, para comprobar quién puede reproducir
+= El parámetro secure_stream_manager es el proxy de la sesión que el control ha obtenido con authenticate().
+x El render no conoce las credenciales: es el control quien se autentica. Y el fichero de usuarios nunca sale del provider.
+
+@ e3 1
+? Ejercicio 3: ¿qué excepciones declara authenticate() y a qué situaciones corresponden?
++ AuthError, credenciales no válidas; BadReference, render no válido
+- AuthError, sesión ya cerrada; BadIdentity, usuario desconocido
+- BadReference, contraseña incorrecta; StreamError, render ocupado
+- Solo AuthError, para cualquier problema que surja al crear la sesión del usuario
+= Lo que declara cada operación es la pista de qué debe ocurrir: AuthError si falla la verificación y BadReference si la referencia recibida no sirve.
+x Invocar una sesión cerrada no lanza AuthError. BadIdentity y StreamError no aparecen en la declaración de authenticate().
+
+@ e3 1
+? Ejercicio 3: get_user_info() no declara excepciones. ¿Qué pasa entonces al invocarla sobre una sesión ya cerrada?
++ Llega Ice.ObjectNotExistException, que no hace falta declarar
+- Devuelve un UserInfo con todos los campos vacíos
+- Llega AuthError, porque la sesión ha dejado de estar autenticada
+- La invocación se bloquea hasta que el usuario se autentica de nuevo
+= close() destruye el objeto. Al invocar una identidad que ya no está en el adaptador, el runtime responde con esa excepción local.
+x AuthError la lanzaría un sirviente, y aquí ya no hay ninguno que atienda. Ice no espera ni inventa valores.
+
+@ e3 1
+? Ejercicio 3: UserInfo es una struct, mientras que PlaybackStatus (ejercicio 1) y Playlist (ejercicio 2) son clases. ¿Qué diferencia supone?
++ Que UserInfo no puede ser nulo y una clase sí
+- Que UserInfo viaja como proxy y las clases, por valor
+- Que UserInfo tiene operaciones remotas y las clases no
+- Que UserInfo se puede ampliar por herencia y las clases no
+= Una struct se transmite por valor y siempre tiene contenido. Una referencia a una clase admite nulo.
+x Ninguna de las dos es un proxy. Las que admiten herencia son las clases, y las structs no tienen operaciones.
+
+@ e3 2
+? Ejercicio 3: el enunciado describe authenticate() como una factoría. ¿Qué fabrica?
++ Un objeto remoto nuevo por cada autenticación correcta
+- Un token de texto que el cliente adjunta en cada invocación
+- Una copia del MediaProvider dedicada al usuario
+- Una conexión cifrada entre el provider y el render
+= Crea un SecureStreamManager en el provider y devuelve su proxy. Quien tiene ese proxy puede abrir, leer y cerrar flujos.
+x No se usan tokens: el propio proxy hace ese papel. No se duplica el provider, y el cifrado de la conexión dependería de IceSSL.
+
+@ e3 2
+? Ejercicio 3: ¿qué contiene users.json para validar la contraseña de cada usuario?
++ Un salt y un digest, además de los datos personales
+- La contraseña en claro, en el campo «password»
+- El hash MD5 de la contraseña sola, sin nada más
+- La contraseña cifrada con una clave que guarda el provider
+= El digest se genera a partir de la contraseña concatenada con un salt aleatorio. Lo que se compara es el hash, nunca la contraseña guardada.
+x El campo comment del ejemplo recuerda la contraseña, pero es solo un comentario. Y un hash no es un cifrado: no hay clave que lo revierta.
+
+@ e3 3
+? Ejercicio 3: dos usuarios eligen la misma contraseña. ¿Qué pasa con sus digest?
++ Son distintos, porque cada usuario tiene su propio salt
+- Son iguales, porque MD5 es determinista
+- Son iguales, pero el nombre de usuario evita la confusión
+- El segundo alta falla, porque el digest tiene que ser único
+= Se calcula MD5(contraseña + salt). Con salts aleatorios de 8 bytes, la misma contraseña produce resúmenes diferentes.
+x MD5 es determinista, pero la entrada no es la misma. El nombre de usuario no participa en el cálculo, y nadie exige que los digest sean únicos.
+
+@ e3 3
+? Ejercicio 3: ¿en qué orden se concatenan la contraseña y el salt?
++ Primero la contraseña y después el salt
+- Primero el salt y después la contraseña
+- El salt, la contraseña y otra vez el salt
+- Es indiferente: el resumen MD5 sale igual
+= Tanto la orden de consola como la función de Python del enunciado calculan el hash de password + salt.
+x El orden sí importa: cambiarlo da otro digest, y ninguna de las credenciales de ejemplo validaría.
+
+@ e3 3
+? Ejercicio 3: en la orden de consola que genera el digest se usa «echo -n». ¿Qué pasaría sin -n?
++ El digest incluiría un salto de línea y no validaría
+- El digest saldría en mayúsculas y no coincidiría
+- El salt se imprimiría en pantalla en vez de usarse
+- Nada: md5sum ignora los saltos de línea finales
+= echo añade un salto de línea al final, que entraría en el cálculo. La función de Python no lo añade, así que los resúmenes serían distintos.
+x md5sum resume todos los bytes que recibe, incluido ese salto de línea. La opción no tiene que ver con mayúsculas ni con mostrar el salt.
+
+@ e3 3
+? Ejercicio 3: ¿qué aporta secrets.compare_digest() frente a comparar los resúmenes con «==»?
++ Que el tiempo que tarda no da pistas sobre el valor
+- Que permite comparar un resumen MD5 con otro SHA-1
+- Que no distingue entre mayúsculas y minúsculas
+- Que falla si el digest no tiene 32 caracteres
+= compare_digest está pensada para comparar valores secretos en un tiempo que no depende de cuántos caracteres coinciden.
+x El resultado es el mismo que con ==: exige igualdad exacta, no convierte entre algoritmos ni valida longitudes.
+
+@ e3 3
+? Ejercicio 3: ¿qué hace el provider con el campo is_premium de users.json?
++ No lo expone: en esta versión no está en UserInfo
+- Lo envía en UserInfo para que el render limite la calidad
+- Rechaza con AuthError a quien lo tenga a false
+- Lo usa para decidir cuántas sesiones puede abrir el usuario
+= El enunciado lo indica de forma explícita: el campo existe en el fichero, pero la versión 3 de UserInfo no lo incluye.
+x Los usuarios de ejemplo lo tienen a false y pueden autenticarse. No se define ninguna diferencia de servicio.
+
+@ e3 3
+? Ejercicio 3: created_at aparece como "2025-01-01T00:00:00Z" en el fichero. ¿Qué transformación hace falta?
++ De ISO-8601 a segundos desde epoch, como long
+- De DD-MM-AAAA a segundos desde epoch, como en las playlists
+- Ninguna: se copia tal cual en UserInfo
+- De hora UTC a la hora local del cliente que se autentica
+= UserInfo transporta la fecha como long. El origen aquí es ISO-8601; en las playlists del ejercicio 2 era DD-MM-AAAA.
+x Copiar la cadena no es posible, porque el campo es numérico. Y los segundos desde epoch no dependen de la zona horaria del cliente.
+
+@ e3 2
+? Ejercicio 3: ¿cuándo se cargan las credenciales y cómo se indica su fichero?
++ Al iniciar el provider, con la propiedad UsersFile
+- En cada authenticate(), con la ruta que envía el cliente
+- Al vincular el render, con una propiedad de render.config
+- Al compilar el Slice, donde aparecen como constantes
+= Se cargan una vez al arrancar, desde la ruta de Spotifice.MediaProvider.UsersFile. main() del provider tiene que leer esa propiedad.
+x Un cliente que indicara la ruta podría elegir sus propias credenciales. El render no interviene en la verificación.
+
+@ e3 4
+? Ejercicio 3: ¿cuál es el orden correcto para empezar a reproducir?
++ authenticate(), bind_media_provider(), load_track() y play()
+- bind_media_provider(), authenticate(), load_track() y play()
+- authenticate(), load_track(), bind_media_provider() y play()
+- bind_media_provider(), load_track(), play() y authenticate()
+= Hay que autenticarse antes de vincular porque bind necesita la sesión como parámetro. Después se carga la pista y se reproduce.
+x load_track() antes de vincular falla, porque el render todavía no tiene provider donde consultar la pista.
+
+@ e3 5
+? Ejercicio 3: en el diagrama de autenticación, ¿a quién invoca el render y con qué operación tras recibir play()?
++ A la sesión, con open_stream(track_id)
+- Al provider, con open_stream(render_id, track_id)
+- Al provider, con authenticate() y sus credenciales
+- Al control, para que le entregue la sesión
+= Las invocaciones de streaming van al SecureStreamManager. Al provider solo le pide get_track_info() al cargar la pista.
+x La forma con identidad de render es la de la versión base. La autenticación ya la hizo el control, que entregó la sesión en bind.
+
+@ e3 5
+? Ejercicio 3: en el diagrama, ¿quién invoca close() sobre la sesión?
++ El control, que fue quien la pidió
+- El render, en cuanto termina la pista
+- El provider, cuando get_chunk() devuelve vacío
+- El reproductor, al vaciarse su buffer
+= Quien obtiene la sesión la cierra cuando ya no la necesita. Es la contrapartida de la factoría: alguien tiene que destruir lo creado.
+x Terminar una pista no cierra la sesión, porque se pueden reproducir más pistas con ella. El player no conoce la sesión.
+
+@ e3 1
+? Ejercicio 3: ¿en qué se diferencia close_stream() de close() sobre la misma sesión?
++ close_stream() cierra el flujo; close() destruye la sesión
+- close_stream() destruye la sesión; close() cierra el flujo
+- Hacen lo mismo, pero close_stream() no es idempotente
+- close() cierra todas las sesiones del usuario, y close_stream() una
+= Tras close_stream() se puede abrir otro flujo con la misma sesión. Tras close(), el objeto ya no existe.
+x Las dos son idempotentes en el Slice. close() afecta a la sesión sobre la que se invoca, no a otras del mismo usuario.
+
+@ e3 2
+? Ejercicio 3: dos controles se autentican con el mismo usuario. ¿Qué deben recibir?
++ Dos sesiones distintas, una para cada uno
+- La misma sesión, porque el usuario es el mismo
+- El segundo, AuthError: el usuario ya está dentro
+- El segundo, una sesión nueva, y la del primero se cierra
+= authenticate() devuelve un SecureStreamManager específico para cada cliente. Si compartieran objeto, se pisarían el flujo.
+x El enunciado no limita las sesiones por usuario ni pide cerrar las anteriores.
+
+@ e3 3
+? Ejercicio 3: ¿qué dice el enunciado de los tests que venían con el proyecto base?
++ Que algunos dejarán de funcionar y hay que adaptarlos
+- Que deben seguir pasando todos sin ningún cambio
+- Que se eliminan y se sustituyen por los de spotifice_v3
+- Que solo pasan si se desactiva la autenticación
+= Al cambiar las operaciones (el streaming ya no está en el provider y bind tiene otro parámetro), las pruebas que las usaban deben actualizarse.
+x Que sigan pasando sin cambios es lo que se pide en los ejercicios 5 y 6. No hay ninguna opción para desactivar la autenticación.
+
+@ e3 3
+? Ejercicio 3: ¿qué fichero de credenciales utilizan las pruebas automáticas?
++ test/users-fixture.json, distinto del de ejemplo
+- users.json, el mismo que usa el provider en marcha
+- Uno temporal que genera cada prueba con openssl
+- Ninguno: las pruebas sustituyen la verificación
+= El enunciado distingue users.json, con credenciales de ejemplo, de test/users-fixture.json, el de las pruebas.
+x Separarlos evita que cambiar los usuarios de ejemplo rompa la batería. La orden con openssl es para crear credenciales a mano.
+
+@ e3 1
+? Ejercicio 3: el Slice deja «interface StreamManager {}» vacía y marcada como obsoleta. ¿Qué mensaje da a quien la usaba?
++ Que utilice authenticate() para obtener el streaming
+- Que siga usándola, porque el provider aún la implementa
+- Que la implemente en el render con sus tres operaciones
+- Que vuelva a spotifice_v0.ice, donde está completa
+= El metadato deprecate indica la alternativa: «use authenticate()». La interfaz ya no tiene operaciones y MediaProvider no la extiende.
+x Como está vacía, no hay nada que invocar en ella ni que implementar.
+
+@ e3 2
+? Ejercicio 3: un compañero implementa el streaming seguro añadiendo usuario y contraseña a get_chunk(). ¿Qué contradice del enunciado?
++ Que la autenticación se hace una vez y crea una sesión
+- Que las contraseñas no pueden viajar nunca por la red
+- Que get_chunk() no puede recibir ningún parámetro
+- Que solo el MediaRender puede conocer las credenciales
+= El diseño pedido es una factoría de sesiones: se valida al principio y el proxy obtenido representa el canal autenticado.
+x En authenticate() la contraseña sí viaja. get_chunk() recibe el tamaño del bloque. Y las credenciales las maneja el control, no el render.
+
+@ e3 2
+? Ejercicio 3: el enunciado dice que las excepciones declaradas son «la pista» de lo que debe ocurrir. ¿Qué pide con eso?
++ Deducir de la interfaz qué hacer ante credenciales, referencias o sesiones no válidas
+- Capturar en el cliente todas las excepciones, aunque se sepa que no van a ocurrir nunca
+- Suponer que una operación sin excepciones declaradas no puede fallar en ningún caso
+- Escribir en el log el nombre de cada excepción
+= El enunciado no da una tabla de errores como en el ejercicio 1: pide razonar a partir de la interfaz qué debe ocurrir en cada caso.
+x Una operación sin throws también puede fallar con excepciones locales de Ice, como la de una sesión cerrada.
+
+@ e3 1
+? Ejercicio 3: open_stream() de la sesión declara IOError y TrackError. ¿Cuál corresponde a una pista que no existe?
++ TrackError
+- IOError
+- Ninguna: abre un flujo vacío
+- Ninguna: llega AuthError
+= TrackError es la excepción relacionada con la pista. IOError queda para problemas al leer el fichero.
+x La sesión ya está autenticada, así que AuthError no tiene sentido aquí. Y abrir un flujo vacío escondería el error.
+
+@ e3 3
+? Ejercicio 3: ¿qué cambios de main() pide el enunciado?
++ Solo en el provider, para leer el fichero de usuarios
+- En el provider y el render, para compartir los usuarios
+- Solo en el render, para guardar la sesión
+- En ninguno: basta con cambiar los sirvientes
+= main() de media_provider.py debe leer la propiedad UsersFile. El enunciado aclara que la de media_render.py no cambia.
+x El render recibe la sesión como parámetro de una operación, así que no necesita nueva configuración.
+
+@ e3 1
+? Ejercicio 3: ¿por qué get_chunk() es la única operación de la sesión que no es idempotent?
++ Porque cada llamada avanza en la pista
+- Porque es la única que devuelve datos
+- Porque es la única que puede fallar
+- Porque la invoca un hilo y no el usuario
+= Repetir get_chunk() entrega el bloque siguiente, no el mismo. Si Ice la reintentara por su cuenta, se saltaría audio.
+x get_user_info() también devuelve datos y es idempotente. open_stream() puede fallar y también lo es. El hilo que llama no influye.
+
+@ e3 2
+? Ejercicio 3: un control termina sin invocar close(). ¿Qué pasa con su sesión en este ejercicio?
++ Sigue existiendo, porque aún no hay caducidad
+- Desaparece: Ice la elimina al cerrarse la conexión
+- Desaparece en cuanto termina la pista que suena
+- Desaparece a los cinco minutos sin actividad
+= En este ejercicio la única forma de destruir la sesión es close(). El enunciado del 4 parte justo de ese problema.
+x Ice no asocia objetos a la vida del cliente. El plazo configurable (300 segundos por defecto) llega con el ejercicio 4.

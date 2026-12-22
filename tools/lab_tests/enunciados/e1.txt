@@ -1,0 +1,269 @@
+@ base 1
+? Proyecto base: el enunciado propone un streaming «pull-based». ¿Quién decide cuántos datos se envían en cada momento?
++ El receptor, según lo que le queda en el buffer y cómo está la red
+- El servidor, que mide el ancho de banda y empuja bloques al ritmo que calcula
+- TCP por sí solo: su control de flujo mantiene la tasa constante que pide la práctica
+- El MediaControl, que indica la tasa al vincular el render con el provider
+= En el enfoque pull el reproductor pide datos cuando los necesita: mira su buffer y las condiciones de la red y decide cuánto solicitar. Por eso get_chunk() la invoca el render y lleva el tamaño.
+x Si empujara el servidor sería un enfoque push. TCP, sin este control, tiende justo a lo contrario: ráfagas y pausas. Y el control no interviene en la transferencia de audio.
+
+@ base 1
+? Proyecto base: ¿qué problema tiene, según el enunciado, que los datos lleguen más rápido de lo que se consumen?
++ Se malgasta ancho de banda y se sobrecargan los buffers de quien los recibe
+- La reproducción se corta, porque el buffer del reproductor se vacía
+- La pista suena acelerada hasta que el buffer vuelve a su nivel normal
+- Ninguno: cuanto antes llegue la pista completa, mejor funciona el streaming
+= Un flujo demasiado rápido desperdicia ancho de banda y puede saturar buffers y red. El corte por buffer vacío es el problema opuesto, cuando los datos llegan demasiado despacio.
+x La velocidad a la que suena la decide el reproductor, no la red. Y recibir la pista entera cuanto antes es una descarga, no el flujo estable que busca el streaming.
+
+@ base 1
+? Proyecto base: ¿qué distingue al streaming de una descarga convencional?
++ La reproducción empieza con los primeros datos, sin esperar al fichero completo
+- El fichero viaja comprimido, mientras que en una descarga viaja siempre sin comprimir
+- El servidor no guarda ningún estado de la transferencia que está atendiendo
+- Usa UDP, porque con TCP no se puede reproducir mientras se recibe
+= En una descarga el fichero se transfiere íntegro antes de reproducirse. En streaming se reproduce mientras llegan los datos, y por eso importa mantener un flujo constante.
+x La compresión no depende de eso. Spotifice, además, sí guarda estado (un flujo por render) y funciona sobre TCP.
+
+@ base 1
+? Proyecto base: según el enunciado, ¿qué efecto tienen las ráfagas de tráfico cuando varios flujos comparten un enlace?
++ Hacen variar mucho la latencia (jitter) y castigan la carga de la red
+- Mejoran el reparto, porque cada flujo ocupa el enlace solo un instante
+- Obligan a transcodificar otra vez las pistas a una tasa inferior
+- Provocan que Ice reintente las invocaciones, y los bloques llegan duplicados
+= Una ráfaga es transmitir a tasa alta y después parar. Si coinciden varias, la latencia oscila y la red se vuelve menos predecible. Una tasa estable suaviza la carga agregada.
+x El enunciado defiende justo que el flujo constante reparte mejor el ancho de banda. La tasa de 64 kbps es fija y no se recalcula, y las ráfagas no duplican invocaciones.
+
+@ base 2
+? Proyecto base: renombras un .mp3 del directorio de contenido, cambias su etiqueta de título y reinicias el provider. ¿Qué cambia para los clientes?
++ El título, pero no el identificador, que se calcula a partir del contenido
+- El identificador, pero no el título, que queda guardado de la vez anterior
+- Las dos cosas: el identificador se calcula con el nombre y las etiquetas
+- Ninguna de las dos, porque el provider solo lee los metadatos una vez
+= El identificador es un resumen SHA-1 del contenido de audio, así que renombrar o editar etiquetas no lo altera. El título sí sale de la etiqueta ID3, que se vuelve a leer al arrancar.
+x El provider no conserva metadatos entre ejecuciones: recorre el directorio en cada arranque.
+
+@ base 2
+? Proyecto base: ¿qué ventaja da servir todas las pistas en Ogg/Opus a 64 kbps, según el enunciado?
++ Se conoce de antemano el caudal que necesita cada flujo, sea cual sea la pista que se elija
+- El provider se ahorra transcodificar los ficheros que ya están en MP3
+- La calidad es idéntica a la del fichero original, sea cual sea su formato
+- El identificador de la pista no cambia aunque cambie su contenido de audio
+= Con una tasa fija para todas las pistas, el caudal por flujo es conocido y se puede razonar sobre cuánto pedir y cuántos flujos caben.
+x Se transcodifica todo, también los MP3. Recodificar no conserva la calidad original. Y el identificador depende del contenido del fichero, no del formato en que se sirve.
+
+@ base 2
+? Proyecto base: un render que ya tiene un flujo abierto invoca open_stream() con otra pista. ¿Qué exige el enunciado?
++ Cerrar el flujo anterior y abrir el nuevo, sin dar ningún error
+- Lanzar StreamError: primero hay que invocar close_stream()
+- Mantener los dos flujos y repartir los get_chunk() entre ambos
+- Dejar en espera la petición hasta que se agote la pista anterior
+= La descripción de open_stream() dice que, si ese render ya tenía un flujo abierto, se cierra previamente. Hay como mucho un flujo por render.
+x No es un error, así que no se eleva nada. Dos flujos simultáneos serían ambiguos, porque get_chunk() solo recibe la identidad del render y un tamaño.
+
+@ base 2
+? Proyecto base: ¿cómo avisa get_chunk() de que la pista se ha terminado?
++ Devuelve un bloque vacío
+- Lanza StreamError con el motivo «End of stream»
+- Devuelve nulo y deja abierto el flujo hasta close_stream()
+- Invoca stop() sobre el MediaRender que pidió la pista
+= Un bloque vacío indica que la pista se ha agotado, y en ese caso el flujo se cierra solo. Terminar una pista es lo normal, no un fallo.
+x Las excepciones quedan para los errores. El flujo no permanece abierto, y el provider nunca invoca operaciones del render: es el render quien llama.
+
+@ base 2
+? Proyecto base: ¿qué dos datos tiene cualquier excepción del sistema, por derivar de Error?
++ item, que es opcional, y reason, con la descripción
+- code, con un número de error, y message, con el texto que se enseña
+- item, siempre obligatorio, y stack, con la traza del servidor
+- operation, con el método que ha fallado, y reason, que puede faltar
+= Todas las excepciones concretas (TrackError, StreamError, BadReference…) heredan de Error: item señala el elemento afectado y puede no estar; reason explica el problema.
+x No hay códigos numéricos, ni nombre de la operación, ni traza del servidor en el Slice.
+
+@ base 3
+? Proyecto base: ¿por qué dice el enunciado que MediaControl no implementa ninguna interfaz remota?
++ Porque solo actúa como cliente: nadie lo invoca a él
+- Porque sus operaciones están repartidas entre el provider y el render
+- Porque se comunica con los demás por eventos y no por invocaciones
+- Porque sus interfaces se definen en cada ejercicio, en un .ice aparte
+= MediaControl conecta con los otros componentes, lista pistas y lanza secuencias. Nadie lo invoca, así que no ofrece objetos ni necesita interfaz.
+x Quien lo cambia es el ejercicio 5, cuando tiene que recibir las respuestas de la búsqueda. En la versión base todo son invocaciones normales.
+
+@ base 3
+? Proyecto base: suena una pista y se invoca load_track() con otra. ¿Qué describe el enunciado base?
++ La reproducción sigue, con la pista nueva
+- La reproducción se detiene hasta el siguiente play()
+- La pista nueva espera a que termine la que está sonando
+- Lanza PlayerError, porque el reproductor está ocupado
+= load_track() establece la pista actual y, si se estaba reproduciendo, continúa con la nueva. El mismo criterio se mantiene después en los ejercicios 1 y 2.
+x Pararse sería perder el estado que tenía el reproductor. No hay cola de pistas y cambiar de pista mientras suena no es un error.
+
+@ base 3
+? Proyecto base: ¿qué debe hacer bind_media_provider() antes de asociar el provider al render?
++ Comprobar que el provider es alcanzable, y si no lo es, rechazar la referencia
+- Cargar la primera pista de su catálogo como pista actual
+- Abrir un flujo de prueba y cerrarlo en cuanto llegue el primer bloque
+- Autenticarse en el provider con el usuario del fichero de configuración
+= El enunciado lo pide de forma explícita: se asocia «tras comprobar que es alcanzable». Así un proxy equivocado se detecta al vincular y no al reproducir.
+x La pista la elige después load_track(). Los flujos los abre play(). La autenticación no existe hasta el ejercicio 3.
+
+@ base 3
+? Proyecto base: en el caso de uso básico, ¿en qué orden invoca el control al render?
++ bind_media_provider(), load_track() y play()
+- load_track(), bind_media_provider() y play()
+- play(), load_track() y bind_media_provider()
+- bind_media_provider(), open_stream(), load_track() y play()
+= Primero se vincula el provider, porque load_track() ya necesita consultarlo; luego se carga la pista y por último se reproduce.
+x open_stream() no la invoca el control: la hace el render sobre el provider al ejecutar play().
+
+@ base 5
+? Proyecto base: en el diagrama de secuencia, ¿quién repite get_chunk() hasta el final de la pista?
++ El hilo del reproductor, dentro del render, a medida que necesita más audio
+- El MediaControl, una vez por cada bloque de audio
+- El MediaProvider, que se invoca a sí mismo con cada temporizador
+- El hilo que atendió play(), que no retorna hasta que acaba la pista
+= play() entrega read_chunk al player y retorna. A partir de ahí es el hilo del player quien pide bloques en bucle.
+x El control solo da órdenes. El provider sirve bloques cuando se los piden. Si play() no retornara, el control quedaría bloqueado toda la canción.
+
+@ e1 1
+? Ejercicio 1: ¿qué interfaces cambian respecto a la versión base?
++ Solo PlaybackController, que gana operaciones; las demás quedan igual
+- PlaybackController y ContentManager, que gana previous()
+- PlaybackController y StreamManager, que gana la pausa del flujo
+- Todas las del render, y ninguna de las del provider
+= La versión 1 añade cuatro operaciones a PlaybackController, además del enumerado y la clase de estado. El enunciado dice que el resto de interfaces no cambia.
+x previous() está en PlaybackController aunque cambie la pista. Pausar es cosa del reproductor local: el provider no se entera.
+
+@ e1 1
+? Ejercicio 1: ¿por qué tiene sentido que previous() no se declare idempotent y pause() sí?
++ Repetir previous() retrocede más; repetir pause() deja lo mismo
+- previous() puede lanzar excepciones, y una operación idempotente no puede
+- pause() no necesita el provider, y previous() lo invoca por la red
+- previous() devuelve la pista anterior y las idempotentes no devuelven nada
+= Idempotente significa que ejecutar la operación dos veces deja el mismo estado que ejecutarla una. Una segunda pausa no cambia nada; un segundo previous() lleva a otra pista.
+x Las idempotentes pueden lanzar excepciones (pause() declara PlayerError) y devolver valores (get_status()). Y previous() es void.
+
+@ e1 1
+? Ejercicio 1: se invoca get_status() en un render recién arrancado. ¿Qué debe devolver?
++ STOPPED, sin pista actual (valor nulo) y con la repetición desactivada
+- TrackError, porque todavía no hay ninguna pista cargada
+- PAUSED, sin pista y con la repetición desactivada
+- STOPPED, con la primera pista del catálogo y sin repetición
+= Al arrancar, el render está STOPPED y sin pista, la repetición está desactivada por defecto y current_track es nula si no hay ninguna cargada.
+x get_status() no declara excepciones. PAUSED solo se alcanza desde PLAYING. Y no hay carga automática de pistas.
+
+@ e1 2
+? Ejercicio 1: el render está en PAUSED a mitad de A, se invoca stop() y luego play(). ¿Desde dónde suena A?
++ Desde el principio de A, porque stop() pierde la posición
+- Desde el punto en que se pausó
+- No suena: stop() descarta la pista y play() lanza TrackError
+- No suena: play() en ese estado lanza PlayerError
+= stop() conserva la pista actual, pero si después se invoca play(), se reproduce de nuevo desde el principio. El punto de la pausa se pierde.
+x Reanudar en el mismo punto solo ocurre con play() directamente desde PAUSED. stop() no borra la pista y play() es válido en STOPPED.
+
+@ e1 2
+? Ejercicio 1: ¿en qué estado es un error invocar play()?
++ PLAYING
+- STOPPED, si la pista ya había sonado entera
+- PAUSED, porque para continuar existe otra operación
+- Ninguno: play() se declara idempotente
+= Con el reproductor en PLAYING, play() lanza PlayerError con el texto «Already playing». En STOPPED empieza y en PAUSED reanuda.
+x No hay operación resume: reanudar es invocar play(). En el Slice, play() no lleva idempotent.
+
+@ e1 2
+? Ejercicio 1: ¿en qué estado es un error invocar pause()?
++ STOPPED
+- PAUSED, porque ya está pausado
+- PLAYING, si la pista está a punto de terminar
+- STOPPED y PAUSED: solo se puede pausar lo que suena
+= pause() en STOPPED lanza PlayerError «Cannot pause when stopped». En PAUSED no hace nada, porque es idempotente.
+x La opción de los dos estados olvida esa idempotencia. En PLAYING siempre pausa, falte lo que falte.
+
+@ e1 2
+? Ejercicio 1: el render está en PAUSED con A y se invoca load_track(B). ¿Qué pide el enunciado?
++ Queda en PAUSED con B, que sonará desde el comienzo al invocar play()
+- Pasa a PLAYING con B, porque cargar una pista reanuda
+- Pasa a STOPPED con B, porque el flujo de A ya no sirve
+- Queda en PAUSED con B, que sonará desde el minuto en que iba A
+= Los cambios de pista conservan el estado, así que sigue en pausa, y toda pista nueva se reproduce desde el comienzo.
+x Solo se reproduce al cambiar si ya estaba en PLAYING, y solo queda en STOPPED si ya lo estaba. La posición de A no se hereda.
+
+@ e1 2
+? Ejercicio 1: la pista actual termina sola y la repetición está desactivada. ¿Qué devuelve después get_status()?
++ STOPPED, con la misma pista como actual
+- STOPPED, con la pista actual nula
+- STOPPED, con la pista anterior del histórico
+- PAUSED, con la misma pista colocada al principio
+= Sin repetición, el reproductor pasa a STOPPED y la pista sigue siendo la actual, de modo que un play() la vuelve a reproducir.
+x La pista no se descarta ni se retrocede en el histórico, que no cambia al terminar una pista. PAUSED solo se alcanza con pause().
+
+@ e1 2
+? Ejercicio 1: el enunciado fija textos exactos para algunos errores. ¿Cuál corresponde a play() sin pista cargada?
++ TrackError, «No track loaded»
+- PlayerError, «No track loaded»
+- BadReference, «No track selected»
+- StreamError, «Nothing to play»
+= La tabla de errores asocia play() sin pista cargada con TrackError y el texto «No track loaded».
+x BadReference se reserva para la falta de provider («No MediaProvider bound») y PlayerError para órdenes que no encajan con el estado del reproductor.
+
+@ e1 2
+? Ejercicio 1: con la repetición activada, ¿qué se repite?
++ La pista actual, una y otra vez
+- El histórico completo, desde la primera pista
+- La pista actual, una sola vez más
+- La lista del provider, al llegar a la última pista
+= set_repeat() activa la repetición de la pista actual: al terminar vuelve a empezar y el reproductor sigue en PLAYING, sin límite de veces.
+x Repetir una lista entera es el comportamiento del ejercicio 2, donde la operación se llama igual pero actúa sobre la playlist.
+
+@ e1 3
+? Ejercicio 1: load_track(A), load_track(B), load_track(A), previous(), previous(). ¿Cuál es la pista final?
++ A
+- B, porque A ya estaba y no se añade otra vez
+- Ninguna: el segundo previous() vacía el histórico
+- B, porque el segundo previous() no hace nada
+= El histórico es A, B, A: una pista se añade aunque ya aparezca, salvo que sea la actual. El primer previous() vuelve a B y el segundo, a la primera A.
+x La excepción solo afecta a recargar la pista actual, y aquí la actual era B. Y todavía quedaba una pista anterior, así que el segundo previous() sí actúa.
+
+@ e1 3
+? Ejercicio 1: solo se ha cargado A, está sonando y se invoca previous(). ¿Qué ocurre?
++ Nada: A sigue sonando por donde iba
+- A vuelve a empezar desde el principio
+- El reproductor pasa a STOPPED y A sigue siendo la actual
+- Lanza TrackError, porque no hay pista anterior
+= Si no hay pista anterior, previous() no hace nada: ni error, ni cambio de estado, ni reinicio de la pista.
+x Reiniciar la pista es lo que hacen muchos reproductores comerciales, pero no lo que pide este enunciado.
+
+@ e1 3
+? Ejercicio 1: ¿cuál de estas acciones vacía el histórico?
++ Vincular un provider
+- Invocar stop()
+- Que la pista termine sin repetición
+- Activar la repetición
+= El histórico se vacía al vincular o desvincular un MediaProvider, porque los identificadores guardados pertenecían al provider anterior.
+x El enunciado aclara que no cambia al reproducir, pausar, detener ni cuando una pista termina. La repetición tampoco lo toca.
+
+@ e1 3
+? Ejercicio 1: con el histórico [A, B], previous() intenta volver a A pero falla porque el provider no la encuentra. ¿Cómo queda el histórico?
++ [A, B]
+- [A]
+- [B]
+- Vacío
+= Si previous() falla, el histórico no cambia. Una implementación que descarte B antes de confirmar que A se puede cargar incumple el enunciado.
+x Quedarse con [A] sería darla por hecha. Quitar A o vaciarlo todo tampoco está previsto: solo se vacía al vincular o desvincular.
+
+@ e1 3
+? Ejercicio 1: ¿por qué prohíbe el enunciado cambiar las funciones main() y los nombres de las propiedades?
++ Porque las pruebas automáticas dependen de ellos
+- Porque IceGrid los necesita para desplegar los componentes
+- Porque el Slice los incluye y habría que volver a compilarlo
+- Porque los ejercicios siguientes parten del código de este
+= Las pruebas arrancan los componentes a través de main() y los configuran con esas propiedades, así que cambiarlos las rompería.
+x Es la razón que da el enunciado. Las propiedades no aparecen en el Slice, y los ejercicios 2, 3, 5 y 6 parten del proyecto base, no de este.
+
+@ e1 3
+? Ejercicio 1: al probar una secuencia con media_control.py, ¿cómo recomienda el enunciado comprobar cada paso?
++ Consultando get_status() después de cada operación
+- Leyendo los mensajes que el render escribe en su log
+- Esperando a que cada pista termine de sonar completa
+- Contando los bloques que sirve el MediaProvider
+= El enunciado propone ejecutar una secuencia y consultar el estado con get_status() tras cada paso, y añadir pruebas automáticas para cada caso.
+x get_status() da estado, pista y repetición sin depender de textos de log ni de esperas.

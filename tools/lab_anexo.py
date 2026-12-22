@@ -12,6 +12,7 @@ import json
 import re
 
 import lab_codigo
+import lab_enunciados
 
 TITLE = "Anexo: el código de cada pregunta"
 # (banco, ejercicio, número del apartado, título)
@@ -24,6 +25,11 @@ PARTS = [
     ("parcial2", 6, "6", "Código del ejercicio 6"),
     ("problemas", None, "7", "Código de IceGrid y del ejercicio 7"),
 ]
+STATEMENT_TITLES = {
+    "1": "Preguntas del enunciado: proyecto base y ejercicio 1",
+    **{str(n): f"Preguntas del enunciado: ejercicio {n}" for n in range(2, 7)},
+    "7": "Preguntas del enunciado: despliegue y ejercicio 7",
+}
 MAX_BLOCK = 34   # líneas de un trozo juntado: cabe en media página
 
 INTRO = (
@@ -31,12 +37,13 @@ INTRO = (
     "ejercicio. Cada trozo lleva su número, su fichero y sus líneas; <b>en amarillo</b>, las "
     "que dan alguna respuesta. Debajo están las preguntas que contesta, con la respuesta "
     "correcta, el porqué y las líneas en las que hay que fijarse. Si una pregunta necesita "
-    "más de un trozo, se indica cuál es el otro."
+    "más de un trozo, se indica cuál es el otro. Al final de cada ejercicio están las "
+    "preguntas que salen de su enunciado, con la página que las responde."
 )
 
 
 def titles():
-    return [TITLE] + [title for *_, title in PARTS]
+    return [TITLE] + [t for *_, number, title in PARTS for t in (title, STATEMENT_TITLES[number])]
 
 
 def _indent(line):
@@ -147,6 +154,25 @@ def part_html(questions, number, stored):
     return "".join(out), len(bl)
 
 
+def statement_html(questions, number, start):
+    """Preguntas del enunciado, por documento y página, numeradas a continuación de las otras."""
+    docs = list(lab_enunciados.PDFS)
+    order = sorted(enumerate(questions, start), key=lambda iq: (docs.index(iq[1]["s"][0]), iq[1]["s"][1], iq[0]))
+    out, last = [], None
+    for i, q in order:
+        doc, page = q["s"]
+        cap = ""
+        if (doc, page) != last:
+            last = (doc, page)
+            cap = (f'<div class="cap"><b>{html.escape(lab_enunciados.PDFS[doc][1])}</b> '
+                   f'<span>enunciado, página {page}</span></div>')
+        out.append(
+            f'<div class="qa">{cap}<p class="q"><span>{number}-{i}</span> {html.escape(q["q"])}</p>'
+            f'<p class="a"><b>Respuesta:</b> {html.escape(q["o"][0])}</p>'
+            f'<p class="r">{html.escape(_reason(q["e"]))}</p></div>')
+    return f'<div class="frag">{"".join(out)}</div>'
+
+
 def build(heading):
     """HTML del anexo; heading(nivel, título) devuelve el título ya enlazado al índice."""
     stored = json.loads(lab_codigo.OUT.read_text(encoding="utf-8"))
@@ -159,5 +185,9 @@ def build(heading):
         total += len(qs)
         print(f"  {title}: {len(qs)} preguntas, {n} trozos de código")
         out.append(f'<div class="part">{heading(2, title)}{body}</div>')
+        extra = lab_enunciados.load(bank, ex)
+        total += len(extra)
+        out.append(f'<div class="part">{heading(2, STATEMENT_TITLES[number])}'
+                   f'{statement_html(extra, number, len(qs) + 1)}</div>')
     print(f"  Anexo: {total} preguntas")
     return f'<section class="chapter anexo">{"".join(out)}</section>'

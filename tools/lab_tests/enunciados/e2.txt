@@ -1,0 +1,269 @@
+@ e2 1
+? Ejercicio 2: ¿de qué versión del código se parte?
++ Del proyecto base, sin necesidad de haber hecho antes el ejercicio 1
+- De la solución del ejercicio 1, que ya tiene previous() y set_repeat()
+- De cualquiera de las dos, porque las interfaces son compatibles entre sí
+- De un proyecto nuevo, que solo comparte el fichero de interfaces
+= El enunciado dice que parte del proyecto base y no depende del ejercicio 1. spotifice_v2.ice sustituye a la versión 0, no a la 1.
+x Aunque previous() y set_repeat() tengan la misma signatura que en la versión 1, su significado es otro. Y en la versión 2 no hay pause() ni get_status().
+
+@ e2 1
+? Ejercicio 2: ¿qué operaciones nuevas gana el MediaProvider y a través de qué interfaz?
++ get_all_playlists() y get_playlist(), por PlaylistManager
+- load_playlist() y get_playlist(), por ContentManager
+- get_all_playlists() y create_playlist(), por MusicLibrary
+- next(), previous() y set_repeat(), por PlaylistManager
+= MediaProvider pasa a heredar también de PlaylistManager, que solo tiene dos operaciones de consulta.
+x load_playlist() es del render (ContentManager) y las de navegación también (PlaybackController). El Slice no tiene ninguna operación para crear playlists.
+
+@ e2 1
+? Ejercicio 2: previous() tiene la misma signatura que en el ejercicio 1. ¿Significa lo mismo?
++ No: ahora retrocede en la playlist, no en el histórico
+- Sí: vuelve a la última pista cargada, sea o no de la playlist
+- No: ahora reinicia la pista actual en vez de cambiarla
+- Sí, pero solo si la playlist se cargó antes que la pista
+= El enunciado lo avisa: previous() y set_repeat() mantienen la signatura, pero actúan sobre la playlist cargada, no sobre el histórico ni la pista actual.
+x En este ejercicio no existe el histórico. Y previous() cambia de pista; no la reinicia.
+
+@ e2 1
+? Ejercicio 2: ¿por qué next() no es idempotent y load_playlist() sí?
++ Dos next() avanzan dos pistas; cargar dos veces la misma lista deja lo mismo
+- next() puede fallar por la red y load_playlist() no llega a usarla
+- next() cambia de pista, y las operaciones idempotentes no pueden cambiar nada
+- load_playlist() recibe un parámetro y next() no recibe ninguno
+= Lo que cuenta es el estado final tras repetir. load_playlist(P) siempre deja la primera pista de P; next() depende de dónde estuvieras.
+x Una operación idempotente puede modificar estado e invocar al provider. Los parámetros no influyen.
+
+@ e2 1
+? Ejercicio 2: ¿qué representa el campo track_ids de la clase Playlist?
++ Una secuencia de identificadores de pista, en el orden en que se reproducen
+- Una secuencia de TrackInfo, con el título de cada pista
+- Una secuencia de proxies a objetos Track del provider
+- Las rutas de los ficheros MP3 dentro del provider
+= TrackIdSeq es sequence<string>. La playlist solo referencia pistas; quien quiera el título usa get_track_info().
+x No viajan ni los metadatos ni rutas, que además serían un detalle interno del provider. Las pistas no son objetos Ice.
+
+@ e2 2
+? Ejercicio 2: ¿cómo sabe el provider dónde están las playlists?
++ Por la propiedad Spotifice.MediaProvider.Playlists
+- Las busca en el mismo directorio que los .mp3
+- Se las envía el control al vincular el render
+- Por un parámetro de la operación get_all_playlists()
+= main() lee esa propiedad de provider.config (por defecto, «playlists») y pasa el directorio al constructor, igual que con el contenido.
+x El directorio de pistas es otra propiedad. El control no envía ficheros y get_all_playlists() no tiene parámetros.
+
+@ e2 2
+? Ejercicio 2: el fichero dice "created_at": "25-05-2011". ¿Qué recibe el cliente en Playlist.created_at?
++ Un número entero: los segundos transcurridos desde epoch hasta esa fecha
+- La misma cadena, que el cliente convierte si le hace falta
+- La fecha en formato ISO-8601, para que sea independiente del idioma
+- Una estructura con día, mes y año por separado
+= En el Slice created_at es long, y el enunciado pide convertir el formato DD-MM-AAAA a segundos desde epoch.
+x ISO-8601 es el formato de users.json en el ejercicio 3. En la clase Playlist no hay ninguna estructura de fecha.
+
+@ e2 2
+? Ejercicio 2: una playlist cita cinco pistas y el provider solo tiene tres de ellas. ¿Qué playlist ofrece?
++ Una con las tres pistas que existen
+- Una con las cinco; las que faltan fallan al cargarlas
+- Ninguna: el fichero se descarta entero
+- Una vacía, para que load_playlist() avise del problema
+= Se descartan los identificadores de pista que no existen en el provider, no la playlist completa.
+x Descartar el fichero entero se reserva para los que no se pueden leer o interpretar. Con las cinco, el reproductor fallaría a mitad de la lista.
+
+@ e2 2
+? Ejercicio 2: uno de los ficheros .playlist contiene JSON mal formado. ¿Qué exige el enunciado al arrancar?
++ Descartar ese fichero y arrancar con los demás, sin que falle el provider
+- Detener el arranque, para que el error no pase desapercibido
+- Arrancar sin ninguna playlist, porque el directorio no es fiable
+- Cargarlo con los campos que se hayan podido leer
+= Los ficheros que no se pueden leer o interpretar se descartan sin impedir el arranque.
+x Un fallo en un fichero no debe afectar ni al servicio ni a las otras playlists. Tampoco se piden cargas parciales.
+
+@ e2 2
+? Ejercicio 2: el directorio de playlists no existe. ¿Qué devuelve get_all_playlists()?
++ Una lista vacía, igual que si no hubiera ninguna
+- PlaylistError, «Playlist not found»
+- IOError, con la ruta del directorio
+- Nada: el provider no llega a arrancar
+= «Si el directorio no existe, no hay playlists»: el provider arranca y la lista está vacía.
+x get_all_playlists() no declara excepciones. PlaylistError es la respuesta de get_playlist() ante un identificador desconocido.
+
+@ e2 2
+? Ejercicio 2: get_playlist('rock') con un identificador que no existe. ¿Qué debe llevar la excepción?
++ item = 'rock' y reason = "Playlist not found"
+- item vacío y reason = "Playlist rock not found"
+- item = 'rock' y reason = "Track not found"
+- item = "Playlist not found" y reason = 'rock'
+= PlaylistError lleva en item el identificador pedido y en reason el texto exacto que fija el enunciado.
+x Incluir el identificador en reason rompería la comparación exacta de las pruebas; para eso está item.
+
+@ e2 2
+? Ejercicio 2: no hay playlist cargada y se invoca set_repeat(True). ¿Qué ocurre?
++ Se guarda el valor y nada más
+- La pista actual empieza a repetirse al terminar
+- Lanza PlaylistError, porque no hay nada que repetir
+- Se ignora: hay que volver a activarla al cargar una playlist
+= Sin playlist, set_repeat() solo guarda el valor. Cuando se cargue una, la repetición ya estará activada.
+x Repetir la pista actual es el comportamiento del ejercicio 1. La operación no declara excepciones y el valor no se pierde.
+
+@ e2 2
+? Ejercicio 2: hay una pista cargada con load_track() y ninguna playlist. ¿Qué hace next()?
++ Nada
+- Carga la siguiente pista del catálogo del provider
+- Lanza PlaylistError, «No playlist loaded»
+- Detiene la reproducción
+= Sin playlist cargada el reproductor se comporta como en la versión base, y next() y previous() no hacen nada.
+x El catálogo del provider no se usa como lista implícita. Tampoco hay error: next() ni siquiera declara PlaylistError.
+
+@ e2 3
+? Ejercicio 2: suena una pista y se invoca load_playlist() con una lista que existe pero está vacía. ¿Qué pide el enunciado?
++ PlaylistError, y que siga sonando lo que sonaba
+- PlaylistError, después de detener la reproducción
+- Que cargue la lista y se quede sin pista actual
+- Que no haga nada ni avise, como next() en la última pista
+= Si la playlist no existe o está vacía, lanza PlaylistError y el reproductor no cambia: ni pista, ni estado, ni playlist.
+x Obliga a comprobar antes de tocar nada. Y es un error que se notifica, no un caso silencioso.
+
+@ e2 3
+? Ejercicio 2: última pista, repetición activada y se invoca next(). Luego, en la primera, se invoca previous(). ¿Dónde acaba?
++ En la primera: next() da la vuelta y previous() no
+- En la última: las dos operaciones dan la vuelta a la lista
+- En la última: ninguna de las dos operaciones se mueve
+- En la penúltima, porque previous() deshace el último salto
+= Con repetición, next() en la última carga la primera. Pero previous() en la primera no hace nada aunque la repetición esté activada.
+x La asimetría es el detalle que se pregunta: la repetición solo afecta al avance, no al retroceso.
+
+@ e2 3
+? Ejercicio 2: el render está parado en la segunda pista y se invoca next(). ¿En qué estado queda?
++ Parado, con la tercera como pista actual
+- Reproduciendo la tercera
+- Parado en la segunda: next() solo actúa mientras suena
+- Pausado al principio de la tercera
+= load_playlist(), next() y previous() mantienen el estado: si estaba parado, sigue parado, pero con la pista nueva.
+x Cambiar de pista no arranca la reproducción. Y en este ejercicio ni siquiera existe el estado de pausa.
+
+@ e2 3
+? Ejercicio 2: termina la tercera pista de una lista de cinco, sin repetición. ¿Qué ocurre?
++ Suena la cuarta, sin que nadie invoque next()
+- Se para, porque sin repetición no se avanza solo
+- Se para, con la cuarta cargada y a la espera de play()
+- Vuelve a sonar la tercera
+= Al terminar una pista, el reproductor carga la siguiente y sigue reproduciendo. La repetición solo decide qué pasa después de la última.
+x Avanzar es el comportamiento normal de una lista. Repetir la misma pista era lo del ejercicio 1.
+
+@ e2 3
+? Ejercicio 2: termina la última pista y la repetición está desactivada. ¿Cuál es la pista actual?
++ La última
+- La primera, lista para volver a empezar
+- Ninguna, y la playlist queda descartada
+- La que estuviera cargada antes de la playlist
+= Sin repetición se para y la última sigue siendo la pista actual. Un play() posterior la reproduciría otra vez.
+x Volver a la primera solo pasa con repetición. La playlist no se descarta por haber terminado.
+
+@ e2 3
+? Ejercicio 2: hay una playlist cargada y se invoca load_track(X). Después, next(). ¿Qué ocurre?
++ Nada: load_track() descartó la playlist
+- Suena la pista que seguía a la que había en la playlist
+- Suena la segunda pista de la playlist
+- Lanza TrackError, porque X no está en la playlist
+= load_track(), bind_media_provider() y unbind_media_provider() descartan la playlist cargada. Sin playlist, next() no hace nada.
+x La posición no se recuerda «por debajo». Tampoco importa si X pertenece o no a la lista.
+
+@ e2 3
+? Ejercicio 2: ¿cuál de estas operaciones NO descarta la playlist cargada?
++ stop()
+- load_track()
+- bind_media_provider()
+- unbind_media_provider()
+= Solo descartan la playlist cargar una pista suelta, vincular y desvincular. Tras stop(), previous() y next() siguen funcionando, como muestra la secuencia de ejemplo.
+x Las otras tres aparecen en la lista explícita del enunciado.
+
+@ e2 3
+? Ejercicio 2: ¿en qué se diferencian unbind_media_provider() y load_track() respecto a la playlist y la reproducción?
++ Las dos descartan la lista, pero solo unbind detiene la reproducción
+- Las dos detienen la reproducción, pero solo unbind descarta la lista
+- load_track() descarta la lista y unbind la guarda para el próximo provider
+- Ninguna diferencia: dejan el render como recién arrancado
+= Ambas descartan la playlist. unbind, además, detiene la reproducción; load_track(), si estaba sonando algo, sigue sonando con la pista nueva.
+x Tras load_track() hay pista actual y puede seguir sonando, así que no equivale a un render recién arrancado.
+
+@ e2 3
+? Ejercicio 2: load_playlist(P) con P de tres pistas, play(), next(), next(), next(), sin repetición. ¿Qué suena?
++ La tercera, sin haberse interrumpido por el último next()
+- La tercera, desde el principio por culpa del último next()
+- La primera, porque la lista da la vuelta
+- Nada: el último next() detiene la reproducción
+= Los dos primeros next() llevan a la tercera. En la última pista y sin repetición, next() no hace nada, ni siquiera reiniciarla.
+x Dar la vuelta exige repetición. Pararse solo ocurre cuando la última pista termina por sí misma.
+
+@ e2 3
+? Ejercicio 2: ¿qué función main() no hay que modificar?
++ La de media_render.py, que no necesita más configuración
+- La de media_provider.py
+- La de media_provider.py ni la de media_render.py
+- Las dos leen propiedades nuevas, así que se modifican ambas
+= Solo el provider tiene una propiedad nueva, el directorio de playlists. El enunciado dice de forma expresa que la de media_render.py no cambia.
+x El render obtiene la playlist invocando al provider, así que no necesita configuración nueva.
+
+@ e2 3
+? Ejercicio 2: ¿qué cambio necesita media_control.py como mínimo?
++ Cargar el nuevo fichero de interfaces, spotifice_v2.ice
+- Leer los ficheros .playlist y enviarlos al provider
+- Implementar PlaylistManager para mostrar las listas
+- Ninguno: el control no usa las playlists
+= Los tres componentes deben cargar spotifice_v2.ice. Adaptar el control para probar las operaciones nuevas es opcional, pero la interfaz tiene que ser la misma para todos.
+x Las playlists las lee el provider de su disco y es él quien implementa PlaylistManager.
+
+@ e2 3
+? Ejercicio 2: en la secuencia de ejemplo, tras stop() se invoca previous(). ¿Qué ilustra ese paso?
++ Que se puede navegar por la lista sin que nada suene
+- Que previous() reanuda la reproducción parada
+- Que stop() vuelve a la primera pista de la lista
+- Que previous() deshace el efecto de stop()
+= La secuencia muestra «parado, track1» tras previous(): cambia la pista y conserva el estado parado.
+x stop() deja la pista donde estaba (track2). Para volver a oír algo hace falta play().
+
+@ e2 3
+? Ejercicio 2: ¿con qué operación propone el enunciado comprobar el resultado de cada paso?
++ get_current_track()
+- get_status()
+- get_all_playlists()
+- get_playlist()
+= Se sugiere comprobar la pista actual con get_current_track() tras cada paso. Esa operación ya existía en la versión base.
+x get_status() es del ejercicio 1 y no está en spotifice_v2.ice, porque este ejercicio parte de la base.
+
+@ e2 2
+? Ejercicio 2: ¿por qué una implementación que guarda en la playlist los identificadores inexistentes incumple el enunciado aunque el provider arranque?
++ Porque esos identificadores deben descartarse al cargar
+- Porque el provider no puede arrancar con un identificador desconocido
+- Porque PlaylistError debe lanzarse al leer el fichero
+- Porque track_ids debe tener el mismo tamaño que el catálogo
+= La regla se aplica al construir el objeto Playlist: lo que se ofrece a los clientes solo contiene pistas que ese provider puede servir.
+x No es un error de arranque ni una excepción: es un filtrado silencioso. El tamaño no tiene relación con el del catálogo.
+
+@ e2 3
+? Ejercicio 2: para probar el provider con playlists de prueba sin tocar las de ejemplo, ¿qué sugiere el enunciado?
++ Apuntar la nueva propiedad a otro directorio
+- Crear las playlists desde la prueba con una operación remota
+- Sustituir los ficheros del directorio playlists y restaurarlos después
+- Cambiar en el código el valor por defecto del directorio
+= Recomienda usar Spotifice.MediaProvider.Playlists para indicar un directorio con playlists de prueba. Es la ventaja de tenerlo como propiedad.
+x No existe operación remota para crear playlists. Modificar ficheros de ejemplo o el código para probar deja el proyecto en un estado frágil.
+
+@ e2 1
+? Ejercicio 2: load_playlist() declara PlaylistError, pero next() no. ¿Por qué es coherente con el comportamiento pedido?
++ next() sin lista o al final no falla: no hace nada
+- next() convierte cualquier PlaylistError en StreamError
+- next() es local al render y no puede lanzar excepciones
+- next() no declara ninguna excepción por ser idempotente
+= Los casos sin salida de next() se resuelven no haciendo nada, así que nunca necesita quejarse de la playlist. Sí puede fallar al cambiar de pista, y por eso declara TrackError, StreamError y otras.
+x next() no es idempotente y sí invoca al provider para obtener la pista y abrir el flujo.
+
+@ e2 3
+? Ejercicio 2: la primera pista de P está sonando y se invoca load_playlist(Q), que existe y tiene pistas. ¿Qué ocurre?
++ Suena la primera de Q
+- Se para, con la primera de Q cargada
+- Sigue sonando P, y Q empezará cuando termine
+- Suena la pista de Q que ocupa la misma posición que la de P
+= load_playlist() carga la primera pista de la lista y conserva el estado: como estaba reproduciendo, reproduce la nueva.
+x No hay cola de playlists ni se hereda la posición: siempre se empieza por la primera.
