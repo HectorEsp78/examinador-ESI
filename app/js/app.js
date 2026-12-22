@@ -1,6 +1,7 @@
 import * as pdfjsLib from "../vendor/pdfjs/pdf.min.mjs";
 import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
 import { labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
+import { closeSimulator, openSimulator } from "./simulator.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -439,8 +440,18 @@ async function init() {
 async function route() {
   const match = location.hash.match(/^#\/exam\/([^/?#]+)/);
   const labMatch = location.hash.match(/^#\/test\/([^/?#]+)/);
+  const simMatch = location.hash.match(/^#\/simulador(?:\/([^/?#]+))?/);
+  $$("[data-nav]").forEach((link) => {
+    const current = (link.dataset.nav === "sim") === Boolean(simMatch);
+    link.classList.toggle("active", current);
+    if (current) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   if (match) {
     await openExam(decodeURIComponent(match[1]));
+  } else if (simMatch) {
+    leaveCurrentView();
+    await openSimulator($("#view"), simMatch[1]);
   } else if (labMatch) {
     openLabTest(decodeURIComponent(labMatch[1]));
   } else if (location.hash.startsWith("#/laboratorio")) {
@@ -531,6 +542,7 @@ function renderFailedCta() {
 }
 
 function leaveCurrentView() {
+  closeSimulator();
   state.renderToken += 1;
   state.exam = null;
   state.review = null;
@@ -609,6 +621,8 @@ function renderCatalog() {
     ${renderFailedCta()}
 
     ${renderLabCta()}
+
+    ${renderSimCta()}
 
     <div class="catalog-toolbar">
       <div class="tabs" role="tablist" aria-label="Asignaturas">
@@ -719,6 +733,20 @@ function renderLabCta() {
         </p>
       </div>
       <button class="btn primary" type="button" id="lab-cta">Ver tests</button>
+    </section>`;
+}
+
+function renderSimCta() {
+  return `
+    <section class="failed-cta sim-cta" aria-labelledby="sim-cta-title">
+      <div>
+        <h2 id="sim-cta-title">Simulador de Spotifice</h2>
+        <p>
+          Ejecuta paso a paso cada ejercicio del laboratorio: los mensajes, el estado de
+          cada objeto y todos los fallos posibles, en una sola pantalla.
+        </p>
+      </div>
+      <a class="btn primary" href="#/simulador">Abrir simulador</a>
     </section>`;
 }
 

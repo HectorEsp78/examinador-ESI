@@ -47,7 +47,7 @@ function highlight(text, lang) {
   return (html + esc(text.slice(last))).split("\n");
 }
 
-function snippetHtml(snippet, marked) {
+export function snippetHtml(snippet, marked) {
   const lines = highlight(snippet.t, snippet.l)
     .map((line, i) => {
       const number = snippet.n + i;

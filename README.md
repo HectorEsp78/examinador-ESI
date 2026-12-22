@@ -39,6 +39,9 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   lectura solo aparecen en «Todos».
 - **Explicación sobre el PDF**: con el examen corregido, cada pregunta muestra un
   botón «?» que abre tu respuesta, la correcta y la explicación disponible.
+- **Simulador de Spotifice** (pestaña «Simulador»): ejecución paso a paso del proyecto
+  base, los seis ejercicios y el despliegue con IceGrid, con todos los objetos, mensajes y
+  fallos en una sola pantalla.
 - **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tests
   de 30 preguntas de Sistemas Distribuidos, elegidas al azar de bancos más grandes y
   con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
@@ -78,6 +81,9 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── tools/build_explanations.py # Genera ssdd_explicaciones.json para el repaso
 ├── tools/ssdd_explicaciones_redactadas.json # Textos de las explicaciones de SSDD
 ├── tools/lab_tests/          # Bancos fuente: parcial1, parcial2 y problemas (IceGrid)
+├── app/js/simulator.js       # Pantalla del simulador (estilos en app/simulador.css)
+├── app/js/sim/               # Modelo de cada ejercicio, sin nada del navegador
+├── tools/sim_*.{py,mjs}      # Código que enseña el simulador y contraste con el real
 ├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
 ├── tools/lab_codigo.py       # Extrae el código que responde a cada pregunta
 ├── tools/lab_anexo.py        # Anexo de los apuntes: el código de cada pregunta
@@ -365,6 +371,27 @@ Las preguntas de Problemas y Casos se basan en un despliegue real con IceGrid
 
 Las preguntas y explicaciones están **redactadas con IA a partir de los enunciados, los
 apuntes y las soluciones del laboratorio y esas pruebas**, y **no están revisadas por el profesorado**.
+
+## Simulador de Spotifice
+
+`#/simulador/e0` … `e7` (proyecto base, ejercicios 1 a 6 e IceGrid). Se puede ver un caso
+preparado, lanzar operaciones y averías a mano, o abrir la tabla con todas las acciones
+desde todas las situaciones. Cada paso guarda una copia del estado, por eso se puede
+avanzar y retroceder.
+
+Los modelos de `app/js/sim` repiten en JavaScript la lógica de las soluciones. Para saber
+que no mienten, se ejecutan las mismas acciones sobre los sirvientes reales con ZeroC Ice
+e IceStorm y se comparan resultado y estado:
+
+```bash
+python3 tools/sim_contraste.py    # ejercicios base a 6; necesita recursos/ e Ice instalado
+python3 tools/sim_codigo.py       # copia a app/data/sim_code.json el código que se enseña
+```
+
+El audio se simplifica a tres bloques por pista y el tiempo es simulado. El modelo de
+IceGrid se comprobó aparte con un despliegue de verdad, solo en sus comportamientos
+principales (reparto, réplicas caídas o deshabilitadas, activación bajo demanda y registry
+parado).
 
 ## Temario de Sistemas Distribuidos
 
