@@ -373,7 +373,12 @@ function pdfUrl(exam) {
    -------------------------------------------------------------------------- */
 
 async function init() {
-  const labReady = loadLabTests({ leaveCurrentView, showConfirm, showToast });
+  const labReady = loadLabTests({
+    leaveCurrentView,
+    showConfirm,
+    showToast,
+    openNotes: (view) => openTemario(null, null, view.suggestions?.[0] || null, view),
+  });
   try {
     const [response, temarioResponse, explanationsResponse, apuntesResponse] =
       await Promise.all([
@@ -2034,29 +2039,35 @@ async function loadTemarioDoc(deck) {
   return doc;
 }
 
-function openTemario(qid, exam = state.exam, startSlide = null) {
-  if (!state.temario?.decks?.length) {
+// view (opcional) abre el visor con otros PDF: { decks, suggestions, title, sub,
+// questionText, hint }. Lo usan los tests de laboratorio para sus apuntes.
+function openTemario(qid, exam = state.exam, startSlide = null, view = null) {
+  const decks = view?.decks || state.temario?.decks || [];
+  if (!decks.length) {
     showToast("El temario no está disponible.");
     return;
   }
+  const findDeck = (deckId) => decks.find((deck) => deck.id === deckId) || null;
 
-  const question = qid
+  const question = !view && qid
     ? exam?.questions.find((item) => item.id === qid) || null
     : null;
   const info = question
     ? state.temario.questions?.[failedKey(exam.id, question.id)]
     : null;
   const apuntesLink = question ? apuntesFor(exam, question) : null;
-  const suggestions = [
-    ...(apuntesLink ? [apuntesLink] : []),
-    ...(Array.isArray(info?.slides) ? info.slides : []),
-  ];
+  const suggestions = view
+    ? view.suggestions || []
+    : [
+        ...(apuntesLink ? [apuntesLink] : []),
+        ...(Array.isArray(info?.slides) ? info.slides : []),
+      ];
   const firstSuggestion = startSlide || suggestions[0] || null;
   // Si no hay sugerencias, empieza por el primer tema para poder explorar el
   // temario completo; el tema detectado puede ser poco fiable sin diapositivas.
-  let currentDeckId = firstSuggestion?.deck || state.temario.decks[0].id;
-  if (!temarioDeck(currentDeckId)) {
-    currentDeckId = state.temario.decks[0].id;
+  let currentDeckId = firstSuggestion?.deck || decks[0].id;
+  if (!findDeck(currentDeckId)) {
+    currentDeckId = decks[0].id;
   }
   let currentPage =
     firstSuggestion?.deck === currentDeckId ? firstSuggestion.page : 1;
@@ -2068,10 +2079,12 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
   modal.innerHTML = `
     <div class="modal temario-modal" role="dialog" aria-modal="true" aria-labelledby="temario-title">
       <button class="modal-close" type="button" aria-label="Cerrar">×</button>
-      <h2 id="temario-title">Temario de Sistemas Distribuidos</h2>
+      <h2 id="temario-title">${escapeHtml(view?.title || "Temario de Sistemas Distribuidos")}</h2>
       <p class="modal-sub">
         ${
-          question
+          view
+            ? escapeHtml(view.sub || "")
+            : question
             ? `Pregunta ${escapeHtml(question.number)} · ${escapeHtml(
                 exam.codeLabel
               )}`
@@ -2079,13 +2092,15 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
         }
       </p>
       ${
-        question
-          ? `<p class="temario-question">${escapeHtml(question.text)}</p>`
+        question || view?.questionText
+          ? `<p class="temario-question">${escapeHtml(view?.questionText || question.text)}</p>`
           : ""
       }
       <p class="temario-hint">
-        Las sugerencias se generan automáticamente a partir del temario.
-        Puedes cambiar de tema o de página para buscar la explicación exacta.
+        ${escapeHtml(
+          view?.hint ||
+            "Las sugerencias se generan automáticamente a partir del temario. Puedes cambiar de tema o de página para buscar la explicación exacta."
+        )}
       </p>
 
       <div class="temario-layout">
@@ -2099,7 +2114,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
               suggestions.length
                 ? suggestions
                     .map((slide) => {
-                      const deck = temarioDeck(slide.deck);
+                      const deck = findDeck(slide.deck);
                       const active =
                         slide.deck === currentDeckId && slide.page === currentPage;
                       return `<button
@@ -2124,10 +2139,10 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
             }
           </div>
 
-          <label class="temario-deck-label">
+          <label class="temario-deck-label" ${decks.length < 2 ? "hidden" : ""}>
             <span>Tema</span>
             <select id="temario-deck">
-              ${state.temario.decks
+              ${decks
                 .map(
                   (deck) =>
                     `<option value="${escapeHtml(deck.id)}">${escapeHtml(
@@ -2177,7 +2192,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
   const suggestionsEl = $("#temario-suggestions", modal);
 
   const currentDeck = () =>
-    temarioDeck(currentDeckId) || state.temario.decks[0];
+    findDeck(currentDeckId) || decks[0];
 
   const clampPage = (page, deck) =>
     Math.max(1, Math.min(deck.pages, Number(page) || 1));
@@ -2186,7 +2201,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
     const deck = currentDeck();
     currentPage = clampPage(currentPage, deck);
     deckSelect.value = deck.id;
-    pageLabel.textContent = `${deck.id === "apuntes" ? "Página" : "Diapositiva"} ${currentPage} de ${deck.pages}`;
+    pageLabel.textContent = `${deck.id === "apuntes" || deck.kind === "notes" ? "Página" : "Diapositiva"} ${currentPage} de ${deck.pages}`;
     prevButton.disabled = currentPage <= 1;
     nextButton.disabled = currentPage >= deck.pages;
     openLink.href = `${temarioUrl(deck)}#page=${currentPage}`;
@@ -2264,7 +2279,7 @@ function openTemario(qid, exam = state.exam, startSlide = null) {
   };
 
   const setDeck = (deckId, page = 1) => {
-    const deck = temarioDeck(deckId);
+    const deck = findDeck(deckId);
     if (!deck) return;
     currentDeckId = deck.id;
     currentPage = clampPage(page, deck);

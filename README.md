@@ -44,7 +44,8 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
   parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
   ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
-  de 100 preguntas. Al terminar se muestra la nota y todas las preguntas corregidas con una
+  de 100 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
+  abre los apuntes del laboratorio en la página que la explica. Al terminar se muestra la nota y todas las preguntas corregidas con una
   explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
@@ -293,6 +294,23 @@ y 3, 4, 5 o 6; el 1 incluye el proyecto base): el script
 genera con ellas un test por ejercicio, comprueba que cada uno tenga al menos 30
 preguntas sin sesgo de longitud, y marca el test completo para que la app reparta
 las 30 preguntas a partes iguales entre los ejercicios. La app nunca la muestra en esa posición fija.
+
+### Apuntes del laboratorio
+
+Los apuntes del laboratorio (por tipos de pregunta, con un capítulo por ejercicio) se
+escriben en Markdown en `tools/apuntes_lab/` y se maquetan como PDF en
+`app/temario/lab/apuntes_laboratorio.pdf` con Chromium sin interfaz:
+
+```bash
+python3 tools/apuntes_lab/build.py
+python3 tools/build_lab_tests.py
+```
+
+El segundo paso recalcula los enlaces: `tools/lab_apuntes.py` compara cada pregunta
+(enunciado, respuesta correcta y explicación) con los apartados de los capítulos de su
+ejercicio y guarda en `"a"` la página y el título del apartado más parecido. Las páginas
+salen de buscar cada título en el texto del PDF, así que hay que regenerar los enlaces
+siempre que cambien los apuntes.
 
 Como el profesorado ha avisado de que en las pruebas se pregunta por detalles concretos
 de la implementación y por variaciones de los ejercicios, las preguntas del laboratorio

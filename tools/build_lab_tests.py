@@ -4,10 +4,15 @@
 En los ficheros fuente la PRIMERA opción de cada pregunta es la correcta; la app baraja
 las opciones al presentarlas. Este script valida los bancos y comprueba que la respuesta
 correcta no sea casi siempre la más larga (un truco para acertar sin saber).
+
+Además enlaza cada pregunta («a»: página y título) con el apartado de los apuntes del
+laboratorio que la explica (tools/lab_apuntes.py).
 """
 import json
 import sys
 from pathlib import Path
+
+import lab_apuntes
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "lab_tests"
@@ -73,6 +78,7 @@ def check(bank, per_exam):
 def main():
     tests = []
     ok = True
+    notes, link = lab_apuntes.build()
     for fname, section, per_exam in TESTS:
         bank = json.loads((SRC / fname).read_text(encoding="utf-8"))
         errors, ratio = check(bank, per_exam)
@@ -83,6 +89,7 @@ def main():
         ok &= not errors
         questions = [
             {"id": f"{bank['id']}-{i:02d}", "q": q["q"], "o": q["o"], "e": q["e"],
+             "a": link(fname, q.get("ex"), q),
              **({"g": str(q["ex"])} if "ex" in q else {})}
             for i, q in enumerate(bank["questions"], 1)
         ]
@@ -122,7 +129,7 @@ def main():
             })
     if not ok:
         sys.exit(1)
-    OUT.write_text(json.dumps({"tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps({"notes": notes, "tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("escrito", OUT.relative_to(ROOT))
 
 

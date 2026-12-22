@@ -22,7 +22,7 @@ const SECTION_META = {
 };
 
 let data = null;
-let ctx = null; // { leaveCurrentView, showConfirm, showToast }
+let ctx = null; // { leaveCurrentView, showConfirm, showToast, openNotes }
 let current = null; // { test, session }
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -411,6 +411,27 @@ function finish() {
   window.scrollTo({ top: 0 });
 }
 
+// Botón «Ver en los apuntes»: cada pregunta lleva en «a» la página y el apartado de los
+// apuntes del laboratorio que la explica (lo calcula tools/lab_apuntes.py).
+function notesButton(question, index) {
+  if (!question.a || !data?.notes || !ctx?.openNotes) return "";
+  return `<button class="btn ghost small review-temario lab-notes" type="button"
+      data-index="${index}" title="${esc(question.a.t)}">
+      Ver en los apuntes · p. ${question.a.p}
+    </button>`;
+}
+
+function openNotes(test, question, number) {
+  ctx.openNotes({
+    decks: [data.notes],
+    suggestions: [{ deck: data.notes.id, page: question.a.p, title: question.a.t }],
+    title: "Apuntes del laboratorio de Sistemas Distribuidos",
+    sub: `Pregunta ${number} · ${test.title}`,
+    questionText: question.q,
+    hint: "El apartado sugerido es el que explica esta pregunta. Puedes pasar de página o elegir otro apartado de la lista.",
+  });
+}
+
 function renderResult() {
   const { test, session } = current;
   const result = grade(test, session);
@@ -454,7 +475,7 @@ function renderResult() {
           <h2 class="review-question">${esc(question.q)}</h2>
           <div class="review-options">${options}</div>
           ${verdict}
-          <div class="review-explanation"><h3>Explicación</h3><p>${esc(question.e)}</p></div>
+          <div class="review-explanation"><h3>Explicación</h3><p>${esc(question.e)}</p>${notesButton(question, index)}</div>
         </article>`;
     })
     .join("");
@@ -508,6 +529,12 @@ function renderResult() {
     </div>`;
 
   $$("#lab-again, #lab-again-bottom").forEach((button) => button.addEventListener("click", restart));
+  $$(".lab-notes").forEach((button) =>
+    button.addEventListener("click", () => {
+      const detail = result.details[Number(button.dataset.index)];
+      openNotes(test, detail.question, Number(button.dataset.index) + 1);
+    })
+  );
   $$(".lab-jump").forEach((link) =>
     link.addEventListener("click", (event) => {
       event.preventDefault(); // el hash cambiaría de vista: se desplaza sin tocarlo

@@ -16,3 +16,6 @@ node_modules/
 
 # Materiales del laboratorio (enunciados, proyecto, música, despliegue de IceGrid): ~2 GB, solo en local
 recursos/
+
+# HTML intermedio de los apuntes del laboratorio
+tools/apuntes_lab/apuntes.html
