@@ -6,6 +6,8 @@
  * El intento en curso y el historial se guardan en localStorage.
  */
 
+import { createBubble } from "./bubble.js";
+
 const PREFIX = "examinador:v1:lab:";
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
 const SECTION_META = {
@@ -24,6 +26,7 @@ const SECTION_META = {
 let data = null;
 let ctx = null; // { leaveCurrentView, showConfirm, showToast, openNotes }
 let current = null; // { test, session }
+let soap = null; // pompa de la nota (js/bubble.js)
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -127,24 +130,27 @@ function formatNote(note) {
 
 const RING_LENGTH = 2 * Math.PI * 42; // radio del anillo en el viewBox de 100
 
-// Nota de lo respondido hasta ahora: las preguntas pendientes todavía no cuentan.
+// Nota sobre el total del test: las preguntas pendientes cuentan como en blanco.
 function runningGrade(test, session) {
   const result = grade(test, session);
   const answered = result.correct + result.wrong;
-  const running = answered ? (result.score / answered) * 10 : null;
-  return { ...result, answered, running };
+  const running = answered ? result.note : null;
+  // Nota si se acertaran todas las que faltan
+  const best = (Math.max(0, result.correct + result.blank - result.penalty) / result.total) * 10;
+  return { ...result, answered, running, best };
 }
 
-function noteTier(note) {
+function noteTier(note, best) {
   if (note === null) return { cls: "empty", label: "Sin empezar" };
   if (note >= 9) return { cls: "top", label: "Excelente" };
   if (note >= 7) return { cls: "good", label: "Notable" };
   if (note >= 5) return { cls: "pass", label: "Aprobado" };
-  return { cls: "fail", label: "Suspenso" };
+  if (best >= 5) return { cls: "going", label: "En marcha" };
+  return { cls: "fail", label: "Ya no llegas al 5" };
 }
 
 function bubbleNote(note) {
-  return note.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return note.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function noteBubble() {
@@ -164,15 +170,19 @@ function noteBubble() {
           <span class="note-pips" aria-hidden="true"><i></i><i></i><i></i></span>
           <span data-note="next"></span>
         </p>
-        <p class="note-final">Si terminas ahora <strong data-note="final"></strong></p>
+        <p class="note-final">Máxima que puedes sacar <strong data-note="best"></strong></p>
       </div>
+      <span class="note-shadow" aria-hidden="true"></span>
       <button class="note-orb" type="button" id="note-orb" aria-expanded="false"
         aria-controls="note-panel">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="note-track" cx="50" cy="50" r="42"></circle>
-          <circle class="note-ring" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"
-            stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${RING_LENGTH}"></circle>
-        </svg>
+        <span class="note-skin" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle class="note-track" cx="50" cy="50" r="42"></circle>
+            <circle class="note-ring" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"
+              stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${RING_LENGTH}"></circle>
+          </svg>
+          <canvas class="note-film"></canvas>
+        </span>
         <span class="note-value" id="note-value">–</span>
         <span class="note-caption">Tu nota</span>
       </button>
@@ -186,6 +196,7 @@ function setupNoteBubble() {
     panel.hidden = !panel.hidden;
     orb.setAttribute("aria-expanded", String(!panel.hidden));
   });
+  soap = createBubble($("#note-bubble"));
   updateNoteBubble();
 }
 
@@ -194,8 +205,9 @@ function updateNoteBubble(answer) {
   const bubble = $("#note-bubble");
   if (!bubble) return;
   const result = runningGrade(current.test, current.session);
-  const tier = noteTier(result.running);
+  const tier = noteTier(result.running, result.best);
   bubble.dataset.tier = tier.cls;
+  soap.setTone(tier.cls);
   const ring = $(".note-ring", bubble);
   ring.style.strokeDashoffset = RING_LENGTH * (1 - (result.running ?? 0) / 10);
   ring.style.opacity = result.running ? 1 : 0; // con un 0 quedaría un punto suelto
@@ -210,7 +222,7 @@ function updateNoteBubble(answer) {
   set("wrong", result.wrong);
   set("penalty", result.penalty ? `−${result.penalty}` : "0");
   set("next", `${plural(3 - pending, "fallo", "fallos")} más y restas 1`);
-  set("final", `${bubbleNote(result.note)} / 10`);
+  set("best", bubbleNote(result.best));
   $$(".note-pips i", bubble).forEach((pip, i) => pip.classList.toggle("on", i < pending));
 
   const orb = $("#note-orb");
@@ -221,7 +233,12 @@ function updateNoteBubble(answer) {
       : `Tu nota hasta el momento: ${bubbleNote(result.running)} sobre 10. Ver detalle`
   );
   animateNote($("#note-value"), result.running, answer !== undefined);
-  if (answer !== undefined) celebrate(bubble, answer, answer ? "+1" : pending ? `${pending}/3` : "−1");
+  if (answer === undefined) return;
+  // Acierto: bota y suelta pompas. Fallo: se sacude. Si el fallo resta un punto, revienta.
+  if (answer) soap.hit();
+  else if (pending) soap.miss();
+  else soap.pop();
+  showDelta(bubble, answer, answer ? "+1" : pending ? `${pending}/3` : "−1");
 }
 
 // Cuenta desde la nota que se ve ahora hasta la nueva.
@@ -249,13 +266,10 @@ function animateNote(el, target, animate) {
   el.dataset.frame = requestAnimationFrame(step);
 }
 
-function celebrate(bubble, ok, text) {
+function showDelta(bubble, ok, text) {
   $$(".note-delta", bubble).forEach((old) => old.remove());
-  bubble.classList.remove("hit", "miss");
-  void bubble.offsetWidth; // reinicia la animación si se responde muy seguido
-  bubble.classList.add(ok ? "hit" : "miss");
   const delta = document.createElement("span");
-  delta.className = "note-delta";
+  delta.className = `note-delta ${ok ? "ok" : "bad"}`;
   delta.setAttribute("aria-hidden", "true");
   delta.textContent = text;
   delta.addEventListener("animationend", () => delta.remove());

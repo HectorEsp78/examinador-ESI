@@ -45,9 +45,10 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
   ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
   de 100 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
-  abre los apuntes del laboratorio en la página que la explica. Una burbuja flotante
-  muestra la nota de lo respondido hasta el momento; al pulsarla se ve el detalle. Al terminar se muestra la nota y todas las preguntas corregidas con una
-  explicación.
+  abre los apuntes del laboratorio en la página que la explica. Una pompa de jabón
+  flotante muestra la nota hasta el momento sobre el total del test (lo pendiente cuenta
+  como en blanco); al pulsarla se ve el detalle. Al terminar se muestra la nota y todas las
+  preguntas corregidas con una explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
 - Preparada para publicarse gratis con **GitHub Pages**.
@@ -61,6 +62,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 │   ├── styles.css
 │   ├── js/app.js             # Catálogo, visor PDF.js, respuestas y corrección
 │   ├── js/lab-tests.js       # Tests de laboratorio y Problemas y Casos
+│   ├── js/bubble.js          # Pompa de jabón de la nota (WebGL y física de muelles)
 │   ├── data/lab_tests.json   # Bancos de preguntas de esos tests (generado)
 │   ├── data/exams.json       # Catálogo, preguntas, opciones y soluciones
 │   ├── data/ssdd_temario.json# Índice de diapositivas y sugerencias por pregunta

@@ -3061,32 +3061,31 @@ a {
 
 .note-bubble {
   --tone: #98a2b3;
-  --tone-soft: #f2f4f7;
   position: fixed;
-  right: clamp(0.9rem, 2.2vw, 2rem);
-  bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  --size: 108px;
+  left: calc(clamp(0.9rem, 2.2vw, 2rem) + env(safe-area-inset-left, 0px));
+  top: calc(50% - var(--size) / 2);
   z-index: 40;
-  animation: note-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.note-bubble[data-tier="going"] {
+  --tone: #3451c6;
 }
 
 .note-bubble[data-tier="fail"] {
   --tone: var(--red);
-  --tone-soft: #fee4e2;
 }
 
 .note-bubble[data-tier="pass"] {
   --tone: var(--amber);
-  --tone-soft: #fef0c7;
 }
 
 .note-bubble[data-tier="good"] {
   --tone: var(--green);
-  --tone-soft: #dcfae6;
 }
 
 .note-bubble[data-tier="top"] {
   --tone: #0f766e;
-  --tone-soft: #ccfbf1;
 }
 
 .note-orb {
@@ -3095,57 +3094,128 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 92px;
-  height: 92px;
+  width: var(--size);
+  height: var(--size);
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 24%, #fff 38%, var(--tone-soft) 125%);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.05), 0 12px 32px rgba(16, 24, 40, 0.2);
+  background: none;
   color: var(--ink);
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.note-orb:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.05), 0 18px 40px rgba(16, 24, 40, 0.25);
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .note-orb:focus-visible {
   outline: 3px solid var(--blue);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 
-/* Onda que sale de la burbuja al responder */
-.note-orb::before {
+/* La piel es lo que se estira y tiembla; el número no se deforma. */
+.note-skin {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Interior empañado: deja pasar la página difuminada y mantiene legible la nota */
+.note-skin::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.82) 0 38%,
+    rgba(255, 255, 255, 0.42) 64%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  -webkit-backdrop-filter: blur(5px) saturate(1.3);
+  backdrop-filter: blur(5px) saturate(1.3);
+}
+
+.note-film {
+  position: absolute;
+  inset: -8%; /* mismo margen que MARGIN en js/bubble.js */
+  width: 116%;
+  height: 116%;
+}
+
+/* Sin WebGL: una pompa hecha con degradados */
+.no-film .note-film {
+  display: none;
+}
+
+.no-film .note-skin::after,
+.note-mini {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #fff 0 7%, rgba(255, 255, 255, 0) 17%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.85) 0 4%, rgba(255, 255, 255, 0) 13%),
+    radial-gradient(circle closest-side, rgba(255, 255, 255, 0) 52%, rgba(120, 190, 255, 0.4) 74%, rgba(236, 120, 214, 0.55) 90%, rgba(90, 200, 190, 0.7) 100%);
+}
+
+.no-film .note-skin::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 3px solid var(--pulse, var(--green));
-  border-radius: 50%;
-  opacity: 0;
+}
+
+.note-mini,
+.note-drop {
+  position: absolute;
   pointer-events: none;
 }
 
-.note-orb svg {
+.note-mini {
+  box-shadow: inset 0 0 0 0.6px rgba(90, 110, 190, 0.45);
+}
+
+.note-drop {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgba(130, 180, 245, 0.9) 55%, rgba(215, 120, 210, 0.9));
+}
+
+/* Sombra con el centro teñido: la luz atraviesa la pompa */
+.note-shadow {
+  position: absolute;
+  right: 12%;
+  bottom: -14px;
+  width: 76%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(150, 130, 220, 0.3),
+    rgba(40, 55, 95, 0.24) 55%,
+    rgba(40, 55, 95, 0)
+  );
+  pointer-events: none;
+}
+
+.note-skin svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
+/* Reventón: la película se abre y desaparece de golpe */
+.note-bubble.popped .note-skin {
+  opacity: 0;
+}
+
 .note-orb circle {
   fill: none;
-  stroke-width: 7;
+  stroke-width: 2.6;
 }
 
 .note-track {
-  stroke: rgba(16, 24, 40, 0.08);
+  stroke: rgba(16, 24, 40, 0.07);
 }
 
 .note-ring {
   stroke: var(--tone);
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95));
   stroke-linecap: round;
   transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
 }
@@ -3158,25 +3228,27 @@ a {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1;
+  text-shadow: 0 0 8px #fff, 0 0 3px #fff;
   transition: color 0.4s ease;
 }
 
 .note-caption {
   position: relative;
   margin-top: 0.25rem;
-  color: var(--muted);
+  color: #475467;
+  text-shadow: 0 0 5px #fff;
   font-size: 0.66rem;
   font-weight: 600;
 }
 
 .note-delta {
   position: absolute;
-  right: 28px;
-  bottom: 88px;
+  right: 36px;
+  bottom: 112px;
   min-width: 36px;
   padding: 0.25rem 0.5rem;
   border-radius: 999px;
-  background: var(--pulse);
+  background: var(--red);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
@@ -3185,38 +3257,22 @@ a {
   animation: note-delta 1.3s ease-out both;
 }
 
-.note-bubble.hit {
-  --pulse: var(--green);
-}
-
-.note-bubble.miss {
-  --pulse: var(--red);
-}
-
-.note-bubble.hit .note-orb {
-  animation: note-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.note-bubble.miss .note-orb {
-  animation: note-shake 0.45s ease;
-}
-
-.note-bubble.hit .note-orb::before,
-.note-bubble.miss .note-orb::before {
-  animation: note-wave 0.8s ease-out;
+.note-delta.ok {
+  background: var(--green);
 }
 
 .note-panel {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.8rem);
-  width: 248px;
+  left: calc(100% + 1.1rem);
+  top: calc(50% - 5.8rem);
+  z-index: 1;
+  width: min(248px, calc(100vw - 7rem));
   padding: 0.95rem 1rem;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--card);
   box-shadow: var(--shadow-lg);
-  transform-origin: calc(100% - 46px) 100%;
+  transform-origin: 0 50%;
   animation: note-panel 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3315,41 +3371,6 @@ a {
   background: var(--red);
 }
 
-@keyframes note-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.6);
-  }
-}
-
-@keyframes note-pop {
-  40% {
-    transform: scale(1.14);
-  }
-}
-
-@keyframes note-shake {
-  20%,
-  60% {
-    transform: translateX(-6px);
-  }
-  40%,
-  80% {
-    transform: translateX(6px);
-  }
-}
-
-@keyframes note-wave {
-  from {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-
 @keyframes note-delta {
   0% {
     opacity: 0;
@@ -3369,38 +3390,36 @@ a {
 @keyframes note-panel {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.92);
+    transform: translateX(-10px) scale(0.92);
   }
 }
 
-/* Sin margen lateral libre, la burbuja se encoge y deja sitio a los botones del final */
-@media (max-width: 1080px) {
+/* Sin margen lateral libre, el test se aparta para no quedar debajo de la pompa */
+@media (min-width: 721px) and (max-width: 1100px) {
   .lab-test:has(.note-bubble) {
-    padding-bottom: 6.5rem;
+    width: 100%;
+    max-width: 900px;
+    padding-left: 7.5rem;
   }
 }
 
 @media (max-width: 720px) {
-  .note-orb {
-    width: 72px;
-    height: 72px;
+  .note-bubble {
+    --size: 68px;
+    left: 0.35rem;
   }
 
   .note-value {
-    font-size: 1.25rem;
+    font-size: 1.05rem;
   }
 
   .note-caption {
-    margin-top: 0.15rem;
-    font-size: 0.58rem;
+    margin-top: 0.1rem;
+    font-size: 0.54rem;
   }
 
   .note-delta {
-    right: 18px;
-    bottom: 68px;
-  }
-
-  .note-panel {
-    transform-origin: calc(100% - 36px) 100%;
+    right: 16px;
+    bottom: 72px;
   }
 }
