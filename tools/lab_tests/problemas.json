@@ -11,7 +11,7 @@
         "El registry rechaza el descriptor al hacer application add",
         "Funciona, pero el objeto bien conocido deja de estar registrado en el registry"
       ],
-      "e": "IceGrid genera en la configuración del servidor <nombre>.Endpoints y <nombre>.AdapterId con el nombre del descriptor. El código crea otro adaptador y no las encuentra, así que no se registra en el locator."
+      "e": "IceGrid genera, en la configuración de cada servidor, <nombre>.Endpoints y <nombre>.AdapterId usando el nombre del adaptador del descriptor: aquí Spotifice.ProviderAdapter.*. El código crea Spotifice.MediaProviderAdapter, que no tiene esas propiedades: no tiene endpoints configurados ni AdapterId, así que no se registra en el locator y los proxies indirectos no se resuelven.\nPor qué no las otras: IceGrid no renombra nada en el proceso. El registry no puede saber qué nombre usa el código, así que acepta el descriptor. Y el problema no es solo el objeto bien conocido: falla todo el registro del adaptador.\nEn el examen: el nombre del descriptor tiene que coincidir con el de createObjectAdapter()."
     },
     {
       "q": "main() de los componentes termina con «Usage: ...» si len(sys.argv) < 2. El descriptor solo tiene exe=\"python3\" y <option>media_provider.py</option>. ¿Por qué arranca bajo IceGrid?",
@@ -21,7 +21,7 @@
         "Porque <option> cuenta como dos argumentos",
         "No arranca: hay que añadir una segunda <option> con un fichero de configuración propio"
       ],
-      "e": "El nodo genera un fichero de configuración por servidor en su directorio de datos y ejecuta python3 media_provider.py --Ice.Config=..., así que sys.argv tiene 2 elementos."
+      "e": "El nodo genera un fichero de configuración por servidor en su directorio de datos y ejecuta python3 media_provider.py --Ice.Config=<ese fichero>. Así sys.argv tiene 2 elementos, y la comprobación de main() pasa sin añadir nada al descriptor.\nPor qué no las otras: la configuración no va en una variable ICE_CONFIG. Una <option> es un solo argumento. Y no hace falta añadir un fichero propio, porque el nodo ya pasa el suyo."
     },
     {
       "q": "Un servidor tiene pwd=\"${root}\" y Spotifice.MediaProvider.Content=media. Lanzas icegridnode desde /home/ana y haces «application add app.xml root=/opt/spotifice». ¿Dónde busca el provider sus pistas?",
@@ -31,7 +31,7 @@
         "En el directorio de datos del nodo (IceGrid.Node.Data)/media",
         "En /tmp/spotifice/media, el valor por defecto de la variable root"
       ],
-      "e": "Las rutas relativas se resuelven respecto al pwd del servidor. La variable root dada en application add sustituye al valor por defecto del descriptor."
+      "e": "Las rutas relativas se resuelven respecto al pwd del servidor, que es ${root}. La variable root dada en application add (root=/opt/spotifice) sustituye al valor por defecto del descriptor. Así Content=media es /opt/spotifice/media.\nPor qué no las otras: el directorio desde el que se lanzó el nodo no cuenta. El directorio de datos del nodo tampoco. Y el valor por defecto de root se sustituye."
     },
     {
       "q": "Escenario 1: tras desplegar, «server state render1» dice inactive (enabled). ¿Cuándo pasa a active?",
@@ -41,7 +41,7 @@
         "Al cabo de unos segundos, cuando el nodo termina de arrancar el provider",
         "Nunca: un servidor inactive está deshabilitado"
       ],
-      "e": "render1 tiene activation=\"on-demand\". En la prueba siguió inactive hasta que el control lo resolvió; entonces pasó a active."
+      "e": "render1 tiene activation=\"on-demand\": el nodo no lo arranca hasta que un cliente resuelve su adaptador a través del locator. En la prueba siguió inactive hasta que el control lo resolvió, y entonces pasó a active.\nPor qué no las otras: server start lo arrancaría, pero no es la única forma. No depende del provider. Y inactive (enabled) no significa deshabilitado: significa que puede activarse."
     },
     {
       "q": "Escenario 7: un servidor con activation=\"manual\" y el control intenta usarlo por su objeto bien conocido. ¿Qué ocurre?",
@@ -51,7 +51,7 @@
         "El cliente espera bloqueado hasta que el servidor arranca",
         "El registry devuelve los endpoints de la última vez que estuvo activo"
       ],
-      "e": "En manual el locator no lo activa. Al no haber endpoints registrados para su adaptador, la resolución falla con NoEndpointException."
+      "e": "Con activation=\"manual\", el locator no activa el servidor. Mientras no se haga server start, su adaptador no tiene endpoints registrados, y la resolución falla con NoEndpointException.\nPor qué no las otras: manual no se comporta como on-demand. El cliente no se queda esperando. Y el registry no devuelve endpoints antiguos de un adaptador inactivo."
     },
     {
       "q": "Escenario 7: kill -9 a un servidor con activation=\"always\". ¿Qué muestra «server state» poco después y qué pasa con los clientes que usan su proxy indirecto?",
@@ -61,7 +61,7 @@
         "active con el mismo pid, porque el nodo restaura el proceso",
         "active con otro pid, pero los clientes deben reiniciarse para ver el puerto nuevo"
       ],
-      "e": "El nodo reactiva los servidores always que mueren. Con endpoints=\"tcp\" el puerto cambia, pero el adaptador se registra de nuevo y el locator da los endpoints nuevos."
+      "e": "El nodo vuelve a arrancar los servidores always que mueren, así que server state dice active con otro pid. Con endpoints=\"tcp\" el puerto cambia, pero el adaptador se registra de nuevo y el locator da los endpoints nuevos: los proxies indirectos siguen funcionando.\nPor qué no las otras: no queda inactive. No es el mismo proceso, así que el pid cambia. Y los clientes no necesitan reiniciarse; como mucho, reconectan.\nEsta es la ventaja de los proxies indirectos."
     },
     {
       "q": "Escenario 7: se reinicia node1, que aloja el registry (CollocateRegistry=1). ¿Qué ocurre con la aplicación desplegada?",
@@ -71,7 +71,7 @@
         "Solo persisten los servidores que estaban activos",
         "Persiste solo si se exportó antes con application describe"
       ],
-      "e": "IceGrid.Registry.LMDB.Path guarda las aplicaciones. Tras reiniciar, application list sigue mostrándola y los servidores always vuelven a arrancar."
+      "e": "El registry guarda las aplicaciones en su base de datos LMDB (IceGrid.Registry.LMDB.Path). Tras reiniciar, application list sigue mostrándola, y los servidores always vuelven a arrancar.\nPor qué no las otras: no hay que repetir application add. Persiste la aplicación entera, no solo los servidores activos. Y no hace falta exportarla."
     },
     {
       "q": "Escenario 7: «application update app.xml content=media-a» cambia el parámetro de los providers, pero no el del render. ¿Qué servidores se reinician?",
@@ -81,7 +81,7 @@
         "Ninguno: la actualización solo afecta a los nuevos arranques",
         "Solo los servidores del nodo que aloja el registry"
       ],
-      "e": "En la prueba, always1 tenía otro pid tras el update y render1 seguía igual. IceGrid reinicia los servidores cuya descripción cambia."
+      "e": "IceGrid solo reinicia los servidores cuyo descriptor cambia. Al cambiar el parámetro content, cambian los providers; el render no. En la prueba, always1 tenía otro pid tras el update y render1 seguía igual.\nPor qué no las otras: no se reinician todos. Los que cambian sí se reinician en ese momento. Y no depende del nodo del registry."
     },
     {
       "q": "Configuras IceGrid.Node.Output=db/out en el nodo. ¿Qué ocurrió en la prueba al arrancar los servidores?",
@@ -91,7 +91,7 @@
         "Funcionaron; la salida fue a db/out relativo al directorio del nodo",
         "El nodo ignoró la propiedad y escribió la salida en /tmp/icedata"
       ],
-      "e": "Con una ruta relativa los servidores no arrancaron. Los scripts de prueba pasan $PWD/db/out/nodeN, una ruta absoluta."
+      "e": "IceGrid.Node.Output debe ser una ruta absoluta. Con db/out, los servidores no arrancaron y dieron Ice.FileException. Los scripts de prueba pasan $PWD/db/out/nodeN, que es absoluta.\nPor qué no las otras: no funcionó con la ruta relativa, ni respecto al pwd ni respecto al nodo. Y el nodo no ignoró la propiedad."
     },
     {
       "q": "Para probar un escenario lanzas «./media_control.py --Ice.Config=control.config --Spotifice.MediaProvider.Proxy=provider2». ¿Qué proxy usa el control?",
@@ -101,7 +101,7 @@
         "provider2, pero solo si control.config no define esa propiedad",
         "Ninguno: Ice.initialize falla con un aviso de propiedad desconocida en la línea de órdenes"
       ],
-      "e": "Ice.initialize(sys.argv) procesa --Ice.*, --IceGrid.*, etc. Las opciones --Spotifice.* se ignoran salvo que el programa llame a parseCommandLineOptions. Por eso los scripts generan un control.config con los proxies elegidos."
+      "e": "Ice.initialize(sys.argv) solo procesa los prefijos reservados de Ice (--Ice.*, --IceGrid.*, etc.). --Spotifice.MediaProvider.Proxy se ignora salvo que el programa llame a parseCommandLineOptions. El control usa el proxy de control.config. Por eso los scripts generan un control.config con los proxies elegidos.\nPor qué no las otras: la línea de órdenes no tiene prioridad para prefijos no reservados. No depende de si control.config la define. Y no hay error, simplemente se ignora."
     },
     {
       "q": "Un segundo nodo en la misma máquina que node1 (escenario 2). ¿Qué necesita distinto en su configuración?",
@@ -111,7 +111,7 @@
         "Su propio registry colocado, con otro IceGrid.InstanceName",
         "Otro puerto en Ice.Default.Locator, porque cada nodo publica su propio locator a sus servidores"
       ],
-      "e": "Dos nodos no pueden compartir nombre ni IceGrid.Node.Data, y con endpoints fijos chocarían. Ambos se registran en el mismo registry."
+      "e": "Dos nodos no pueden compartir IceGrid.Node.Name ni IceGrid.Node.Data, y con endpoints fijos sus puertos chocarían. Los dos deben registrarse en el mismo registry, así que tienen el mismo Ice.Default.Locator.\nPor qué no las otras: no basta cambiar el nombre, porque el directorio de datos y los endpoints también chocarían. El segundo nodo no necesita su propio registry. Y el locator es el del registry, no uno por nodo."
     },
     {
       "q": "En la plantilla del provider, el adaptador tiene id=\"${server}.Adapter\" y el objeto identity=\"${name}\". ¿Qué pasa si se instancian dos providers con name=\"provider1\"?",
@@ -121,7 +121,7 @@
         "Se despliega el primero y el segundo queda inactive",
         "Se crean los dos, y el registry añade un sufijo automático al id del segundo para distinguirlos"
       ],
-      "e": "${server} toma el id del servidor, que es ${name}. Los ids y los objetos bien conocidos deben ser únicos en la aplicación; por eso la plantilla se parametriza."
+      "e": "${server} toma el id del servidor, que es ${name}. Dos instancias con name=\"provider1\" darían ids de servidor, de adaptador y de objeto bien conocido duplicados, y el despliegue se rechaza. Por eso la plantilla se parametriza.\nPor qué no las otras: el locator no alterna entre objetos duplicados; eso es un grupo de réplica. No se despliega solo uno. Y el registry no añade sufijos."
     },
     {
       "q": "Escenario 3: 2 providers (media-a y media-b) y 3 renders. El control usa provider1 con render3. ¿Qué estado tiene render2, que no se usa en toda la prueba?",
@@ -131,7 +131,7 @@
         "disabled, porque el nodo detecta que no tiene cliente",
         "active, pero sin adaptador registrado"
       ],
-      "e": "En la prueba, render2 siguió inactive. Cada instancia se activa por separado cuando alguien resuelve su adaptador."
+      "e": "render2 es on-demand y nadie ha resuelto su adaptador, así que sigue inactive. Cada instancia de la plantilla se activa por separado.\nPor qué no las otras: los servidores de una plantilla no arrancan juntos. El nodo no deshabilita servidores sin cliente. Y no hay estado «active sin adaptador»."
     },
     {
       "q": "Escenario 4: providerA y providerB son dos sirvientes del mismo proceso multi1, en el mismo adaptador. ¿Qué pasó al hacer kill -9 a multi1?",
@@ -141,7 +141,7 @@
         "Cayeron los dos y no volvieron hasta server start multi1",
         "No cayó ninguno: el nodo migró los sirvientes a otro proceso"
       ],
-      "e": "Un proceso que muere se lleva todos sus objetos. Un servidor por objeto aísla fallos, pero consume más procesos y conexiones."
+      "e": "Los dos sirvientes vivían en el mismo proceso: al morir, cayeron los dos. multi1 era always, así que el nodo lo reinició en un puerto nuevo.\nPor qué no las otras: un proceso que muere se lleva todos sus objetos. Al ser always, no hizo falta server start. Y el nodo no migra sirvientes.\nUn servidor por objeto aísla fallos, pero consume más procesos y conexiones."
     },
     {
       "q": "Escenario 4 (variación): el código del provider crea N sirvientes leyendo sus identidades de propiedades. ¿Qué cambia en el descriptor respecto a tener N servidores?",
@@ -151,7 +151,7 @@
         "Hay que declarar un grupo de réplica con los N objetos",
         "Un servidor por objeto, pero con el mismo id de adaptador en todos ellos"
       ],
-      "e": "En la prueba, multi1 tenía un adaptador (multi1.Adapter) con providerA y providerB, y multi2 tenía un adaptador por objeto (providerC, providerD)."
+      "e": "Si el código crea N sirvientes, el descriptor tiene un solo servidor con N objetos declarados, en uno o en varios adaptadores. En la prueba, multi1 tenía un adaptador con providerA y providerB, y multi2 un adaptador por objeto.\nPor qué no las otras: N servidores serían N procesos. Un grupo de réplica es para el mismo objeto en varios sitios. Y los ids de adaptador no se pueden repetir."
     },
     {
       "q": "Escenario 6 (varias máquinas): los endpoints del provider aparecen como «tcp -h 127.0.0.1 -p 41815» y otro portátil no puede conectar. ¿Cuál es la solución habitual?",
@@ -161,7 +161,7 @@
         "Usar proxies directos en lugar de indirectos",
         "Cambiar a activation=\"always\" para que el puerto no cambie entre reinicios"
       ],
-      "e": "El adaptador publica la dirección en la que escucha. Si es la de loopback o una interfaz de Docker, otras máquinas no la alcanzan. El descriptor multimáquina usa una variable de nodo ip y endpoints=\"tcp -h ${ip}\"."
+      "e": "El adaptador publica la dirección en la que escucha. Si es la de loopback (127.0.0.1) o una interfaz de Docker, otras máquinas no la alcanzan. La solución habitual es endpoints=\"tcp -h ${ip}\" con una variable por nodo, o Ice.Default.Host.\nPor qué no las otras: abrir el puerto no sirve si la dirección es 127.0.0.1. Los proxies directos tendrían la misma dirección. Y activation no cambia la dirección publicada."
     },
     {
       "q": "control.config tiene Ice.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061. ¿Qué indica «Spotifice» en esa línea?",
@@ -171,7 +171,7 @@
         "El nombre del nodo que aloja el registry",
         "El módulo Slice de la aplicación"
       ],
-      "e": "La identidad del locator es <InstanceName>/Locator. Si el registry usara otro InstanceName, el cliente no encontraría el objeto locator."
+      "e": "La identidad del objeto locator es <IceGrid.InstanceName>/Locator. Spotifice es el InstanceName del registry. Si el registry usara otro, el cliente no encontraría el objeto.\nPor qué no las otras: no es el nombre de la aplicación ni el del nodo. Y no tiene que ver con el módulo Slice."
     },
     {
       "q": "Un proxy indirecto «provider1@provider1.Adapter» frente al bien conocido «provider1». ¿Qué los diferencia?",
@@ -181,7 +181,7 @@
         "El indirecto no necesita locator; el bien conocido sí",
         "Son equivalentes: IceGrid convierte el indirecto en bien conocido al desplegar la aplicación"
       ],
-      "e": "Los dos necesitan locator. El bien conocido requiere que el objeto esté declarado (<object identity=...>) para que el registry sepa en qué adaptador está."
+      "e": "El indirecto «provider1@provider1.Adapter» nombra el adaptador: el locator busca los endpoints de ese adaptador. El bien conocido «provider1» solo nombra la identidad, y el registry debe saber en qué adaptador está, por eso tiene que estar declarado con <object identity=...>.\nPor qué no las otras: el bien conocido no lleva endpoints. Los dos necesitan locator. Y IceGrid no convierte uno en otro."
     },
     {
       "q": "Ejercicio 3 desplegado con IceGrid: el adaptador del provider tiene AdapterId. ¿Qué proxy de sesión devuelve authenticate() y qué pasa si el provider se reinicia?",
@@ -191,7 +191,7 @@
         "uuid@adapterId, que sigue funcionando porque el registry guarda la sesión",
         "Un proxy bien conocido registrado automáticamente en el registry"
       ],
-      "e": "Con AdapterId, addWithUUID crea un proxy indirecto que se resuelve aunque cambie el puerto. La sesión vive en la memoria del proceso: al reiniciarlo, el adaptador existe, pero el sirviente no."
+      "e": "Con AdapterId, addWithUUID crea un proxy indirecto uuid@adapterId, que se resuelve aunque cambie el puerto. Pero la sesión vive en la memoria del proceso: tras un reinicio, el adaptador existe y el sirviente no, así que la invocación da ObjectNotExistException.\nPor qué no las otras: no es un proxy directo cuando hay AdapterId. El registry no guarda sirvientes. Y addWithUUID no crea objetos bien conocidos."
     },
     {
       "q": "Ejercicio 4 con IceGrid: el provider es on-demand y el nodo lo detiene tras un rato sin uso. ¿Qué observa un render vinculado y parado?",
@@ -201,7 +201,7 @@
         "La sesión se restaura al reactivarse el provider, porque el registry guarda los objetos de su adaptador",
         "El nodo despierta al render para que se reautentique"
       ],
-      "e": "El estado en memoria (sesiones, flujos) se pierde al detener el proceso. Si el provider se reactiva, la sesión no existe: ObjectNotExist y on_session_lost desvincula el render."
+      "e": "El estado en memoria (sesiones y flujos) se pierde al detener el proceso. Al renovar, el render recibe un fallo: de conexión, o ObjectNotExist si el provider se ha reactivado sin esa sesión. on_session_lost desvincula al render.\nPor qué no las otras: el registry no renueva sesiones. No restaura objetos, solo endpoints. Y el nodo no despierta al render."
     },
     {
       "q": "Ejercicio 5 con IceGrid y providers en varias máquinas. ¿Qué hay que comprobar del proxy que cada provider envía en track_found()?",
@@ -211,7 +211,7 @@
         "Que tenga la identidad del topic de búsqueda",
         "Que sea un proxy directo, porque los indirectos no viajan por IceStorm"
       ],
-      "e": "El provider lo crea con createProxy(current.id). Bajo IceGrid es indirecto, y si es directo lleva los endpoints publicados. Si estos son de loopback, el control no puede usarlo."
+      "e": "El provider crea el proxy con createProxy(current.id). Bajo IceGrid es indirecto; si es directo, lleva los endpoints publicados. Si estos son de loopback (127.0.0.1), el control de otra máquina no puede usarlo.\nPor qué no las otras: track_found no es oneway ni tiene que serlo. El proxy es del provider, no del topic. Y los indirectos sí pueden viajar como parámetros."
     },
     {
       "q": "deploy_es propone desplegar IceStorm como servidor de la aplicación. ¿Cómo lo localizan entonces los providers?",
@@ -221,7 +221,7 @@
         "Por multicast, porque IceStorm se anuncia en la red",
         "Leyendo la dirección que IceStorm deja en su base de datos LMDB, compartida con los nodos"
       ],
-      "e": "La plantilla de /usr/share/ice/templates.xml declara el TopicManager como objeto bien conocido. Los providers ya no necesitan fijar su dirección."
+      "e": "La plantilla de /usr/share/ice/templates.xml declara el TopicManager como objeto bien conocido. Los providers lo resuelven a través del locator, sin fijar su dirección.\nPor qué no las otras: no hace falta un proxy directo fijo. IceStorm no usa multicast. Y la base LMDB no es compartida ni se usa para localizarlo."
     },
     {
       "q": "El nodo detiene los servidores con SIGTERM. ¿Qué hace el provider del ejercicio 5 al recibirlo?",
@@ -231,7 +231,7 @@
         "Ignora la señal y el nodo lo mata con SIGKILL",
         "Se da de baja del topic, pero el adaptador sigue activo"
       ],
-      "e": "shutdown_on_interrupt instala el manejador de SIGTERM. Tras el while not ic.isShutdown() viene topic.unsubscribe(proxy). Con SIGKILL no hay baja."
+      "e": "shutdown_on_interrupt instala el manejador de SIGTERM, que llama a ic.shutdown(). El bucle while not ic.isShutdown() termina y se ejecuta topic.unsubscribe(proxy).\nPor qué no las otras: no termina al instante, porque hay manejador. No ignora la señal. Y el communicator se apaga, así que el adaptador no sigue activo.\nCon SIGKILL no habría baja."
     },
     {
       "q": "Escenario 5: redistribuyes con ansible un .mp3 nuevo solo al nodo de provider2. ¿Qué servidores se ven afectados?",
@@ -241,7 +241,7 @@
         "Todos los del nodo de provider2, también los renders, porque ansible reinicia el nodo",
         "Ninguno hasta hacer application update"
       ],
-      "e": "La distribución copia ficheros: solo cambia lo que usa cada fichero. El provider carga el contenido al arrancar, así que hay que reiniciarlo para verlo."
+      "e": "La distribución con ansible solo copia ficheros: solo cambia lo que usa ese fichero. El provider carga el contenido al arrancar, así que provider2 tendrá que reiniciarse para ver la pista nueva.\nPor qué no las otras: no afecta a todos ni a los renders. Ansible no reinicia el nodo. Y application update no tiene relación con ficheros copiados."
     },
     {
       "q": "Ejercicio 7: el grupo Spotifice.MediaProviderGroup declara <object identity=\"mediaProvider\" .../>, y la plantilla da a todas las réplicas Identity = mediaProvider. Variación: cada réplica usa su propia identidad (mp1, mp2, mp3). ¿Qué ocurre?",
@@ -251,7 +251,7 @@
         "El registry rechaza el descriptor por identidades distintas",
         "Cada réplica se convierte en su propio objeto bien conocido dentro del grupo"
       ],
-      "e": "Un grupo de réplica ofrece los mismos objetos con las mismas identidades. El proxy mediaProvider@grupo llega a un adaptador que no tiene sirviente con esa identidad."
+      "e": "Un grupo de réplica ofrece los mismos objetos con las mismas identidades en varios adaptadores. El proxy mediaProvider@grupo llega a un adaptador cualquiera, que busca el sirviente mediaProvider. Si esa réplica usa mp2, no lo tiene y responde ObjectNotExist. Solo funciona la que coincide.\nPor qué no las otras: el grupo no traduce identidades. El registry no conoce las identidades del código. Y las réplicas no se convierten en objetos bien conocidos."
     },
     {
       "q": "Ejercicio 7: el adaptador de la plantilla no indica id. ¿Qué id le asigna IceGrid?",
@@ -261,7 +261,7 @@
         "Ninguno: sin id el adaptador no se registra",
         "Un UUID generado al desplegar, distinto en cada réplica y en cada despliegue"
       ],
-      "e": "Por defecto IceGrid usa ${server}.${nombre del adaptador}. Así lo mostró adapter endpoints Spotifice.MediaProviderGroup en la prueba."
+      "e": "Por defecto, IceGrid da al adaptador el id ${server}.${nombre del adaptador}: MediaProvider-1.Spotifice.MediaProviderAdapter. Así lo mostró adapter endpoints Spotifice.MediaProviderGroup en la prueba.\nPor qué no las otras: el id del grupo es otro. Sin id explícito sí se registra. Y no es un UUID."
     },
     {
       "q": "Ejercicio 7, experimento 1 (round-robin, n-replicas=1): ¿qué réplicas atendieron al control y al render en la prueba?",
@@ -271,7 +271,7 @@
         "Las tres por turnos, una invocación en cada una",
         "Solo MP-3, la del mismo nodo que el control"
       ],
-      "e": "El control resuelve el proxy replicado y lo pasa al render. Lo que viaja es mediaProvider@grupo, no los endpoints, así que el render lo resuelve por su cuenta y round-robin le da otra réplica."
+      "e": "El control resuelve el proxy replicado y lo pasa al render. Lo que viaja es mediaProvider@grupo, no los endpoints. El render lo resuelve por su cuenta, y round-robin le da otra réplica: control en MP-1 y render en MP-2.\nPor qué no las otras: no comparten réplica, porque no se pasan endpoints. No hay una invocación por réplica, porque cada cliente mantiene su conexión. Y no hay preferencia por nodo."
     },
     {
       "q": "Ejercicio 7, experimento 1: se vuelve a lanzar el control sin tocar nada más. ¿Qué cambió en la prueba?",
@@ -281,7 +281,7 @@
         "Nada: el control volvió a MP-1 por la caché del registry",
         "El render pasó a MP-1 y el control a MP-2"
       ],
-      "e": "El control es un proceso nuevo, sin caché, y round-robin avanza. El render es el mismo proceso: tiene la resolución en la caché del locator y la conexión abierta."
+      "e": "El control es un proceso nuevo, sin caché, y round-robin avanza: va a MP-3. El render es el mismo proceso, con la resolución en la caché del locator y la conexión abierta: sigue en MP-2.\nPor qué no las otras: el render no vuelve a resolver. El registry no tiene caché por cliente. Y round-robin no retrocede."
     },
     {
       "q": "¿Por qué el streaming funciona en el ejercicio 7 sin cambiar el código, si open_stream y get_chunk deben llegar a la misma réplica?",
@@ -291,7 +291,7 @@
         "Porque get_chunk es idempotent y Ice lo redirige a la réplica correcta",
         "Porque round-robin siempre repite la réplica para el mismo cliente"
       ],
-      "e": "Es una propiedad del runtime, no del diseño: el flujo vive en la memoria de una réplica, y el render sigue usándola mientras la conexión siga viva."
+      "e": "El flujo vive en la memoria de una réplica. El render sigue usándola porque tiene la resolución en la caché del locator y reutiliza la conexión abierta. Es una propiedad del runtime, no del diseño.\nPor qué no las otras: las réplicas no comparten active_streams. Ice no sabe a qué réplica redirigir. Y round-robin no es afín al cliente.\nSi se rompe la conexión, se rompe el flujo."
     },
     {
       "q": "Ejercicio 7, experimento 3: SIGKILL a la réplica que sirve el flujo al render. ¿Qué se observó?",
@@ -301,7 +301,7 @@
         "La réplica quedó inactive hasta un server start",
         "El render quedó bloqueado esperando la reconexión"
       ],
-      "e": "La réplica es always: server state dio otro pid. La nueva conexión llega a una réplica sin ese flujo: get_chunk da StreamError(\"No open stream for render\"), read_chunk devuelve None y el player aborta."
+      "e": "La réplica es always, así que el nodo la reactivó con otro pid. Pero la nueva conexión del render llega a una réplica sin ese flujo: get_chunk da StreamError(\"No open stream for render\"), read_chunk devuelve None y el player aborta.\nPor qué no las otras: nadie reabre el flujo por su cuenta. La réplica no queda inactive. Y el render no se bloquea."
     },
     {
       "q": "Ejercicio 7, experimento 3: con el render del proyecto base, ¿dónde se captura el StreamError de get_chunk?",
@@ -311,7 +311,7 @@
         "En el GstPlayer, que reintenta el bloque",
         "No se captura: el hilo del player termina con una traza y el render deja de responder"
       ],
-      "e": "El chunk_reader del proyecto base captura IOError y Ice.Exception; StreamError es una excepción de usuario de Ice y cae en la segunda rama (logger.critical). Devuelve None y el player termina con ABORTED."
+      "e": "El chunk_reader del proyecto base captura IOError e Ice.Exception. StreamError es una excepción de usuario de Ice, así que cae en la segunda rama y se registra con logger.critical. Devuelve None y el player termina con ABORTED.\nPor qué no las otras: play() ya ha terminado. GstPlayer no reintenta. Y el hilo no muere con traza, porque se captura."
     },
     {
       "q": "Ejercicio 7, experimento 5: una réplica usa otro directorio Content sin algunos .mp3. ¿Qué falla, cuándo y dónde?",
@@ -321,7 +321,7 @@
         "El despliegue, porque las réplicas deben tener el mismo contenido",
         "El play() del render, con StreamError al abrir el flujo de la pista que falta en su réplica"
       ],
-      "e": "Los ids son deterministas (identify() del .mp3). El control obtiene la lista de una réplica y el render pide get_track_info a la suya: si no la tiene, TrackError, que el control recibe de load_track."
+      "e": "Los ids son deterministas (identify() del .mp3). El control obtiene la lista de una réplica y el render pide get_track_info a la suya. Si la del render no tiene la pista, lanza TrackError, que el control recibe de load_track.\nPor qué no las otras: get_all_tracks funciona en cualquier réplica. IceGrid no comprueba contenidos. Y el fallo llega antes de play()."
     },
     {
       "q": "Ejercicio 7, experimento 6: Spotifice.MediaProvider.Proxy.LocatorCacheTimeout=0 y ...ConnectionCached=0 en el control. ¿Qué se observó?",
@@ -331,7 +331,7 @@
         "El control falló con StreamError en get_all_tracks",
         "Nada: round-robin ya daba una réplica distinta por invocación"
       ],
-      "e": "Son propiedades locales del proxy del control y no viajan en bind_media_provider. Si el render se comportara así, get_chunk podría llegar a una réplica sin flujo y daría StreamError."
+      "e": "LocatorCacheTimeout=0 y ConnectionCached=0 hacen que el control vuelva a resolver y abra conexión en cada invocación: cada una fue a una réplica distinta. Son propiedades locales del proxy del control y no viajan en bind_media_provider: el render no cambió.\nPor qué no las otras: el render no se ve afectado. get_all_tracks funciona en cualquier réplica. Y sin esas propiedades el control se quedaba en una réplica.\nSi el render se comportara así, get_chunk podría dar StreamError."
     },
     {
       "q": "Escenario 8: grupo con load-balancing type=\"ordered\" y n-replicas=\"2\", y prioridades 1, 2 y 3. Los clientes usan EndpointSelection por defecto. ¿Qué réplicas atendieron en la prueba?",
@@ -341,7 +341,7 @@
         "Las tres, por turnos",
         "La 3, porque el número de prioridad más alto gana"
       ],
-      "e": "El locator devuelve los endpoints de las 2 primeras por prioridad. El cliente elige entre ellos según Ice.Default.EndpointSelection, que es Random por defecto. Con Ordered siempre iría a la 1."
+      "e": "Con ordered y n-replicas=2, el locator devuelve los endpoints de las 2 réplicas de mayor prioridad (1 y 2). El cliente elige entre ellos según Ice.Default.EndpointSelection, que por defecto es Random: al azar. Nunca la 3.\nPor qué no las otras: siempre la 1 solo con EndpointSelection=Ordered. ordered no reparte por turnos. Y el número más bajo es el de mayor prioridad."
     },
     {
       "q": "Escenario 8: para comprobar el reparto se detiene MediaProvider-1 (activation always). ¿Por qué se hace antes «server disable MediaProvider-1»?",
@@ -351,7 +351,7 @@
         "Para quitarlo del descriptor sin hacer application update",
         "Para que su adaptador conserve los endpoints en el registry"
       ],
-      "e": "Un servidor deshabilitado no se activa. Tras pararlo, adapter endpoints del grupo dio las réplicas 2 y 3."
+      "e": "Un servidor always que se para vuelve a arrancar enseguida. Deshabilitado, ni el nodo lo arranca ni el locator lo activa. Así se ve el reparto sin él: adapter endpoints dio las réplicas 2 y 3.\nPor qué no las otras: server stop sí funciona, pero el nodo lo volvería a arrancar. disable no toca el descriptor. Y no se trata de conservar endpoints."
     },
     {
       "q": "Escenario 8: se mata el registry master (node1) y queda Replica1. ¿Qué se observó?",
@@ -361,7 +361,7 @@
         "Replica1 se promocionó a master automáticamente y aceptó un application update",
         "Los servidores de node2 y node3 se detuvieron"
       ],
-      "e": "icegridadmin avisó \"could not contact master, using slave Replica1\" y un cliente resolvió a través del puerto de la réplica (4062). Las réplicas resuelven, pero no aceptan cambios en las aplicaciones."
+      "e": "icegridadmin avisó «could not contact master, using slave Replica1», y un cliente resolvió a través del puerto de la réplica (4062). Las réplicas resuelven, pero no aceptan cambios en las aplicaciones.\nPor qué no las otras: los clientes que conocen la réplica siguen resolviendo. La réplica no se promociona sola. Y los servidores de otros nodos siguen en marcha."
     },
     {
       "q": "Para que un cliente siga funcionando con el registry replicado aunque caiga el master, ¿qué debe tener Ice.Default.Locator?",
@@ -371,7 +371,7 @@
         "La identidad Spotifice/Locator-Replica1",
         "El nombre del grupo de réplica del registry"
       ],
-      "e": "El proxy del locator puede tener varios endpoints. Si solo nombra el master, al caer este el cliente no tiene a quién preguntar."
+      "e": "El proxy del locator puede tener varios endpoints: el del master y los de las réplicas. Si solo nombra el master, al caer este el cliente no tiene a quién preguntar.\nPor qué no las otras: solo el master no tolera su caída. Las réplicas comparten la identidad <InstanceName>/Locator. Y el registry no es un grupo de réplica de aplicación."
     },
     {
       "q": "Ejercicio 7, experimento 7: ¿tendría sentido replicar el MediaRender?",
@@ -381,7 +381,7 @@
         "Sí, con ordered, para tener un render de respaldo",
         "Sí, siempre que todas las réplicas tengan la misma identidad configurada"
       ],
-      "e": "El audio suena donde corre el render, y su estado (pista, histórico) es suyo. Con un proxy replicado, el control no sabría qué altavoz recibe play()."
+      "e": "El audio suena donde corre el render, y su estado (pista y histórico) es suyo. Con un proxy replicado, el control no sabría qué altavoz recibe play(). Cada render es un dispositivo concreto.\nPor qué no las otras: la reproducción no se balancea. Un respaldo sonaría en otro sitio. Y misma identidad no significa mismo dispositivo."
     },
     {
       "q": "Con n-replicas=\"3\" en un grupo round-robin, ¿qué cambia para el cliente?",
@@ -391,7 +391,7 @@
         "Nada: round-robin siempre devuelve una sola réplica",
         "El locator devuelve tres proxies distintos"
       ],
-      "e": "n-replicas fija cuántas réplicas incluye la respuesta del locator. El cliente abre la conexión con uno de esos endpoints y la mantiene."
+      "e": "n-replicas fija cuántas réplicas incluye la respuesta del locator. Con 3, el cliente recibe los endpoints de las tres y elige uno con su EndpointSelection. Abre la conexión con ese y la mantiene.\nPor qué no las otras: no se invoca a las tres a la vez. Con n-replicas=3 no devuelve una sola. Y es un proxy con varios endpoints, no tres proxies."
     },
     {
       "q": "En el ejercicio 7, MediaControl y MediaRender no configuran Ice.Default.Locator. ¿Cómo resuelven los proxies?",
@@ -401,7 +401,7 @@
         "Usan proxies directos generados al desplegar",
         "Preguntan por multicast al registry"
       ],
-      "e": "Los servidores que arranca un nodo reciben Ice.Default.Locator en su configuración generada. En el ejercicio 7 el control es también un servidor de la aplicación."
+      "e": "Los servidores que arranca un nodo reciben Ice.Default.Locator en su configuración generada. En el ejercicio 7, el control y el render son servidores de la aplicación.\nPor qué no las otras: no lo leen de control.config. Los proxies siguen siendo indirectos. Y no hay descubrimiento por multicast en el proyecto."
     },
     {
       "q": "Un despliegue falla y no sabes qué réplica atiende cada invocación. ¿Qué trazas propone el enunciado del ejercicio 7?",
@@ -411,7 +411,7 @@
         "Ice.Trace.Protocol en el registry y ninguna en los clientes, para no ralentizarlos",
         "IceStorm.Trace.Topic e IceStorm.Trace.Subscriber"
       ],
-      "e": "Las trazas del locator muestran cuándo se resuelve un proxy y con qué réplica; las de red, cuándo se abre cada conexión. Además, la salida de cada servidor va al directorio de IceGrid.Node.Output."
+      "e": "IceGrid.Registry.Trace.Locator e Ice.Trace.Locator muestran cuándo se resuelve un proxy y con qué réplica. Ice.Trace.Network muestra cuándo se abre cada conexión. Además, la salida de cada servidor va al directorio de IceGrid.Node.Output.\nPor qué no las otras: Trace.Replica no existe, y Slicing es otra cosa. Las trazas de los clientes son necesarias. Y las de IceStorm no tienen relación."
     },
     {
       "q": "IceGrid: ¿qué componente actúa como locator y resuelve los proxies indirectos y los objetos bien conocidos?",
@@ -421,7 +421,7 @@
         "icegridadmin, que mantiene una sesión abierta con todos los clientes",
         "El propio adaptador del servidor, que anuncia sus endpoints por multicast"
       ],
-      "e": "deploy_es: el registry almacena las aplicaciones desplegadas y actúa como locator."
+      "e": "Según deploy_es, el registry (icegridregistry) almacena las aplicaciones desplegadas y actúa como locator: resuelve los proxies indirectos y los objetos bien conocidos.\nPor qué no las otras: los nodos gestionan procesos, no resuelven. icegridadmin es una herramienta de administración. Y los adaptadores no se anuncian por multicast."
     },
     {
       "q": "IceGrid: ¿qué hace un nodo (icegridnode)?",
@@ -431,7 +431,7 @@
         "Guarda el descriptor de la aplicación y lo reparte a los demás nodos",
         "Ejecuta las herramientas de administración de forma remota"
       ],
-      "e": "El nodo se registra en el registry y gestiona el ciclo de vida de sus servidores. Hay uno por máquina."
+      "e": "El nodo se registra en el registry y gestiona el ciclo de vida de sus servidores: los arranca, los supervisa y los detiene. Hay uno por máquina.\nPor qué no las otras: resolver es cosa del registry. El descriptor lo guarda el registry. Y el nodo no ejecuta herramientas de administración."
     },
     {
       "q": "IceGrid: ¿qué propiedad hace que un nodo aloje también el registry?",
@@ -441,7 +441,7 @@
         "IceGrid.Node.Registry = master, junto con sus endpoints",
         "Ice.Default.Locator apuntando al propio nodo"
       ],
-      "e": "Por comodidad, un nodo puede alojar el registry. node1.config usa IceGrid.Node.CollocateRegistry = 1."
+      "e": "IceGrid.Node.CollocateRegistry = 1 hace que el nodo aloje también el registry en el mismo proceso. node1.config la usa por comodidad.\nPor qué no las otras: IceGrid.Registry.Embedded e IceGrid.Node.Registry no existen. Y Ice.Default.Locator indica dónde está el locator, no lo crea."
     },
     {
       "q": "IceGrid: ¿qué permite un server-template en el descriptor?",
@@ -451,7 +451,7 @@
         "Copiar los ficheros del servidor a los nodos que lo necesitan",
         "Agrupar varios adaptadores para balancear la carga entre ellos"
       ],
-      "e": "En el ejercicio 7, las tres réplicas son instancias de MediaProviderTemplate con el parámetro index."
+      "e": "Un server-template permite instanciar varios servidores iguales cambiando unos pocos parámetros. En el ejercicio 7, las tres réplicas son instancias de MediaProviderTemplate con el parámetro index.\nPor qué no las otras: no define los endpoints de todos a la vez. Copiar ficheros es distribución. Y balancear es cosa de un grupo de réplica."
     },
     {
       "q": "IceGrid: el adaptador del descriptor se llama distinto que el de createObjectAdapter() en el código. ¿Qué ocurre?",
@@ -461,7 +461,7 @@
         "El nodo no arranca el servidor y lo marca como deshabilitado",
         "Funciona igual, porque el nombre del adaptador solo se usa en los logs"
       ],
-      "e": "deploy_es: el nombre del adaptador del descriptor debe coincidir con el del código: Spotifice.MediaProviderAdapter y Spotifice.MediaRenderAdapter."
+      "e": "IceGrid genera las propiedades del adaptador con el nombre del descriptor. Si el código crea otro nombre, ese adaptador no tiene AdapterId ni endpoints configurados, no se registra, y los proxies indirectos no se resuelven. deploy_es exige que coincidan: Spotifice.MediaProviderAdapter y Spotifice.MediaRenderAdapter.\nPor qué no las otras: IceGrid no renombra nada. El nodo sí arranca el proceso. Y el nombre no es solo para logs."
     },
     {
       "q": "IceGrid: ¿respecto a qué se resuelven las rutas relativas como Spotifice.MediaProvider.Content?",
@@ -471,7 +471,7 @@
         "Al directorio donde está el descriptor XML de la aplicación",
         "Al directorio de datos del nodo (IceGrid.Node.Data)"
       ],
-      "e": "deploy_es: se resuelven respecto al pwd del servidor, no al directorio desde el que lanzaste el nodo."
+      "e": "Según deploy_es, las rutas relativas se resuelven respecto al directorio de trabajo del servidor (atributo pwd), no respecto al directorio desde el que se lanzó el nodo.\nPor qué no las otras: el directorio del nodo, el del XML y el de datos no cuentan."
     },
     {
       "q": "IceGrid: ¿con qué señal detiene el nodo los servidores?",
@@ -481,7 +481,7 @@
         "SIGINT, la misma que Ctrl+C en la consola del nodo",
         "SIGHUP, para que vuelvan a leer la configuración"
       ],
-      "e": "deploy_es: el nodo detiene los servidores con SIGTERM, que los componentes ya atienden (shutdown_on_interrupt)."
+      "e": "deploy_es indica que el nodo detiene los servidores con SIGTERM, que los componentes ya atienden con shutdown_on_interrupt. Así terminan de forma ordenada.\nPor qué no las otras: SIGKILL no permite terminar ordenadamente, y los servidores Python sí atienden SIGTERM. SIGINT es Ctrl+C. Y SIGHUP no se usa."
     },
     {
       "q": "IceGrid: ¿forma media_control.py parte de la aplicación según deploy_es?",
@@ -491,7 +491,7 @@
         "No: un cliente no puede usar proxies indirectos ni objetos bien conocidos",
         "Sí, porque es el único componente que conoce el registry"
       ],
-      "e": "deploy_es: es un cliente y no forma parte de la aplicación, aunque nada impide lanzarlo también como servidor IceGrid (como en el ejercicio 7)."
+      "e": "Según deploy_es, media_control.py es un cliente y no forma parte de la aplicación. Se ejecuta fuera con Ice.Default.Locator, aunque nada impide lanzarlo también como servidor IceGrid, como en el ejercicio 7.\nPor qué no las otras: no es obligatorio. Los clientes sí pueden usar proxies indirectos y bien conocidos. Y no es el único que conoce el registry."
     },
     {
       "q": "IceGrid: ¿qué debe tener configurado el control si se ejecuta fuera de IceGrid?",
@@ -501,7 +501,7 @@
         "IceGrid.Node.Name, para registrarse como un nodo más",
         "Nada: Ice descubre el registry automáticamente en la red local"
       ],
-      "e": "deploy_es: con la propiedad Ice.Default.Locator y proxies indirectos o bien conocidos en lugar de los directos de control.config."
+      "e": "Fuera de IceGrid, el control necesita Ice.Default.Locator apuntando al registry y proxies indirectos o bien conocidos, en lugar de los directos de control.config.\nPor qué no las otras: copiar endpoints directos pierde la ventaja de IceGrid. El control no es un nodo. Y Ice no descubre el registry por sí solo."
     },
     {
       "q": "IceGrid: ¿por qué un servidor arrancado por un nodo no necesita configurar Ice.Default.Locator?",
@@ -511,7 +511,7 @@
         "Porque usan la del fichero control.config del proyecto",
         "Porque Ice la toma de la variable de entorno ICE_LOCATOR"
       ],
-      "e": "e7_es: los servidores que arranca un nodo reciben la propiedad Ice.Default.Locator automáticamente."
+      "e": "Según e7_es, los servidores que arranca un nodo reciben Ice.Default.Locator automáticamente en su configuración generada. Así pueden resolver proxies indirectos sin configurarlo.\nPor qué no las otras: los servidores sí resuelven proxies indirectos (el control y el render del ejercicio 7, por ejemplo). control.config es del cliente externo. Y ICE_LOCATOR no existe."
     },
     {
       "q": "IceGrid: Ice.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061. ¿De dónde sale «Spotifice»?",
@@ -521,7 +521,7 @@
         "Del módulo Slice de los componentes, que el registry usa como categoría de todos sus objetos",
         "Del nombre del nodo que aloja el registry"
       ],
-      "e": "node1.config: IceGrid.InstanceName = Spotifice. El locator es <InstanceName>/Locator."
+      "e": "node1.config fija IceGrid.InstanceName = Spotifice. Es la categoría de los objetos del registry, y la identidad del locator es <InstanceName>/Locator.\nPor qué no las otras: no sale del nombre de la aplicación ni del módulo Slice, aunque coincidan en este proyecto. Y tampoco del nombre del nodo."
     },
     {
       "q": "IceGrid: ¿qué endpoints del registry usan los clientes para resolver proxies?",
@@ -531,7 +531,7 @@
         "IceGrid.Registry.Internal.Endpoints, que usan nodos y clientes",
         "IceGrid.Node.Endpoints del nodo que aloja el registry"
       ],
-      "e": "Client.Endpoints es el punto de entrada de clientes y nodos al locator; Server e Internal son para servidores y nodos."
+      "e": "IceGrid.Registry.Client.Endpoints (tcp -p 4061) es el punto de entrada de clientes y nodos al locator: es el puerto que aparece en Ice.Default.Locator. Server.Endpoints e Internal.Endpoints son para servidores y nodos.\nPor qué no las otras: los clientes no usan Server ni Internal. Y el nodo tiene sus propios endpoints, que no son los del locator."
     },
     {
       "q": "IceGrid: ¿qué guarda IceGrid.Registry.LMDB.Path?",
@@ -541,7 +541,7 @@
         "Las pistas de los providers distribuidas con ansible",
         "Las trazas del locator"
       ],
-      "e": "node1.config: IceGrid.Registry.LMDB.Path = db/registry. Por eso conviene empezar cada escenario sin bases de datos heredadas."
+      "e": "IceGrid.Registry.LMDB.Path = db/registry es la base de datos del registry, donde están las aplicaciones, los adaptadores y los objetos. Por eso persisten tras un reinicio, y conviene empezar cada escenario sin bases de datos heredadas.\nPor qué no las otras: la salida de los servidores va a IceGrid.Node.Output. Las pistas no las gestiona el registry. Y las trazas van a los logs."
     },
     {
       "q": "IceGrid: ¿qué hay en el directorio de IceGrid.Node.Output?",
@@ -551,7 +551,7 @@
         "Los descriptores desplegados en el nodo, uno por cada aplicación que aloja",
         "Las copias de los servidores distribuidas"
       ],
-      "e": "e7_es: los logs de los componentes van a la salida de error, en /tmp/icedata/node1/MediaProvider-1.err..."
+      "e": "En IceGrid.Node.Output, el nodo guarda la salida estándar (.out) y de error (.err) de cada servidor. Los logs de los componentes van a la salida de error, por ejemplo /tmp/icedata/node1/MediaProvider-1.err.\nPor qué no las otras: la base del nodo está en IceGrid.Node.Data. Los descriptores están en el registry. Y la distribución no usa ese directorio."
     },
     {
       "q": "IceGrid: ¿por qué IceGrid.Node.Output debe ser una ruta absoluta?",
@@ -561,7 +561,7 @@
         "Porque el nodo cambia al directorio raíz al arrancar",
         "Porque los ficheros los escribe el registry, no el nodo"
       ],
-      "e": "Comentario de node1.config: Ice.StdOut/StdErr de cada servidor se abren desde su pwd."
+      "e": "El comentario de node1.config lo explica: Ice.StdOut e Ice.StdErr de cada servidor se abren desde su pwd. Una ruta relativa apuntaría a sitios distintos según el servidor, o a sitios que no existen, y el servidor no arranca.\nPor qué no las otras: IceGrid sí admite rutas relativas en otras propiedades, como LMDB.Path. El nodo no cambia al directorio raíz. Y los ficheros no los escribe el registry."
     },
     {
       "q": "IceGrid: ¿qué necesita distinto un segundo nodo en la misma máquina?",
@@ -571,7 +571,7 @@
         "Otro registry, porque cada nodo necesita el suyo",
         "Otro InstanceName, para no mezclar las aplicaciones"
       ],
-      "e": "deploy_es, escenario 2: cada nodo necesita su propio nombre, directorio de datos y endpoints."
+      "e": "Según deploy_es, escenario 2, cada nodo necesita su propio nombre, su propio directorio de datos y sus propios endpoints. Comparten el registry.\nPor qué no las otras: solo cambiar el nombre no basta, porque los datos y los puertos chocarían. No necesitan otro registry. Y el InstanceName es el del registry, compartido."
     },
     {
       "q": "IceGrid: ¿qué modos de activación de servidor admite IceGrid?",
@@ -581,7 +581,7 @@
         "eager, lazy y never",
         "always y never solamente"
       ],
-      "e": "deploy_es, escenario 7, compara on-demand frente a always. El modo por defecto es manual."
+      "e": "IceGrid admite los modos manual, on-demand, always y session. El valor por defecto es manual. El escenario 7 compara on-demand y always.\nPor qué no las otras: start, stop, restart y reload son órdenes, no modos. eager, lazy y never no son valores de IceGrid. Y hay más de dos modos."
     },
     {
       "q": "IceGrid: ¿qué modo de activación tiene el servidor MediaControl del descriptor del ejercicio 7?",
@@ -591,7 +591,7 @@
         "on-demand: se arranca cuando alguien invoca su adaptador",
         "session: se arranca con la sesión de icegridadmin"
       ],
-      "e": "El elemento <server id=\"MediaControl\" ...> no tiene activation. Se arranca con «server start MediaControl»."
+      "e": "<server id=\"MediaControl\" ...> no tiene atributo activation, así que usa el valor por defecto, manual. Se arranca con «server start MediaControl».\nPor qué no las otras: no es always, porque no se arranca con el nodo. No es on-demand, porque nadie invoca al control. Y session no se usa."
     },
     {
       "q": "IceGrid: el MediaRender del ejercicio 7 es on-demand. ¿Cuándo lo arranca el nodo?",
@@ -601,7 +601,7 @@
         "Solo cuando se ejecuta «server start MediaRender» desde icegridadmin o icegridgui",
         "Cuando el MediaControl termina"
       ],
-      "e": "Con on-demand, la primera resolución de un proxy de ese adaptador hace que el nodo active el servidor."
+      "e": "Con on-demand, la primera vez que un cliente resuelve un proxy de ese adaptador a través del registry, el nodo activa el servidor. En el ejercicio 7, eso ocurre cuando el control lo invoca.\nPor qué no las otras: no arranca con el nodo, eso es always. server start funciona, pero no es la única forma. Y no depende de que termine el control."
     },
     {
       "q": "IceGrid: un servidor always muere con kill -9. ¿Qué hace el nodo?",
@@ -611,7 +611,7 @@
         "Lo deshabilita y avisa al registry",
         "Lo arranca en otro nodo"
       ],
-      "e": "always: el nodo lo arranca al empezar y lo reactiva si termina."
+      "e": "Con activation=\"always\", el nodo arranca el servidor al empezar y lo vuelve a arrancar si termina, también con kill -9.\nPor qué no las otras: no se queda inactivo, eso sería on-demand. No se deshabilita. Y no se mueve de nodo."
     },
     {
       "q": "IceGrid: ¿puede el nodo arrancar un servidor en otro nodo si el suyo cae?",
@@ -621,7 +621,7 @@
         "Sí, si pertenece a un grupo de réplica, porque el grupo puede moverse entre nodos",
         "Sí, el registry lo reasigna al nodo con menos carga"
       ],
-      "e": "El descriptor fija en qué nodo se ejecuta cada servidor. La alta disponibilidad viene de tener réplicas en varios nodos."
+      "e": "El descriptor fija en qué nodo se ejecuta cada servidor. Ningún componente de IceGrid lo mueve a otro nodo. La alta disponibilidad viene de tener réplicas en varios nodos.\nPor qué no las otras: always reactiva en el mismo nodo. Los grupos de réplica no se mueven: tienen réplicas fijas. Y el registry no reasigna servidores."
     },
     {
       "q": "IceGrid: ¿qué hace el atributo property en <object identity=\"mediaRender0\" property=\"Spotifice.MediaRender.Identity\"/>?",
@@ -631,7 +631,7 @@
         "Declara la propiedad que IceGrid lee para buscar el objeto",
         "Hace que el objeto solo exista si la propiedad está definida"
       ],
-      "e": "Así el código lee la identidad de la propiedad de siempre y coincide con la del objeto bien conocido declarado."
+      "e": "property=\"Spotifice.MediaRender.Identity\" hace que IceGrid fije esa propiedad del servidor con el valor de la identidad del objeto. El código lee la identidad de la propiedad de siempre, y así coincide con la del objeto bien conocido declarado.\nPor qué no las otras: no es la propiedad del cliente. IceGrid no la lee para buscar el objeto. Y el objeto existe aunque el código no la use."
     },
     {
       "q": "IceGrid: ¿qué diferencia hay entre «provider1@provider1.Adapter» y «provider1»?",
@@ -641,7 +641,7 @@
         "El segundo solo funciona en la misma máquina",
         "Ninguna: los dos se resuelven igual sin registry"
       ],
-      "e": "Los dos son indirectos. objeto@adaptador resuelve el adaptador; solo la identidad necesita que el objeto esté declarado como bien conocido."
+      "e": "Los dos son proxies indirectos que se resuelven con el registry. objeto@adaptador nombra el adaptador. La identidad sola es un objeto bien conocido, y necesita que el objeto esté declarado para que el registry sepa en qué adaptador está.\nPor qué no las otras: el primero no es directo, porque no lleva endpoints. Los dos funcionan desde cualquier máquina con locator. Y los dos necesitan registry."
     },
     {
       "q": "IceGrid: ¿qué son los ficheros que copia la distribución con ansible?",
@@ -651,7 +651,7 @@
         "La base de datos del registry, para que cada nodo pueda resolver los proxies sin él",
         "Las salidas de los servidores, para revisarlas"
       ],
-      "e": "deploy_es: la distribución copia los ficheros del nodo de desarrollo a los de producción."
+      "e": "Según deploy_es, la distribución copia los ficheros que necesitan los servidores (código, interfaces, configuración y contenido) del nodo de desarrollo a los de producción.\nPor qué no las otras: el descriptor se carga en el registry. La base del registry no se copia. Y las salidas se generan en los nodos."
     },
     {
       "q": "IceGrid: ¿qué herramientas de administración menciona deploy_es?",
@@ -661,7 +661,7 @@
         "slice2py, icegridadmin y ansible",
         "Solo icegridadmin"
       ],
-      "e": "Línea de órdenes, interfaz gráfica y web."
+      "e": "deploy_es menciona tres herramientas: icegridadmin (línea de órdenes), icegridgui (interfaz gráfica) e iwa (web).\nPor qué no las otras: icestormadmin es de IceStorm, e icebox e icegridnode son servicios. slice2py y ansible no administran IceGrid. Y no es solo icegridadmin."
     },
     {
       "q": "IceGrid: ¿qué orden de icegridadmin muestra los endpoints actuales de un grupo de réplica?",
@@ -671,7 +671,7 @@
         "object endpoints mediaProvider",
         "group show Spotifice.MediaProviderGroup"
       ],
-      "e": "e7_es, verificación: adapter list, adapter endpoints Spotifice.MediaProviderGroup, object find ::Spotifice::MediaProvider, server state..."
+      "e": "adapter endpoints acepta un id de adaptador o de grupo de réplica, y muestra los endpoints actuales. Es una de las órdenes de verificación de e7_es, junto a adapter list, object find y server state.\nPor qué no las otras: server endpoints, object endpoints y group show no son órdenes de icegridadmin."
     },
     {
       "q": "IceGrid: ¿qué orden de icegridadmin muestra la salida de error de un servidor?",
@@ -681,7 +681,7 @@
         "node output id",
         "server trace id"
       ],
-      "e": "e7_es: los mensajes están en el directorio de IceGrid.Node.Output o en server show id stderr."
+      "e": "server show id stderr muestra la salida de error de un servidor. Según e7_es, los mensajes de los componentes están ahí o en el directorio de IceGrid.Node.Output.\nPor qué no las otras: server log, node output y server trace no son órdenes de icegridadmin."
     },
     {
       "q": "IceGrid: ¿qué hace «application update» con una aplicación desplegada?",
@@ -691,7 +691,7 @@
         "Actualiza el descriptor en el registry sin tocar ningún servidor que esté en marcha",
         "Reinicia todos los nodos"
       ],
-      "e": "deploy_es, escenario 7: actualizar en caliente y ver qué servidores se reinician."
+      "e": "application update actualiza la aplicación en caliente: cambia el descriptor en el registry y reinicia solo los servidores cuya descripción cambia. Es lo que se observa en deploy_es, escenario 7.\nPor qué no las otras: no elimina la aplicación. No deja sin tocar los servidores afectados. Y no reinicia los nodos."
     },
     {
       "q": "Ejercicio 7: ¿qué es un grupo de réplica?",
@@ -701,7 +701,7 @@
         "Varias copias del registry, una de ellas master",
         "Varios servidores que comparten un único proceso y el mismo adaptador de objetos"
       ],
-      "e": "e7_es: normalmente de servidores distintos. Cada adaptador indica el grupo con el atributo replica-group."
+      "e": "Según e7_es, un grupo de réplica es un conjunto de adaptadores, normalmente de servidores distintos, que ofrecen los mismos objetos con las mismas identidades. Cada adaptador indica su grupo con el atributo replica-group.\nPor qué no las otras: nodos que comparten registry no son un grupo. Las copias del registry son la replicación del registry, otra cosa. Y un solo proceso no es replicación."
     },
     {
       "q": "Ejercicio 7: ¿cómo indica un adaptador que pertenece a un grupo de réplica?",
@@ -711,7 +711,7 @@
         "Con la propiedad Ice.ReplicaGroup del servidor",
         "Con el mismo id de adaptador en todas las réplicas"
       ],
-      "e": "<adapter name=\"Spotifice.MediaProviderAdapter\" replica-group=\"Spotifice.MediaProviderGroup\"/>."
+      "e": "<adapter name=\"Spotifice.MediaProviderAdapter\" replica-group=\"Spotifice.MediaProviderGroup\"/>. El adaptador nombra el grupo al que pertenece; el grupo se declara aparte, en la aplicación.\nPor qué no las otras: el grupo no se declara dentro del adaptador. Ice.ReplicaGroup no existe. Y los ids de adaptador deben ser distintos."
     },
     {
       "q": "Ejercicio 7: ¿a qué se refiere el proxy mediaProvider@Spotifice.MediaProviderGroup?",
@@ -721,7 +721,7 @@
         "A la réplica del nodo del cliente",
         "A un adaptador llamado Spotifice.MediaProviderGroup en cada nodo"
       ],
-      "e": "El identificador del grupo se usa igual que un identificador de adaptador."
+      "e": "El identificador del grupo se usa igual que un id de adaptador. mediaProvider@Spotifice.MediaProviderGroup es un proxy replicado: se refiere al grupo completo, y el locator elige réplica según la política.\nPor qué no las otras: no nombra una réplica concreta. No hay preferencia por nodo. Y no hay un adaptador con ese nombre."
     },
     {
       "q": "Ejercicio 7: ¿qué hace la política ordered?",
@@ -731,7 +731,7 @@
         "Elige la réplica con menos carga",
         "Elige la menos usada recientemente"
       ],
-      "e": "random: al azar; ordered: por prioridad; round-robin: la menos usada recientemente; adaptive: el nodo con menos carga."
+      "e": "ordered devuelve las réplicas por orden de prioridad, según el atributo priority. Las demás políticas: random elige al azar, round-robin la menos usada recientemente y adaptive la del nodo con menos carga.\nPor qué no las otras: el orden de registro no cuenta. Menos carga es adaptive. Y menos usada recientemente es round-robin."
     },
     {
       "q": "Ejercicio 7: ¿qué hace la política adaptive?",
@@ -741,7 +741,7 @@
         "Elige la réplica más cercana en la red",
         "Elige la réplica que respondió más rápido la última vez"
       ],
-      "e": "e7_es: adaptive, la réplica cuyo nodo tiene menos carga."
+      "e": "Según e7_es, adaptive elige la réplica cuyo nodo tiene menos carga.\nPor qué no las otras: no cambia de política. No mide distancia de red. Y no mide tiempos de respuesta."
     },
     {
       "q": "Ejercicio 7: ¿qué fija n-replicas?",
@@ -751,7 +751,7 @@
         "Cuántos nodos pueden alojar réplicas",
         "Cuántas veces reintenta el cliente"
       ],
-      "e": "Con n-replicas=\"3\", el cliente recibe los endpoints de las tres y elige entre ellos."
+      "e": "n-replicas fija cuántas réplicas incluye la respuesta del Locator. Con n-replicas=\"3\", el cliente recibe los endpoints de las tres y elige uno.\nPor qué no las otras: no es un mínimo para desplegar. No limita los nodos. Y no tiene que ver con reintentos."
     },
     {
       "q": "Ejercicio 7: ¿qué política y n-replicas usa el descriptor proporcionado?",
@@ -761,7 +761,7 @@
         "ordered con n-replicas=\"2\"",
         "adaptive con n-replicas=\"1\""
       ],
-      "e": "<load-balancing type=\"round-robin\" n-replicas=\"1\"/>."
+      "e": "El descriptor del ejercicio 7 tiene <load-balancing type=\"round-robin\" n-replicas=\"1\"/>: cada resolución devuelve una réplica, rotando.\nPor qué no las otras: random con 3, ordered con 2 o adaptive son variaciones de los escenarios, no el descriptor dado."
     },
     {
       "q": "Ejercicio 7: ¿dónde se declara el objeto bien conocido mediaProvider?",
@@ -771,7 +771,7 @@
         "En la plantilla, una vez por instancia",
         "En la configuración del control"
       ],
-      "e": "e7_es: el objeto bien conocido mediaProvider se declara en el grupo de réplica."
+      "e": "Según e7_es, el objeto bien conocido mediaProvider se declara en el grupo de réplica. Así su proxy es mediaProvider@grupo, y el locator elige réplica.\nPor qué no las otras: si se declarara en cada adaptador, la misma identidad estaría tres veces y apuntaría a una réplica concreta. No va en la plantilla. Y el control solo usa la identidad."
     },
     {
       "q": "Ejercicio 7: ¿qué id tiene el adaptador de la réplica MediaProvider-2?",
@@ -781,7 +781,7 @@
         "Spotifice.MediaProviderAdapter, igual en las tres",
         "mediaProvider-2"
       ],
-      "e": "El descriptor no indica id. IceGrid usa el nombre del servidor seguido del nombre del adaptador."
+      "e": "El descriptor no indica id. IceGrid usa el nombre del servidor seguido del nombre del adaptador: MediaProvider-2.Spotifice.MediaProviderAdapter.\nPor qué no las otras: el grupo tiene su propio id. Los ids de adaptador deben ser únicos, así que no puede ser el mismo en las tres. Y mediaProvider-2 no sigue ese patrón."
     },
     {
       "q": "Ejercicio 7: ¿qué identidad registra el sirviente de cada réplica?",
@@ -791,7 +791,7 @@
         "Una UUID distinta en cada réplica",
         "La del adaptador"
       ],
-      "e": "La plantilla fija Spotifice.MediaProvider.Identity = mediaProvider."
+      "e": "La plantilla fija Spotifice.MediaProvider.Identity = mediaProvider en todas las instancias. El sirviente de cada réplica se registra con la misma identidad, la del objeto bien conocido.\nPor qué no las otras: identidades distintas romperían el proxy replicado. No se usa UUID. Y el sirviente no toma la identidad del adaptador."
     },
     {
       "q": "Ejercicio 7: ¿qué pasaría si cada réplica usara su propia identidad?",
@@ -801,7 +801,7 @@
         "IceGrid rechazaría el descriptor al desplegarlo",
         "El cliente recibiría las tres identidades y elegiría"
       ],
-      "e": "e7_es, réplicas intercambiables: identidad."
+      "e": "El proxy replicado mediaProvider@grupo lleva la identidad mediaProvider. Una réplica que registra otra identidad no tiene ese sirviente, y responde ObjectNotExistException. Por eso las réplicas intercambiables deben tener la misma identidad.\nPor qué no las otras: el grupo no traduce identidades. IceGrid no conoce las identidades del código, así que acepta el descriptor. Y el cliente no recibe identidades."
     },
     {
       "q": "Ejercicio 7: ¿por qué dos réplicas con los mismos ficheros dan el mismo id a cada pista?",
@@ -811,7 +811,7 @@
         "Porque el registry asigna los ids",
         "Porque las réplicas se sincronizan al arrancar"
       ],
-      "e": "El id es determinista: un hash del audio. Por eso el render puede pedir a otra réplica las pistas que el control vio en una."
+      "e": "identify() calcula el id de la pista a partir de los datos del .mp3: un hash del audio. Es determinista, así que dos réplicas con los mismos ficheros dan los mismos ids. Por eso el render puede pedir a otra réplica las pistas que el control vio en una.\nPor qué no las otras: el id no es el nombre del fichero. El registry no asigna ids. Y las réplicas no se sincronizan."
     },
     {
       "q": "Ejercicio 7: ¿qué operaciones del provider tienen estado?",
@@ -821,7 +821,7 @@
         "Ninguna: el provider del proyecto base no guarda estado",
         "Todas, porque las tres réplicas comparten el diccionario de pistas en memoria"
       ],
-      "e": "get_chunk solo funciona si llega a la misma réplica que atendió open_stream. Las réplicas no comparten ese estado."
+      "e": "Las operaciones de StreamManager tienen estado: open_stream crea el flujo en esa réplica, y get_chunk solo funciona en la misma. Las réplicas no comparten ese estado.\nPor qué no las otras: el catálogo no cambia. El provider sí guarda estado (los flujos). Y las réplicas no comparten memoria."
     },
     {
       "q": "Ejercicio 7: ¿por qué el streaming funciona sin cambiar el código?",
@@ -831,7 +831,7 @@
         "Porque round-robin siempre elige la misma réplica para el mismo cliente",
         "Porque open_stream y get_chunk son idempotent"
       ],
-      "e": "e7_es: una vez que el render ha elegido una réplica, sigue invocando la misma mientras la conexión siga viva. Es una propiedad del runtime, no del diseño."
+      "e": "Una vez que el render elige una réplica, sigue invocando la misma: tiene la resolución en la caché del Locator y reutiliza la conexión. Según e7_es, es una propiedad del runtime, no del diseño.\nPor qué no las otras: las réplicas no comparten flujos. round-robin no es afín al cliente. Y idempotent no lleva la invocación a la réplica correcta."
     },
     {
       "q": "Ejercicio 7: ¿qué viaja en bind_media_provider() del control al render?",
@@ -841,7 +841,7 @@
         "La identidad de la réplica elegida por el control",
         "El proxy del registry"
       ],
-      "e": "e7_es: el render lo resuelve por su cuenta, a través del registry, la primera vez que lo invoca."
+      "e": "Lo que viaja en bind_media_provider es el proxy replicado, mediaProvider@grupo, no los endpoints de la réplica del control. El render lo resuelve por su cuenta, a través del registry, la primera vez que lo invoca.\nPor qué no las otras: no se pasan endpoints. No se pasa una identidad de réplica. Y no se pasa el registry."
     },
     {
       "q": "Ejercicio 7: ¿pueden control y render usar réplicas distintas del provider?",
@@ -851,7 +851,7 @@
         "No: round-robin asigna la misma a la misma aplicación",
         "Solo si n-replicas es mayor que 1"
       ],
-      "e": "Es lo que se observa en el experimento 1."
+      "e": "Sí: cada uno resuelve el proxy replicado por su cuenta, y round-robin puede darles réplicas distintas. Es lo que se observa en el experimento 1.\nPor qué no las otras: el control pasa el proxy replicado, no endpoints. round-robin no agrupa por aplicación. Y con n-replicas=1 ya ocurre."
     },
     {
       "q": "Ejercicio 7: el control obtiene la lista de pistas de una réplica y el render pide una a otra réplica que no tiene ese fichero. ¿Qué falla?",
@@ -861,7 +861,7 @@
         "bind_media_provider con BadReference",
         "Nada: el registry redirige a la réplica que tiene la pista"
       ],
-      "e": "e7_es: si el contenido no es idéntico, load_track() puede fallar con TrackError (experimento 5)."
+      "e": "El control ve el id en su réplica. El render llama a get_track_info en la suya, que no tiene esa pista, y lanza TrackError; el control lo recibe de load_track. Según e7_es, si el contenido no es idéntico, load_track() puede fallar (experimento 5).\nPor qué no las otras: get_all_tracks funciona. bind_media_provider no comprueba pistas. Y el registry no sabe dónde está cada pista."
     },
     {
       "q": "Ejercicio 7: ¿qué efecto tiene Spotifice.MediaProvider.Proxy.LocatorCacheTimeout=0 en el control?",
@@ -871,7 +871,7 @@
         "El registry deja de balancear la carga",
         "El control no puede resolver el proxy"
       ],
-      "e": "Junto con ConnectionCached=0, cada invocación del control puede llegar a una réplica distinta. No afecta al render, que tiene su propio proxy y configuración."
+      "e": "LocatorCacheTimeout=0 hace que el control no use la caché del locator: consulta al registry en cada resolución. Junto con ConnectionCached=0, cada invocación del control puede ir a una réplica distinta.\nPor qué no las otras: no afecta al render, que tiene su propio proxy y configuración. El registry sigue balanceando. Y el control sí resuelve."
     },
     {
       "q": "Ejercicio 7: ¿qué ocurriría si el render se comportara como el control con la caché desactivada?",
@@ -881,7 +881,7 @@
         "Nada: el flujo está en el render y el provider solo entrega bloques sin estado",
         "El render no podría vincularse"
       ],
-      "e": "El flujo es estado de una réplica. Si cada invocación fuera a una réplica distinta, la reproducción se rompería."
+      "e": "El flujo es estado de una réplica. Si cada invocación del render fuera a una réplica distinta, get_chunk podría llegar a una sin el flujo y daría StreamError: la reproducción se rompería.\nPor qué no las otras: no iría más rápida. El flujo está en el provider, no en el render. Y vincularse sí funcionaría."
     },
     {
       "q": "Ejercicio 7: ¿tiene sentido replicar el MediaRender?",
@@ -891,7 +891,7 @@
         "Sí: el control podría elegir el render menos cargado con la política adaptive",
         "Sí, con la política ordered"
       ],
-      "e": "Experimento 7: piensa en el estado que mantiene, en dónde suena el audio y en qué haría el control con un proxy replicado del render."
+      "e": "El render tiene estado (pista y histórico) y el audio suena en una máquina concreta. Con un proxy replicado, el control no sabría qué render recibe cada orden. Es la reflexión del experimento 7.\nPor qué no las otras: la replicación no hace sonar en varios sitios a la vez, porque cada invocación va a una réplica. adaptive y ordered no resuelven el problema del estado."
     },
     {
       "q": "Ejercicio 7: ¿qué hay en /tmp/spotifice según el descriptor?",
@@ -901,7 +901,7 @@
         "La base de datos del registry",
         "La salida de los servidores"
       ],
-      "e": "El descriptor da por hecho que /tmp/spotifice enlaza al proyecto y que ahí está media (make media)."
+      "e": "El descriptor da por hecho que /tmp/spotifice es un enlace al directorio del proyecto, donde está media (creado con make media).\nPor qué no las otras: IceGrid no copia el proyecto. La base del registry va en db/registry. Y la salida va a IceGrid.Node.Output."
     },
     {
       "q": "Ejercicio 7: ¿en qué nodo está el MediaRender?",
@@ -911,7 +911,7 @@
         "node3, junto con el MediaControl",
         "En los tres nodos"
       ],
-      "e": "node1: MediaProvider-1 y MediaRender; node2: MediaProvider-2; node3: MediaProvider-3 y MediaControl."
+      "e": "Reparto del ejercicio 7: node1 tiene MediaProvider-1 y MediaRender; node2, MediaProvider-2; node3, MediaProvider-3 y MediaControl.\nPor qué no las otras: node2 solo tiene un provider. node3 tiene el control. Y el render no se replica."
     },
     {
       "q": "Ejercicio 7: ¿qué contiene Spotifice.MediaProvider.Proxy en el servidor MediaControl?",
@@ -921,7 +921,7 @@
         "mediaProvider@MediaProvider-1.Spotifice.MediaProviderAdapter",
         "Spotifice.MediaProviderGroup"
       ],
-      "e": "<property name=\"Spotifice.MediaProvider.Proxy\" value=\"mediaProvider\"/>."
+      "e": "<property name=\"Spotifice.MediaProvider.Proxy\" value=\"mediaProvider\"/>: solo la identidad del objeto bien conocido. El locator la resuelve al grupo de réplica.\nPor qué no las otras: un proxy directo no usaría el grupo. Uno indirecto a MediaProvider-1 fijaría una réplica. Y el id del grupo solo no es un proxy."
     },
     {
       "q": "Ejercicio 7: ¿modifica el ejercicio 7 el código de los componentes?",
@@ -931,7 +931,7 @@
         "Sí: el render debe aceptar proxies replicados",
         "Sí: el control debe elegir réplica"
       ],
-      "e": "e7_es: no modifica el código; parte del proyecto base con spotifice_v0.ice."
+      "e": "Según e7_es, el ejercicio 7 no modifica el código: parte del proyecto base con spotifice_v0.ice. Todo está en el descriptor, en la configuración y en los experimentos.\nPor qué no las otras: los flujos no se comparten. El render no necesita cambios para usar proxies replicados. Y el control no elige réplica; lo hace el locator."
     },
     {
       "q": "Ejercicio 7: se detiene un nodo completo en lugar de un servidor. ¿Qué cambia?",
@@ -941,7 +941,7 @@
         "Se detienen todas las réplicas del grupo",
         "El registry deja de funcionar siempre"
       ],
-      "e": "Experimento 4: con el nodo parado, sus servidores no se reactivan. Si el nodo aloja el registry, además se pierde el locator."
+      "e": "Con el nodo parado, nadie puede reactivar sus servidores, ni siquiera los always. Si el nodo aloja el registry, además se pierde el locator (experimento 4).\nPor qué no las otras: el registry no mueve servidores a otro nodo. Las réplicas de otros nodos siguen. Y el registry solo cae si estaba en ese nodo."
     },
     {
       "q": "Ejercicio 7: ¿qué trazas propone activar e7_es para ver qué réplica atiende cada petición?",
@@ -951,7 +951,7 @@
         "Ice.Trace.Protocol e Ice.Trace.Slicing",
         "IceStorm.Trace.Topic e IceStorm.Trace.Subscriber"
       ],
-      "e": "Locator en el registry y en los clientes, y red para ver con qué réplica se abre cada conexión."
+      "e": "e7_es propone IceGrid.Registry.Trace.Locator en el registry, Ice.Trace.Locator en los clientes para ver las resoluciones, e Ice.Trace.Network para ver con qué réplica se abre cada conexión.\nPor qué no las otras: las trazas del nodo muestran activaciones, no réplicas atendidas. Protocol y Slicing no muestran resoluciones. Y las de IceStorm no tienen relación."
     },
     {
       "q": "Ejercicio 7: ¿qué orden de icegridadmin busca los objetos de un tipo?",
@@ -961,7 +961,7 @@
         "adapter find ::Spotifice::MediaProvider",
         "server find MediaProvider"
       ],
-      "e": "e7_es, verificación: object find ::Spotifice::MediaProvider."
+      "e": "object find <tipo> busca los objetos bien conocidos de un tipo: object find ::Spotifice::MediaProvider. Es una de las órdenes de verificación de e7_es.\nPor qué no las otras: object list filtra por identidad, no por tipo. adapter find y server find no existen."
     },
     {
       "q": "IceGrid: en el ejercicio 3 desplegado con IceGrid, ¿qué proxy de sesión recibe el cliente si el adaptador tiene AdapterId?",
@@ -971,7 +971,7 @@
         "Un proxy bien conocido con la identidad del usuario, que el registry resuelve",
         "El proxy del grupo de réplica"
       ],
-      "e": "addWithUUID en un adaptador con AdapterId crea proxies indirectos. Sigue siendo válido si el provider se reactiva en otro puerto, aunque la sesión en memoria se pierde."
+      "e": "addWithUUID, en un adaptador con AdapterId, crea un proxy indirecto uuid@adaptador, que el registry resuelve. Sigue siendo válido aunque el provider se reactive en otro puerto, pero la sesión en memoria se pierde.\nPor qué no las otras: con AdapterId no es directo. La sesión no es un objeto bien conocido. Y no es un proxy replicado."
     },
     {
       "q": "IceGrid: un provider del ejercicio 4 es on-demand y el nodo lo detiene. ¿Qué pasa con las sesiones?",
@@ -981,7 +981,7 @@
         "Pasan a otra réplica",
         "Se reanudan al reactivarse el servidor"
       ],
-      "e": "deploy_es: un servidor que guarda estado en memoria lo pierde si el nodo lo detiene."
+      "e": "Según deploy_es, un servidor que guarda estado en memoria lo pierde si el nodo lo detiene. Las sesiones del ejercicio 4 desaparecen, y los renders lo notarán al renovar.\nPor qué no las otras: el registry no guarda sesiones. No hay réplicas en ese escenario. Y al reactivarse, el servidor empieza vacío."
     },
     {
       "q": "IceGrid: ¿cómo puede desplegarse IceStorm dentro de la aplicación?",
@@ -991,7 +991,7 @@
         "Dentro del registry, activándolo con IceGrid.Registry.IceStorm = 1",
         "No se puede: IceStorm siempre va aparte"
       ],
-      "e": "deploy_es: IceStorm es un servicio IceBox que puede desplegarse con la plantilla que se instala con Ice."
+      "e": "Según deploy_es, IceStorm es un servicio IceBox que puede desplegarse con la plantilla que se instala con Ice, en /usr/share/ice/templates.xml. El TopicManager queda como objeto bien conocido.\nPor qué no las otras: no es un adaptador del provider. IceGrid.Registry.IceStorm no existe. Y sí se puede desplegar dentro de la aplicación."
     },
     {
       "q": "IceGrid: con el registry replicado, ¿qué debe tener Ice.Default.Locator para sobrevivir a la caída del master?",
@@ -1001,7 +1001,7 @@
         "Solo los de la réplica",
         "Una dirección multicast"
       ],
-      "e": "node1.config: Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062."
+      "e": "node1.config usa Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062: un proxy con los endpoints del master y de la réplica. Si cae el master, el cliente usa la réplica.\nPor qué no las otras: solo el master no tolera su caída. Solo la réplica no permitiría cambios en las aplicaciones. Y no se usa multicast."
     }
   ]
 }

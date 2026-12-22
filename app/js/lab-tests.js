@@ -312,7 +312,7 @@ function quizCard(item, index, total) {
         <strong>${ok ? "¡Correcto! · +1" : "Incorrecto"}</strong>
         ${ok ? "" : `<span>La respuesta correcta es la ${letter}): ${esc(question.o[0])}</span>`}
       </div>
-      <div class="review-explanation"><h3>Por qué</h3><p>${esc(question.e)}</p>${notesButton(question, index)}</div>`;
+      <div class="review-explanation"><h3>Por qué</h3>${explanationHtml(question.e)}${notesButton(question, index)}</div>`;
   }
   const state = answered ? `corrected ${chosen === 0 ? "ok" : "bad"}` : "";
   return `
@@ -438,6 +438,19 @@ function finish() {
 
 // Botón «Ver en los apuntes»: cada pregunta lleva en «a» la página y el apartado de los
 // apuntes del laboratorio que la explica (lo calcula tools/lab_apuntes.py).
+function explanationHtml(text) {
+  return String(text ?? "")
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => {
+      const match = line.match(/^(Por qué no las otras:|En el examen:)\s*(.*)$/);
+      return match
+        ? `<p><strong>${esc(match[1])}</strong> ${esc(match[2])}</p>`
+        : `<p>${esc(line)}</p>`;
+    })
+    .join("");
+}
+
 function notesButton(question, index) {
   if (!question.a || !data?.notes || !ctx?.openNotes) return "";
   return `<button class="btn ghost small review-temario lab-notes" type="button"
@@ -500,7 +513,7 @@ function renderResult() {
           <h2 class="review-question">${esc(question.q)}</h2>
           <div class="review-options">${options}</div>
           ${verdict}
-          <div class="review-explanation"><h3>Explicación</h3><p>${esc(question.e)}</p>${notesButton(question, index)}</div>
+          <div class="review-explanation"><h3>Explicación</h3>${explanationHtml(question.e)}${notesButton(question, index)}</div>
         </article>`;
     })
     .join("");
