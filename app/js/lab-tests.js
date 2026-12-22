@@ -7,6 +7,7 @@
  */
 
 import { createBubble } from "./bubble.js";
+import { codeHtml } from "./code.js";
 
 const PREFIX = "examinador:v1:lab:";
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
@@ -467,7 +468,7 @@ function quizCard(item, index, total) {
         <strong>${ok ? "¡Correcto! · +1" : "Incorrecto"}</strong>
         ${ok ? "" : `<span>La respuesta correcta es la ${letter}): ${esc(question.o[0])}</span>`}
       </div>
-      <div class="review-explanation"><h3>Por qué</h3>${explanationHtml(question.e)}${notesButton(question, index)}</div>`;
+      <div class="review-explanation"><h3>Por qué</h3>${explanationHtml(question.e)}${codeHtml(question.c, data.code)}${notesButton(question, index)}</div>`;
   }
   const state = answered ? `corrected ${chosen === 0 ? "ok" : "bad"}` : "";
   return `
@@ -671,7 +672,7 @@ function renderResult() {
           <h2 class="review-question">${esc(question.q)}</h2>
           <div class="review-options">${options}</div>
           ${verdict}
-          <div class="review-explanation"><h3>Explicación</h3>${explanationHtml(question.e)}${notesButton(question, index)}</div>
+          <div class="review-explanation"><h3>Explicación</h3>${explanationHtml(question.e)}${codeHtml(question.c, data.code)}${notesButton(question, index)}</div>
         </article>`;
     })
     .join("");

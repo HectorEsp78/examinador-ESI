@@ -6,13 +6,15 @@ las opciones al presentarlas. Este script valida los bancos y comprueba que la r
 correcta no sea casi siempre la más larga (un truco para acertar sin saber).
 
 Además enlaza cada pregunta («a»: página y título) con el apartado de los apuntes del
-laboratorio que la explica (tools/lab_apuntes.py).
+laboratorio que la explica (tools/lab_apuntes.py) y le adjunta el código que la responde
+(«c»: fragmentos de tools/lab_fragmentos.json y sus líneas destacadas).
 """
 import json
 import sys
 from pathlib import Path
 
 import lab_apuntes
+import lab_codigo
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "lab_tests"
@@ -75,13 +77,40 @@ def check(bank, per_exam):
     return errors, (ratio, short)
 
 
+def attach_code(bank, stored, used):
+    """Referencias «c» de cada pregunta -> [[clave, líneas destacadas], ...]."""
+    result, errors = [], []
+    for i, q in enumerate(bank["questions"], 1):
+        code = []
+        for ref in q.get("c", []):
+            try:
+                key, _alias, first, _last, marked = lab_codigo.parse(ref)
+            except ValueError as e:
+                errors.append(f"P{i}: {e}")
+                continue
+            if key not in stored:
+                errors.append(f"P{i}: falta «{key}»; ejecuta python3 tools/lab_codigo.py")
+                continue
+            lines = stored[key]["t"].split("\n")
+            used[key] = stored[key]
+            code.append([key, [n for n in marked if lines[n - first]]])
+        if not code:
+            errors.append(f"P{i}: sin fragmento de código")
+        result.append(code)
+    return result, errors
+
+
 def main():
     tests = []
+    used = {}
+    stored = json.loads(lab_codigo.OUT.read_text(encoding="utf-8"))
     ok = True
     notes, link = lab_apuntes.build()
     for fname, section, per_exam in TESTS:
         bank = json.loads((SRC / fname).read_text(encoding="utf-8"))
         errors, ratio = check(bank, per_exam)
+        code, code_errors = attach_code(bank, stored, used)
+        errors += code_errors
         print(f"{bank['id']}: {len(bank['questions'])} preguntas, correcta = más larga en "
               f"{ratio[0]:.0%}, más corta en {ratio[1]:.0%}")
         for e in errors:
@@ -89,7 +118,7 @@ def main():
         ok &= not errors
         questions = [
             {"id": f"{bank['id']}-{i:02d}", "q": q["q"], "o": q["o"], "e": q["e"],
-             "a": link(fname, q.get("ex"), q),
+             "a": link(fname, q.get("ex"), q), "c": code[i - 1],
              **({"g": str(q["ex"])} if "ex" in q else {})}
             for i, q in enumerate(bank["questions"], 1)
         ]
@@ -129,7 +158,7 @@ def main():
             })
     if not ok:
         sys.exit(1)
-    OUT.write_text(json.dumps({"notes": notes, "tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps({"notes": notes, "code": used, "tests": tests}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("escrito", OUT.relative_to(ROOT))
 
 

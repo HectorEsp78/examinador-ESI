@@ -12,6 +12,10 @@
         "Ninguna: se ignora la identidad"
       ],
       "e": "open_stream ejecuta las comprobaciones en orden y la primera que falla decide la excepción. La primera línea es get_track(track_id), y como la pista no existe lanza TrackError(track_id, \"Track not found\"). La comprobación de render_id.name ni siquiera llega a ejecutarse.\nPor qué no las otras: BadIdentity solo saldría si la pista existiera, porque la identidad se valida después. Ice no encadena excepciones: el sirviente eleva una sola y es la que viaja. Y la identidad no se ignora; simplemente no se llega a mirar.",
+      "c": [
+        "p0 91-99 93,95-96",
+        "p0 56-60 59-60"
+      ],
       "ex": 1
     },
     {
@@ -23,6 +27,9 @@
         "Vuelve a empezar la pista desde el principio, como hace la repetición del ejercicio 1"
       ],
       "e": "Cuando read() devuelve datos vacíos, get_chunk() entiende que la pista ha terminado y llama a close_stream(render_id), que hace pop de active_streams. Ese bloque vacío es el aviso de fin de pista. En la siguiente invocación ya no hay entrada para esa identidad y get_chunk lanza StreamError(render, \"No open stream for render\").\nPor qué no las otras: el flujo no sigue abierto, porque el propio get_chunk lo cerró al detectar el final. IOError es para fallos al leer el fichero, no para un flujo inexistente. Y el provider no rebobina nada: la repetición es cosa del render (on_track_end), no del provider.",
+      "c": [
+        "p0 110-122 112-115,119-121"
+      ],
       "ex": 1
     },
     {
@@ -34,6 +41,10 @@
         "El segundo open_stream falla con StreamError hasta que el primero cierre su flujo"
       ],
       "e": "El provider no distingue conexiones ni máquinas: active_streams está indexado por id2str(render_id). Con identidades iguales, el segundo open_stream cierra el flujo anterior y guarda el nuevo bajo la misma clave. A partir de ahí los get_chunk de los dos renders leen del mismo objeto de fichero, así que cada uno se lleva los bloques que el otro no ha pedido.\nPor qué no las otras: no hay BadIdentity, porque la identidad no está vacía. Tampoco StreamError: open_stream sustituye el flujo en lugar de rechazarlo. Y el provider no mira la conexión de origen; solo mira la identidad.",
+      "c": [
+        "p0 91-102 92,98-99",
+        "p0 110-115 111-113"
+      ],
       "ex": 1
     },
     {
@@ -45,6 +56,9 @@
         "Los .mp3 de media_dir y de todos sus subdirectorios, recorridos de forma recursiva con glob"
       ],
       "e": "load_media() recorre media_dir.iterdir() y se salta lo que no es fichero (filepath.is_file()) y lo que no tiene extensión .mp3. La comparación usa suffix.lower(), así que también entra .MP3. Si al leer los metadatos se lanza metadata.UnreadableFile, ese fichero se omite con un aviso.\nPor qué no las otras: no se consulta a GStreamer qué formatos sabe decodificar; el filtro es solo la extensión. Al usar .lower() no se limita a minúsculas. Y iterdir() solo lista el primer nivel: no es recursivo y no se usa glob.",
+      "c": [
+        "p0 62-75 63-65,69-71"
+      ],
       "ex": 1
     },
     {
@@ -56,6 +70,9 @@
         "El provider no arranca"
       ],
       "e": "getPropertyWithDefault devuelve el valor por defecto si falta la propiedad, y aquí ese valor es str(uuid.uuid1()): un UUID nuevo en cada arranque. El adaptador escucha en el mismo endpoint, así que la conexión TCP al puerto 10000 funciona. Pero el sirviente queda registrado con un UUID, no como mediaProvider0, y el adaptador responde ObjectNotExistException.\nPor qué no las otras: Ice localiza el objeto por identidad dentro del adaptador, no por el puerto. ConnectionRefused solo saldría si nadie escuchara en el puerto, y el adaptador sí se activa. El provider arranca sin problema, solo que con otra identidad.",
+      "c": [
+        "p0 138-150 142-143,149"
+      ],
       "ex": 1
     },
     {
@@ -67,6 +84,9 @@
         "BadReference(\"Null MediaProvider\")"
       ],
       "e": "El ping está dentro de un try que solo captura Ice.ConnectionRefusedException para convertirla en BadReference. Un plazo vencido produce TimeoutException, que no entra en esa rama y escapa del sirviente. Las excepciones locales de Ice no viajan tal cual: el cliente recibe UnknownLocalException.\nPor qué no las otras: no todo fallo del ping se traduce, solo el capturado expresamente. El bind no llega a completarse, porque la excepción interrumpe el método antes de guardar el proxy. \"Null MediaProvider\" es el mensaje de cuando el proxy es None, que no es el caso.\nEs una variación típica de examen: fíjate en qué excepciones captura exactamente el código.",
+      "c": [
+        "e1r 46-58 50-53"
+      ],
       "ex": 1
     },
     {
@@ -78,6 +98,9 @@
         "PLAYING con B"
       ],
       "e": "load_track(B) llama a change_track(), que guarda el estado previo (PAUSED) y, como no es STOPPED, llama a stop(). stop() cierra el flujo y destruye el pipeline. Después cambia current_track a B y, al ser PAUSED el estado guardado, vuelve a poner state = PAUSED, pero sin pipeline. En el siguiente play(), player.is_playing() es False y B empieza desde 0 con start_playback.\nPor qué no las otras: el pipeline de A no se reutiliza, porque stop() lo destruye. load_track no fuerza STOPPED: conserva PAUSED. Y no arranca nada, porque solo un estado guardado PLAYING arranca la pista nueva.",
+      "c": [
+        "e1r 96-108 99-102,106-108"
+      ],
       "ex": 1
     },
     {
@@ -89,6 +112,10 @@
         "StreamError(\"Stream setup failed\"), porque open_stream falla sin provider"
       ],
       "e": "play() hace las comprobaciones en un orden fijo: primero que haya provider vinculado (BadReference), luego que haya pista cargada (TrackError) y, ya con el cerrojo, que no esté en PLAYING (PlayerError). Sin provider, la primera comprobación falla y sale BadReference(\"No MediaProvider bound\").\nPor qué no las otras: TrackError sería la respuesta si hubiera provider pero no pista; aquí falla antes. PlayerError(\"Already playing\") exige estar en PLAYING. Y StreamError no aparece porque no se llega a invocar open_stream.",
+      "c": [
+        "e1r 126-131 129",
+        "e1r 40-42 41-42"
+      ],
       "ex": 1
     },
     {
@@ -100,6 +127,9 @@
         "Las dos retornan sin hacer nada, porque pause() es idempotent en el Slice"
       ],
       "e": "La solución trata los dos casos de forma distinta. En PAUSED, pause() hace return: pausar algo ya pausado no cambia nada, lo que encaja con que sea idempotent en el Slice. En STOPPED no hay nada que pausar y lanza PlayerError.\nPor qué no las otras: no se exige PLAYING en los dos casos, porque PAUSED se acepta en silencio. pause() no alterna: para reanudar hay que llamar a play(). Y que sea idempotent no impide lanzar una excepción en un estado que no tiene sentido.",
+      "c": [
+        "e1r 147-157 149-152"
+      ],
       "ex": 1
     },
     {
@@ -111,6 +141,10 @@
         "No cambia: A se repite en el histórico y previous() no hace nada"
       ],
       "e": "La comprobación de recarga solo compara con la pista actual. El primer A añade [A]; B añade [A, B]; el tercer load(A) no coincide con la actual (B), así que se añade: [A, B, A]. previous() carga history[-2], que es B, y después hace pop del último: queda [A, B] y la pista actual es B.\nPor qué no las otras: A no se elimina de lo anterior; el histórico guarda repeticiones no consecutivas. [A, B, A] es el estado antes de previous(), y previous() sí hace pop. Y previous() sí hace algo, porque hay al menos dos entradas.",
+      "c": [
+        "e1r 83-87 84-87",
+        "e1r 189-198 195-198"
+      ],
       "ex": 1
     },
     {
@@ -122,6 +156,10 @@
         "A, pero el segundo previous lanza TrackError(\"No previous track\")"
       ],
       "e": "El segundo load_track(A) recarga la pista actual, y eso no modifica el histórico. Con B queda [A, B]. El primer previous() carga history[-2] = A y hace pop: [A]. En el segundo previous() hay menos de dos entradas (len(history) < 2) y retorna sin hacer nada ni lanzar excepción. La pista sigue siendo A.\nPor qué no las otras: el render no se queda sin pista; previous() no descarga nada. B ya se sacó del histórico, así que no se vuelve a ella. Y la solución no lanza TrackError(\"No previous track\"): simplemente retorna.",
+      "c": [
+        "e1r 83-87 84-87",
+        "e1r 189-198 191-192"
+      ],
       "ex": 1
     },
     {
@@ -133,6 +171,9 @@
         "Por estilo; el comportamiento sería idéntico con el pop() al principio"
       ],
       "e": "get_track_info es una invocación remota que puede lanzar TrackError, por ejemplo si la pista ya no existe en el provider. Si el pop() se hiciera primero y esa consulta fallara, la pista actual desaparecería del histórico sin haber cambiado de pista. Con el pop() al final, el histórico solo cambia si todo lo anterior ha ido bien.\nPor qué no las otras: change_track recibe la pista como argumento y no lee history[-1]. pop() es una operación de lista y no tiene nada que ver con el cerrojo. Y no es cuestión de estilo: el comportamiento ante errores cambia.\nEs el mismo patrón de todo el proyecto: primero validar y después modificar el estado.",
+      "c": [
+        "e1r 189-198 196-198"
+      ],
       "ex": 1
     },
     {
@@ -144,6 +185,10 @@
         "Vuelve a A, porque el bind descarta solo la última pista cargada del histórico"
       ],
       "e": "Al cambiar de provider, las pistas del histórico ya no tienen sentido, porque pertenecen al catálogo anterior. Por eso bind_media_provider() y unbind_media_provider() hacen history.clear(). Tras el nuevo bind solo se carga C, el histórico es [C] y previous() ve menos de dos entradas: retorna sin hacer nada.\nPor qué no las otras: B se borró con el bind, así que no hay vuelta atrás posible. No se lanza BadReference, porque el histórico ya está vacío y no se consulta B. Y el bind no descarta solo la última pista: vacía el histórico entero.",
+      "c": [
+        "e1r 55-58 57",
+        "e1r 189-198 191-192"
+      ],
       "ex": 1
     },
     {
@@ -155,6 +200,11 @@
         "Funcionaría, pero on_track_end podría ejecutarse a la vez que load_track"
       ],
       "e": "Las operaciones del render se llaman unas a otras con el cerrojo tomado: load_track → change_track → stop(), y stop() vuelve a hacer with self.lock. Un RLock es reentrante: el mismo hilo que ya lo tiene puede volver a adquirirlo. Con un Lock normal, el hilo esperaría a soltar un cerrojo que él mismo tiene, y se quedaría bloqueado para siempre.\nPor qué no las otras: el problema no depende de que haya varios hilos; basta uno que entre dos veces. GstPlayer no comprueba cerrojos ni lanza RuntimeError. Y no \"funcionaría\": el bloqueo ocurre en el propio load_track.",
+      "c": [
+        "e1r 31-38 38",
+        "e1r 73-87 76,85",
+        "e1r 169-178 170"
+      ],
       "ex": 1
     },
     {
@@ -166,6 +216,10 @@
         "No hace falta: con un único hilo de despacho la solución solo lo usa para el futuro ejercicio 4"
       ],
       "e": "Aunque Ice despache las invocaciones con un único hilo, hay otro hilo en juego. El GstPlayer, al recibir el comando EXHAUSTED, lanza threading.Thread(target=self.on_track_exhausted).start(). Ese hilo modifica state y current_track al mismo tiempo que el hilo de Ice puede estar ejecutando play() o load_track(). El cerrojo protege ese acceso concurrente.\nPor qué no las otras: Server.Size=1 sí limita el despacho a un hilo, aunque haya varias conexiones. Ice no reintenta invocaciones en otro hilo del servidor. Y el cerrojo no está pensado para el ejercicio 4: ya hace falta en el 1 por el hilo del player.",
+      "c": [
+        "e1r 31-38 37-38",
+        "e1r 202-217 203-206"
+      ],
       "ex": 1
     },
     {
@@ -177,6 +231,10 @@
         "Que la repetición se ejecute más de una vez cuando el usuario pulsa play() dos veces"
       ],
       "e": "Cada start_playback incrementa self.generation y deja fijado ese número en el callback con partial. Cuando una reproducción termina, on_track_end(generation) compara el número recibido con el actual. Si no coincide, o si state no es PLAYING, retorna. Así el aviso de fin de una reproducción ya abandonada (por stop, load_track o un play nuevo) no repite ni cambia la pista actual.\nPor qué no las otras: compartir flujo depende de la identidad en el provider, no de la generación. El cierre del flujo lo decide get_chunk, no el render. Y un segundo play() con la pista sonando lanza PlayerError; no tiene que ver con repeticiones duplicadas.",
+      "c": [
+        "e1r 110-124 118-120",
+        "e1r 202-206 205-206"
+      ],
       "ex": 1
     },
     {
@@ -188,6 +246,10 @@
         "Porque current.id es la del control"
       ],
       "e": "current (Ice.Current) solo existe durante el despacho de una invocación de Ice. on_track_end se ejecuta en el hilo del player cuando la pista termina, fuera de cualquier invocación remota, así que no hay current que usar. Por eso start_playback guarda la identidad con la que se abrió el flujo en self.render_id, y la repetición la reutiliza para abrir el flujo de nuevo.\nPor qué no las otras: current.id es la identidad del sirviente invocado (el render), no la del control. render_id no es la identidad del provider. Y el problema no es que current.id cambie, sino que fuera de una invocación no existe.",
+      "c": [
+        "e1r 202-214 208-210",
+        "e1r 117-120 117"
+      ],
       "ex": 1
     },
     {
@@ -199,6 +261,10 @@
         "El player ignora el PLAY, porque llega desde un appsrc antiguo"
       ],
       "e": "Con la llamada directa, on_track_exhausted se ejecuta en el propio hilo del player. Si la repetición está activa, start_playback encola un comando PLAY y espera su Future en confirm_play_starts. Pero el hilo que debería procesar ese comando es el mismo que está esperando, así que nunca lo atiende. wait_result vence a los 2 s (TIMEOUT_SECS) y devuelve False. start_playback lanza PlayerError, y en el registro aparece \"Repeat failed\".\nPor qué no las otras: no funciona igual, porque el comando no se procesa nunca. No hay bucle infinito: hay una espera con plazo que vence. Y el PLAY no se ignora por venir de un appsrc antiguo; lo que pasa es que nadie lo atiende.\nPor eso el GstPlayer lanza el callback en un hilo aparte.",
+      "c": [
+        "gp 85-95 93-94",
+        "gp 105-111 107-109"
+      ],
       "ex": 1
     },
     {
@@ -210,6 +276,10 @@
         "b'' se trata como error (ABORTED) y None como fin normal de la pista"
       ],
       "e": "GstPlayer distingue dos finales en on_need_data. None significa que no se pudo leer (por ejemplo, el provider lanzó una excepción): termina con end_stream(ABORTED) y no se avisa a nadie. Un bloque vacío (b'') es el fin normal de la pista: termina con end_stream(EXHAUSTED). En el dispatch solo EXHAUSTED lanza el hilo de on_track_exhausted, que es donde el render decide repetir o pasar a la siguiente.\nPor qué no las otras: None no termina en EXHAUSTED; es justo el otro caso. No hay reintento del mismo bloque. Y la relación no es la inversa: b'' es el fin normal y None el error.",
+      "c": [
+        "gp 147-159 152-159",
+        "gp 88-95 93-94"
+      ],
       "ex": 1
     },
     {
@@ -221,6 +291,11 @@
         "Repite la pista si la repetición está activa, igual que al terminar"
       ],
       "e": "read_chunk captura la StreamError y devuelve None. El player termina con ABORTED, que destruye el pipeline pero no invoca on_track_end. Como nadie actualiza state, el render sigue diciendo PLAYING aunque no suene nada.\nPor qué no las otras: pasar a STOPPED requeriría que se llamara a stop() o a on_track_end, y no ocurre. No pasa a PAUSED: el pipeline se destruye, no se pausa. Y la repetición solo se dispara con EXHAUSTED (fin normal), no con ABORTED.\nEs un detalle fino de la implementación que puede preguntarse como variación.",
+      "c": [
+        "e1r 159-167 164-165",
+        "gp 147-159 152-155",
+        "gp 88-95 93-94"
+      ],
       "ex": 1
     },
     {
@@ -232,6 +307,9 @@
         "Conserva la pista, pero desvincula el provider para liberar el flujo"
       ],
       "e": "stop() hace tres cosas. Si hay provider y un flujo abierto, llama a close_stream en el provider. Fija state = STOPPED. Y para el player, que destruye el pipeline. La pista no se descarga: current_track se mantiene, y un play() posterior la empieza desde el principio.\nPor qué no las otras: stop() no pone current_track a None ni vacía el histórico; eso solo lo hace el bind o el unbind. El flujo se cierra explícitamente, porque el provider no detecta la inactividad. Y stop() no desvincula el provider.",
+      "c": [
+        "e1r 169-178 171-174"
+      ],
       "ex": 1
     },
     {
@@ -243,6 +321,10 @@
         "play() lanza PlayerError, porque con la repetición hay que usar previous()"
       ],
       "e": "stop() no toca self.repeat, así que la repetición sigue activa. El play() en STOPPED llama a start_playback y la pista empieza desde 0, porque stop() destruyó el pipeline y no se guarda la posición. Al terminar, on_track_end ve repeat = True y vuelve a empezarla.\nPor qué no las otras: stop() no desactiva la repetición; solo set_repeat(False) lo hace. No se continúa desde la posición anterior, porque no queda pipeline. Y play() en STOPPED es el caso normal, no un error.",
+      "c": [
+        "e1r 169-178 171-174",
+        "e1r 186-187 187"
+      ],
       "ex": 1
     },
     {
@@ -254,6 +336,10 @@
         "Porque devuelve void, y Ice solo reintenta operaciones que devuelven un valor"
       ],
       "e": "idempotent significa que ejecutar la operación varias veces deja el mismo resultado que una sola, y por eso Ice puede reintentarla automáticamente si falla la conexión. pause() o set_repeat(True) dan igual una vez que dos. previous() no: cada ejecución retrocede una pista más. Un reintento automático haría que el usuario retrocediera dos.\nPor qué no las otras: una operación idempotent puede declarar excepciones, como pause(). Que modifique el provider no es lo que decide; lo decisivo es si repetirla cambia el resultado. Y Ice reintenta operaciones idempotent aunque devuelvan void.",
+      "c": [
+        "e1s 65-74 70,72-73",
+        "e1r 189-198 195-198"
+      ],
       "ex": 1
     },
     {
@@ -265,6 +351,9 @@
         "ObjectNotExistException"
       ],
       "e": "El bind del render base guarda el proxy y, al usarlo (por ejemplo con ice_ping o una llamada), Python lanza AttributeError porque None no tiene métodos. Esa excepción no es de Ice y no está declarada, así que el cliente recibe UnknownException con el texto del error. Por eso la solución del ejercicio 1 añade: if media_provider is None: raise BadReference(reason=\"Null MediaProvider\").\nPor qué no las otras: BadReference(\"Null MediaProvider\") es lo que hace la solución, no el código base. No queda vinculado a None en silencio: el fallo ocurre en el propio bind. Y ObjectNotExist significaría que el render no existe, y sí existe.",
+      "c": [
+        "r0 39-47 40-43"
+      ],
       "ex": 1
     },
     {
@@ -276,6 +365,9 @@
         "UnknownUserException"
       ],
       "e": "play() declara en el Slice BadReference, IOError, PlayerError, StreamError y TrackError, pero no BadIdentity. Si el sirviente dejara salir BadIdentity, el cliente recibiría UnknownUserException. Para evitarlo, start_playback captura la excepción de open_stream, la registra y la traduce a StreamError(\"Stream setup failed\"), que sí está declarada.\nPor qué no las otras: Ice no deja pasar excepciones de usuario no declaradas; las convierte en UnknownUserException. PlayerError(\"Failed to confirm playback\") es para cuando el player no confirma el arranque, no para un fallo al abrir el flujo. Y UnknownUserException es justo lo que se evita con la traducción.",
+      "c": [
+        "e1r 110-115 113-115"
+      ],
       "ex": 1
     },
     {
@@ -287,6 +379,11 @@
         "2 s; si no llega, el render pasa a PAUSED para que el siguiente play() lo reintente"
       ],
       "e": "wait_result hace future.result(self.TIMEOUT_SECS), con TIMEOUT_SECS = 2. Si el Future no se resuelve a tiempo, el FutureTimeoutError se convierte en False. Al recibir False, start_playback lanza PlayerError y no llega a fijar state = PLAYING.\nPor qué no las otras: sí hay límite, de 2 s; esperar sin límite podría colgar la invocación. No son 5 s ni se reintenta open_stream. Y el render no pasa a PAUSED: la excepción sale antes de cambiar el estado.",
+      "c": [
+        "gp 40-42 42",
+        "gp 105-111 107-109",
+        "e1r 117-124 121-122"
+      ],
       "ex": 1
     },
     {
@@ -298,6 +395,10 @@
         "Se carga con created_at como texto, porque el campo es opcional"
       ],
       "e": "read_playlist convierte created_at con datetime.strptime(..., '%d-%m-%Y'), que espera día-mes-año. \"2011-05-25\" tiene otro formato y strptime lanza ValueError. load_playlists envuelve cada fichero en un try que captura (OSError, ValueError, KeyError, TypeError): registra un aviso, descarta ese fichero y sigue con los demás.\nPor qué no las otras: la excepción no llega a main(), porque se captura fichero a fichero. No hay sustitución por epoch ni por texto: created_at es obligatorio y una fecha mal escrita invalida la playlist.",
+      "c": [
+        "e2p 100-105 104",
+        "e2p 88-96 91-94"
+      ],
       "ex": 2
     },
     {
@@ -309,6 +410,10 @@
         "PlaylistError(id, \"Playlist not found\"), porque una playlist sin pistas no se registra"
       ],
       "e": "read_playlist filtra las pistas: track_ids = [tid for tid in data['track_ids'] if tid in self.tracks]. Si ninguna existe en ese provider, la playlist se registra pero vacía; get_playlist la devuelve. load_playlist comprueba que no esté vacía y lanza PlaylistError(id, \"Empty playlist\") antes de tocar el reproductor.\nPor qué no las otras: no se llega a intentar cargar una pista, porque la comprobación de vacía va antes. Tampoco se carga una playlist sin pistas. Y \"Playlist not found\" no es el caso: la playlist sí está registrada.",
+      "c": [
+        "e2p 100-108 107-108",
+        "e2r 96-102 99-100"
+      ],
       "ex": 2
     },
     {
@@ -320,6 +425,9 @@
         "Al primero le pone description = None y el segundo se carga sin pistas"
       ],
       "e": "read_playlist trata las claves de dos maneras. name, description y owner son opcionales y se leen con data.get(..., ''), así que si faltan quedan vacías. id, created_at y track_ids son obligatorias y se leen con data['...']; si falta alguna se lanza KeyError, que load_playlists captura para descartar ese fichero.\nPor qué no las otras: no todas son obligatorias, porque description tiene valor por defecto. track_ids no tiene valor por defecto ([]): su ausencia descarta la playlist. Y description vale '', no None.",
+      "c": [
+        "e2p 100-116 108,113"
+      ],
       "ex": 2
     },
     {
@@ -331,6 +439,9 @@
         "Se buscan los .playlist en el directorio de contenido (media)"
       ],
       "e": "Lo primero que hace load_playlists() es comprobar self.playlists_dir.is_dir(). Si el directorio no existe, deja un aviso en el registro y retorna con el diccionario de playlists vacío. El provider arranca y sirve pistas normalmente; solo que no tiene playlists.\nPor qué no las otras: no hay FileNotFoundError, porque se comprueba antes de listar. No se crea el directorio ni hay una playlist por defecto. Y no se buscan los .playlist en el directorio de media: cada cosa tiene su propiedad.",
+      "c": [
+        "e2p 83-86 84-86"
+      ],
       "ex": 2
     },
     {
@@ -342,6 +453,9 @@
         "Una mezcla de las pistas de ambas, porque el diccionario las acumula"
       ],
       "e": "load_playlists recorre sorted(glob('*.playlist')), así que lee a.playlist y luego b.playlist. Cada una se guarda con self.playlists[playlist.id] = playlist. Como las dos tienen id \"mix\", la segunda sobrescribe a la primera en el diccionario. get_playlist('mix') devuelve la de b.playlist.\nPor qué no las otras: no gana la primera; en un diccionario la última asignación es la que queda. No hay error por duplicado. Y un diccionario no mezcla valores: sustituye.",
+      "c": [
+        "e2p 88-96 88,96"
+      ],
       "ex": 2
     },
     {
@@ -353,6 +467,10 @@
         "next() repite t3; previous() va a t2"
       ],
       "e": "next_index() devuelve index + 1 si hay siguiente; si no, y la repetición está activa, vuelve a 0. Desde t3 (la última), next() va a t1. previous() retorna sin hacer nada si index == 0, y la repetición no cambia eso: la vuelta circular solo existe hacia delante.\nPor qué no las otras: next() sí hace algo con repetición en la última pista. previous() no salta a t3, porque la repetición no afecta a previous(). Y next() no repite la pista actual; va a la primera.",
+      "c": [
+        "e2r 174-182 178-181",
+        "e2r 192-197 194-195"
+      ],
       "ex": 2
     },
     {
@@ -364,6 +482,10 @@
         "Lanza PlaylistError"
       ],
       "e": "En el ejercicio 2, load_track() carga una pista suelta y hace self.playlist = None: deja de haber playlist. next_index() devuelve None si no hay playlist, así que next() no hace nada.\nPor qué no las otras: next() no recuerda la playlist anterior, porque se ha descartado. Que index no cambie da igual, porque sin playlist no se usa. Y no se lanza PlaylistError: no hay siguiente y se retorna en silencio.",
+      "c": [
+        "e2r 75-86 86",
+        "e2r 174-182 176-177"
+      ],
       "ex": 2
     },
     {
@@ -375,6 +497,10 @@
         "Carga la primera pista del catálogo del provider"
       ],
       "e": "En el ejercicio 2, la repetición se aplica a la playlist, no a una pista suelta. on_track_end calcula index = self.next_index(), y sin playlist devuelve None. Entonces registra \"Track finished\" y retorna: el render se para.\nPor qué no las otras: repetir una sola pista era el comportamiento del ejercicio 1, que el 2 sustituye. No se lanza PlaylistError, porque no hay siguiente y se termina sin más. Y no se carga nada del catálogo del provider.",
+      "c": [
+        "e2r 202-210 207-210",
+        "e2r 174-182 176-177"
+      ],
       "ex": 2
     },
     {
@@ -386,6 +512,9 @@
         "Que el cerrojo se libere durante la invocación remota al provider"
       ],
       "e": "goto() valida primero todo lo que puede fallar: get_track_info es una llamada remota que puede lanzar TrackError. Si falla, la excepción sale antes de entrar en keep_playing_state, y el reproductor no se para ni cambia de pista. Dentro de keep_playing_state solo se asignan current_track, playlist e index, que no fallan.\nPor qué no las otras: no hay precarga de la pista; solo se consultan sus datos. La duración no es lo que importa del orden. Y el cerrojo no se libera durante la llamada remota.\nEs el patrón que se repite en todo el proyecto: validar primero y tocar el estado después.",
+      "c": [
+        "e2r 119-126 121-122"
+      ],
       "ex": 2
     },
     {
@@ -397,6 +526,9 @@
         "Se pierde la excepción, porque el finally la sustituye por la de play()"
       ],
       "e": "keep_playing_state es un context manager: si sonaba algo, para la reproducción, ejecuta el bloque y en el finally vuelve a llamar a play(). El finally se ejecuta siempre, también con excepción. Como current_track no ha cambiado, play() reabre el flujo de la misma pista desde el principio. Después la excepción original se propaga al cliente.\nPor qué no las otras: el finally sí se ejecuta con excepciones; para eso existe. No se reanuda en el punto exacto, porque stop() destruyó el pipeline. Y si play() no falla, no sustituye a la excepción original: esta se propaga.",
+      "c": [
+        "e2r 108-117 113-117"
+      ],
       "ex": 2
     },
     {
@@ -408,6 +540,9 @@
         "La cadena \"01-01-1970\", porque Playlist.created_at es string"
       ],
       "e": "strptime da una fecha sin zona horaria. Con .replace(tzinfo=timezone.utc) se marca explícitamente como UTC, y timestamp() devuelve los segundos desde epoch, que es 01-01-1970 00:00 UTC. Por eso el resultado es 0 en cualquier máquina.\nPor qué no las otras: el valor está en segundos, no en días. Al fijar UTC, el resultado no depende de la zona horaria local; sin el replace sí dependería. Y en el Slice created_at es long, no string.",
+      "c": [
+        "e2p 100-105 104-105"
+      ],
       "ex": 2
     },
     {
@@ -419,6 +554,10 @@
         "Pasa a la siguiente"
       ],
       "e": "ensure_player_stopped() comprueba self.player.is_playing(), que es True mientras exista el pipeline. Si ya suena una pista, play() lanza PlayerError(\"Already playing\"). En el Slice v2 play() no es idempotent: un play repetido se considera un error.\nPor qué no las otras: no reinicia la pista; para eso habría que hacer stop() y play(). No es idempotent, así que no se ignora en silencio. Y no pasa a la siguiente pista: eso es next().",
+      "c": [
+        "e2r 128-138 136-137",
+        "e2r 38-40 39-40"
+      ],
       "ex": 2
     },
     {
@@ -430,6 +569,9 @@
         "Sigue sonando, pero la playlist anterior queda descartada"
       ],
       "e": "load_playlist valida primero: get_playlist(\"no-existe\") lanza PlaylistError porque no está, y además se comprueba si está vacía. Todo eso ocurre antes de llamar a goto() y de entrar en keep_playing_state. La excepción sale sin haber tocado el reproductor ni la playlist cargada, y la pista sigue sonando.\nPor qué no las otras: keep_playing_state no se ha ejecutado, porque se llega después de validar. Por eso tampoco se para ni se reinicia la pista. Y la playlist anterior no se descarta.",
+      "c": [
+        "e2r 93-102 97-98"
+      ],
       "ex": 2
     },
     {
@@ -441,6 +583,10 @@
         "Lanza PlaylistError, que se registra en el hilo del player"
       ],
       "e": "Al terminar la última pista sin repetición, next_index() devuelve None porque no hay siguiente. on_track_end registra el fin y retorna. No se modifica current_track, playlist ni index: la última pista sigue siendo la actual, ahora parada.\nPor qué no las otras: volver a la primera solo ocurre con repetición. La playlist no se descarta; un previous() seguiría funcionando. Y no hay PlaylistError, porque llegar al final es un caso normal.",
+      "c": [
+        "e2r 202-210 207-210",
+        "e2r 174-182 178,180,182"
+      ],
       "ex": 2
     },
     {
@@ -452,6 +598,9 @@
         "El provider no arranca: el JSON no cumple el formato"
       ],
       "e": "read_playlist convierte id, name, description y owner con str(...). Un id numérico 7 pasa a ser la cadena \"7\", y get_playlist('7') la encuentra.\nPor qué no las otras: str() no lanza TypeError con un número, así que no se descarta. Tampoco se guarda como entero, porque se convierte al leer. Y el JSON es válido: un número es un valor JSON correcto, y el provider arranca.",
+      "c": [
+        "e2p 110-116 111"
+      ],
       "ex": 2
     },
     {
@@ -463,6 +612,9 @@
         "Deja state en PAUSED para que play() empiece desde 0"
       ],
       "e": "change_track() guarda el estado previo y solo llama a stop() si saved_state != STOPPED: si ya estaba parado, no hay flujo ni pipeline que cerrar. Después cambia current_track. Solo un estado PLAYING arranca la nueva pista con start_playback, y solo PAUSED vuelve a poner PAUSED. Con STOPPED no se hace nada más.\nPor qué no las otras: no se llama a stop() en STOPPED, porque la condición lo excluye. Cargar no implica reproducir; solo se reproduce si ya se estaba reproduciendo. Y no se pone PAUSED, porque se conserva STOPPED.",
+      "c": [
+        "e1r 96-108 98-102"
+      ],
       "ex": 1
     },
     {
@@ -474,6 +626,10 @@
         "Para dar tiempo al GstPlayer a vaciar su cola antes de cada invocación"
       ],
       "e": "shutdown_on_interrupt instala manejadores de SIGINT/SIGTERM con signal.signal en el hilo principal. Python solo ejecuta esos manejadores cuando el hilo principal está ejecutando código de Python. Si estuviera bloqueado en una llamada nativa como waitForShutdown(), Ctrl+C no se atendería. Con sleep(0.5) en bucle, el hilo vuelve a Python cada medio segundo y la señal se procesa.\nPor qué no las otras: waitForShutdown() sí existe en Python. Las invocaciones no se atienden en el hilo principal, sino en el pool del adaptador. Y el GstPlayer no tiene relación con este bucle.",
+      "c": [
+        "p0 129-135 130-135",
+        "p0 152-157 154-155"
+      ],
       "ex": 1
     },
     {
@@ -485,6 +641,10 @@
         "Una clase normal de Python; hay que envolverla en Ice.UnknownUserException para enviarla"
       ],
       "e": "Cada excepción Slice se genera como una clase de Python que hereda de Ice.UserException, a través de su jerarquía (TrackError → Error → UserException). En el sirviente se eleva con un raise normal, pasando los miembros en el orden del Slice: Spotifice.TrackError(track_id, \"Track not found\"). Ice la serializa y el cliente la recibe del mismo tipo, siempre que la operación la declare.\nPor qué no las otras: no es un código que se devuelve con return. Las excepciones Slice son UserException, no LocalException, y no existe current.adapter.raise_. Tampoco hay que envolverla: es una clase de Ice lista para lanzar.",
+      "c": [
+        "s0 13-23 13-16,23",
+        "p0 56-60 59-60"
+      ],
       "ex": 1
     },
     {
@@ -496,6 +656,10 @@
         "No existe el atributo: acceder a e.item lanza AttributeError"
       ],
       "e": "item está declarado como optional(1). En el mapping de Python, un miembro opcional no dado vale Ice.Unset, que se distingue de cualquier valor real. Viaja así y en el cliente e.item es Ice.Unset. Por eso, al construirla sin item, hay que usar el nombre: TrackError(reason=...), ya que el orden posicional es (item, reason).\nPor qué no las otras: Ice no lo convierte en None. La cadena vacía sería un valor dado, no la ausencia. Y el atributo existe siempre; lo que cambia es su valor.",
+      "c": [
+        "s0 13-16 14",
+        "e1r 126-131 130-131"
+      ],
       "ex": 1
     },
     {
@@ -507,6 +671,10 @@
         "Solo se captura si el control también declara la excepción"
       ],
       "e": "En el Slice, PlayerError extends Error, y esa herencia se conserva en las clases de Python generadas. Un except Spotifice.Error captura cualquier excepción derivada: IOError, TrackError, PlayerError... Aquí captura PlayerError.\nPor qué no las otras: no hace falta nombrar la clase exacta, porque funciona como cualquier herencia en Python. No llega como UnknownUserException, porque play() declara PlayerError y llega con su tipo. Y el cliente no declara excepciones; las declara la operación en el Slice.",
+      "c": [
+        "s0 13-23 13,21",
+        "e1r 133-135 134-135"
+      ],
       "ex": 1
     },
     {
@@ -518,6 +686,9 @@
         "Nada: Ice descarta la excepción y la operación devuelve None"
       ],
       "e": "Ice solo transmite con su tipo las excepciones de usuario declaradas en el throws de la operación. Si el sirviente eleva otra, el cliente no tiene por qué conocerla, y Ice la sustituye por Ice.UnknownUserException. Por eso start_playback traduce BadIdentity, que play() no declara, a StreamError.\nPor qué no las otras: no se transmite cualquier excepción de usuario. Ice no la convierte en la primera declarada. Y no se descarta: el cliente recibe una excepción.",
+      "c": [
+        "e2s 18-29 24,28"
+      ],
       "ex": 1
     },
     {
@@ -529,6 +700,9 @@
         "Ice.ObjectNotExistException, porque el sirviente ha fallado"
       ],
       "e": "Una excepción de Python que no es de Ice (KeyError, AttributeError...) no tiene representación en el protocolo. Ice la captura en el despacho y envía Ice.UnknownException con el texto del error. Por eso get_track() del provider captura el KeyError y lo convierte en TrackError(track_id, \"Track not found\"), que es una excepción declarada.\nPor qué no las otras: Ice no serializa excepciones de Python. No la convierte por sí mismo en la excepción declarada; eso lo hace el código. Y ObjectNotExist significa que el objeto no existe, no que haya fallado.",
+      "c": [
+        "p0 56-60 57-60"
+      ],
       "ex": 1
     },
     {
@@ -540,6 +714,9 @@
         "Ice.TimeoutException en el propio control, ya que su invocación también vence el plazo"
       ],
       "e": "Las excepciones locales de Ice (ConnectTimeout, ConnectionRefused...) describen problemas del propio proceso que las sufre, y no se transmiten tal cual. Las únicas que viajan son ObjectNotExist, FacetNotExist y OperationNotExist. Si el sirviente deja escapar una ConnectTimeoutException, el cliente recibe Ice.UnknownLocalException.\nPor qué no las otras: no llega tal cual. No se traduce sola a BadReference; el código solo traduce ConnectionRefused. Y la invocación del control no vence: el render le responde, aunque sea con una excepción.",
+      "c": [
+        "e1r 46-58 50-53"
+      ],
       "ex": 1
     },
     {
@@ -551,6 +728,9 @@
         "Python rechaza el código con SyntaxError por la rama inalcanzable"
       ],
       "e": "Ice.Exception es la raíz común de UserException y LocalException, así que Spotifice.IOError y Spotifice.StreamError también son Ice.Exception. Python prueba las ramas except en orden y entra en la primera que coincide. Si Ice.Exception va primero, captura todo y las ramas específicas no se ejecutan nunca.\nPor qué no las otras: Python no busca la rama más específica; usa el orden escrito. Las excepciones de usuario sí heredan de Ice.Exception. Y una rama inalcanzable no es un SyntaxError: el código se acepta y simplemente nunca entra.",
+      "c": [
+        "e1r 159-167 162-167"
+      ],
       "ex": 1
     },
     {
@@ -562,6 +742,9 @@
         "Nunca: un proxy a un servidor apagado devuelve None"
       ],
       "e": "Crear un proxy con stringToProxy solo analiza la cadena y construye un objeto local; no abre ninguna conexión. Ice conecta de forma perezosa en la primera invocación remota, y es ahí, por ejemplo en ice_ping, donde aparece ConnectionRefusedException si nadie escucha en el puerto. Por eso get_proxy del control reintenta el ice_ping.\nPor qué no las otras: stringToProxy no comprueba si la dirección responde. El communicator no lee endpoints de proxies al crearse. Y un proxy nunca se convierte en None por estar apagado el servidor: el error sale al invocar.",
+      "c": [
+        "c0 12-26 13,16-20"
+      ],
       "ex": 1
     },
     {
@@ -573,6 +756,9 @@
         "Ninguno: tras ice_timeout el proxy pasa a ser oneway"
       ],
       "e": "Los proxies de Ice son inmutables. ice_timeout(500) no cambia media_provider: devuelve un proxy nuevo con ese plazo. Como aquí el resultado no se guarda, el ping se hace con el proxy original y el plazo por defecto. Lo correcto es lo que hace el render: proxy = media_provider.ice_timeout(500) y usar ese proxy.\nPor qué no las otras: no configura el proxy en el sitio, ni siquiera para un solo ping. Y ice_timeout no tiene nada que ver con oneway; para eso está ice_oneway().",
+      "c": [
+        "e1r 46-58 50-51"
+      ],
       "ex": 1
     },
     {
@@ -584,6 +770,9 @@
         "Ninguna diferencia: los dos hacen una invocación remota ice_isA al objeto"
       ],
       "e": "checkedCast hace una invocación remota, ice_isA, para preguntar al objeto si es del tipo pedido. Si el objeto es un MediaRender, la respuesta es False y checkedCast devuelve None. uncheckedCast es una operación local: no pregunta nada y devuelve un proxy del tipo pedido aunque sea incorrecto. El error aparecerá después, al invocar una operación que el objeto no tiene.\nPor qué no las otras: uncheckedCast no devuelve None, porque no comprueba. checkedCast no lanza TypeError ante un tipo distinto; devuelve None. Y solo checkedCast hace la invocación remota.",
+      "c": [
+        "c0 12-26 22-24"
+      ],
       "ex": 1
     },
     {
@@ -595,6 +784,11 @@
         "Spotifice.BadReference elevada por el render"
       ],
       "e": "El proxy apunta a un objeto que existe (el render), pero el render no implementa get_all_tracks. El servidor responde con OperationNotExistException, una de las pocas excepciones locales que sí se transmiten al cliente (junto con ObjectNotExist y FacetNotExist).\nPor qué no las otras: ObjectNotExist sería si no hubiera ningún sirviente con esa identidad, y sí lo hay. No se devuelve una lista vacía, porque la operación no se ejecuta. Y el render no eleva BadReference: ni siquiera llega a despacharse ninguna operación suya.",
+      "c": [
+        "c0 12-26 22-24",
+        "s0 25-28 26",
+        "s0 56-56 56"
+      ],
       "ex": 1
     },
     {
@@ -606,6 +800,9 @@
         "True solo si la faceta MusicLibrary está registrada en el adaptador"
       ],
       "e": "ice_isA pregunta si el objeto es de un tipo dado o deriva de él. En el Slice v1, MediaProvider extends MusicLibrary, StreamManager, así que un MediaProvider también es un MusicLibrary y la respuesta es True. ice_id(), en cambio, devuelve solo el tipo más derivado: ::Spotifice::MediaProvider.\nPor qué no las otras: ice_isA acepta cualquier tipo de la jerarquía, no solo el más derivado. MusicLibrary es una interfaz Slice válida, no hace falta que sea un objeto aparte. Y las facetas no intervienen: la herencia de interfaces no usa facetas.",
+      "c": [
+        "e1s 25-38 25,38"
+      ],
       "ex": 1
     },
     {
@@ -617,6 +814,10 @@
         "OperationNotExistException, porque ice_ping no está en el Slice"
       ],
       "e": "En 10001 sí hay un adaptador escuchando, así que la conexión se establece. El adaptador busca un sirviente con identidad mediaRender9, no lo encuentra (el suyo es mediaRender0) y responde ObjectNotExistException.\nPor qué no las otras: ConnectionRefused significa que nadie escucha en el puerto, y aquí sí escuchan. ice_ping sí comprueba la identidad: se envía al objeto concreto. Y ice_ping está en todo objeto Ice, aunque no aparezca en el Slice, así que no da OperationNotExist.",
+      "c": [
+        "e1r 234-242 235-239",
+        "e1cc 1-2 2"
+      ],
       "ex": 1
     },
     {
@@ -628,6 +829,9 @@
         "En ninguna: sin -h el adaptador no se puede activar"
       ],
       "e": "En los endpoints de un adaptador, no poner -h significa escuchar en todas las interfaces de la máquina. Los proxies que crea el adaptador publican esas direcciones. Para fijar la dirección publicada, por ejemplo en despliegues con varias máquinas, se usa -h o Ice.Default.Host.\nPor qué no las otras: no se limita a 127.0.0.1 ni a la primera interfaz. Y el adaptador se activa sin problema; el -h es opcional.\nNo hay que confundirlo con un proxy, donde la falta de -h significa la máquina local.",
+      "c": [
+        "e1pc 1-3 1"
+      ],
       "ex": 1
     },
     {
@@ -639,6 +843,10 @@
         "Lanza TrackError(\"No track loaded\")"
       ],
       "e": "El enunciado fija el estado inicial: el render arranca en STOPPED, sin pista cargada y con la repetición desactivada. get_status() devuelve ese estado con current_track nulo e is_repeating = False. get_status() solo lee el estado y no lanza excepciones por no haber pista.\nPor qué no las otras: el render no carga ninguna pista por su cuenta, ni siquiera tiene provider al arrancar. PAUSED nunca es el estado inicial. Y TrackError es para operaciones que necesitan pista (play), no para consultar el estado.",
+      "c": [
+        "e1r 26-36 29,32-33",
+        "e1r 180-184 181-184"
+      ],
       "ex": 1
     },
     {
@@ -650,6 +858,10 @@
         "No puede: get_status lanza TrackError sin pista"
       ],
       "e": "En spotifice_v1.ice, TrackInfo y PlaybackStatus están declaradas como class, no como struct. Una referencia a una clase Slice puede ser nula, igual que un objeto en Python. Sin pista cargada, current_track viaja como nulo y en Python llega como None.\nPor qué no las otras: los miembros de una clase no son opcionales salvo que se marquen con optional; lo que admite nulo es la referencia a la clase. Un struct no puede ser nulo, e Ice no convierte structs en None. Y get_status no lanza TrackError sin pista.",
+      "c": [
+        "e1s 5-8 5",
+        "e1s 47-52 50"
+      ],
       "ex": 1
     },
     {
@@ -661,6 +873,10 @@
         "Reinicia el histórico de pistas"
       ],
       "e": "El Cuadro 1 del enunciado indica que stop() en STOPPED no hace nada. En el Slice stop() es idempotent: repetirla debe dejar el mismo resultado. La solución vuelve a fijar STOPPED y para un player que ya estaba parado, sin efectos visibles y sin excepción.\nPor qué no las otras: no existe un PlayerError(\"Already stopped\"). stop() nunca descarga la pista; current_track se conserva. Y el histórico solo se vacía con bind o unbind.",
+      "c": [
+        "e1r 169-178 174-176",
+        "gp 85-87 85-87"
+      ],
       "ex": 1
     },
     {
@@ -672,6 +888,9 @@
         "No suena: play() en PAUSED lanza PlayerError"
       ],
       "e": "pause() deja el pipeline en pausa sin destruirlo, así que is_playing() sigue siendo True. En play(), el caso «PAUSED con pipeline» llama a player.resume() y pasa a PLAYING sin abrir un flujo nuevo. La pista continúa justo donde se pausó.\nPor qué no las otras: play() solo abre un flujo nuevo cuando no hay pipeline, es decir, en STOPPED o tras un cambio de pista. La repetición no interviene en la reanudación. Y play() en PAUSED es precisamente la forma de reanudar, no un error.",
+      "c": [
+        "e1r 133-145 137-142"
+      ],
       "ex": 1
     },
     {
@@ -683,6 +902,10 @@
         "PAUSED con t2"
       ],
       "e": "Recorre el Listado 2. play() deja PLAYING con t1. load_track(t2) conserva el estado: PLAYING con t2. pause() deja PAUSED. previous() es un cambio de pista y, como cualquier cambio, conserva el estado: queda PAUSED con la pista anterior, t1. Es lo que indica el comentario del Listado 2.\nPor qué no las otras: no vuelve a PLAYING, porque el estado era PAUSED. No pasa a STOPPED, porque los cambios de pista no detienen. Y la pista ya no es t2, porque previous() ha retrocedido.",
+      "c": [
+        "e1t 186-194 188-191",
+        "e1r 96-108 106-108"
+      ],
       "ex": 1
     },
     {
@@ -694,6 +917,10 @@
         "No suena: hace falta stop() antes de play()"
       ],
       "e": "Al hacer previous() en PAUSED, change_track para el player (stop() destruye el pipeline) y vuelve a fijar state = PAUSED, pero sin pipeline. En play(), is_playing() es False, así que no hay nada que reanudar y se llama a start_playback: track1 empieza desde el principio.\nPor qué no las otras: la pausa de track2 se perdió al cambiar de pista. El render no guarda la posición de cada pista. Y play() en PAUSED es válido; no hace falta stop().",
+      "c": [
+        "e1r 96-108 106-108",
+        "e1r 133-145 137,144-145"
+      ],
       "ex": 1
     },
     {
@@ -705,6 +932,10 @@
         "Ninguna: el segundo previous() no hace nada y queda C"
       ],
       "e": "Sigue el histórico paso a paso. [A, B]; previous() → A, con [A] (B se descarta). load_track(C) → [A, C]. previous() → A, con [A]. La pista abandonada se elimina siempre, así que nunca se vuelve a ella con previous().\nPor qué no las otras: B se descartó en el primer previous(). C se descartó en el segundo. Y el segundo previous() sí hace algo, porque en ese momento el histórico tiene dos entradas, [A, C].",
+      "c": [
+        "e1t 171-172 172",
+        "e1r 189-198 195-198"
+      ],
       "ex": 1
     },
     {
@@ -716,6 +947,10 @@
         "Lanza TrackError en el segundo previous()"
       ],
       "e": "[A, B, C]; el primer previous() carga B y quita C: [A, B]. El segundo carga A y quita B: [A]. Cada previous() retrocede una pista más; no hay vuelta a la abandonada.\nPor qué no las otras: B sería la respuesta tras un solo previous(). C ya se abandonó. Y el segundo previous() no lanza TrackError, porque el histórico aún tiene dos entradas.",
+      "c": [
+        "e1t 162-163 163",
+        "e1r 189-198 195-198"
+      ],
       "ex": 1
     },
     {
@@ -727,6 +962,10 @@
         "Lanza PlayerError"
       ],
       "e": "Volver a cargar la pista actual (B) no la añade otra vez: el histórico sigue siendo [A, B]. previous() carga history[-2] = A y quita B.\nPor qué no las otras: B se queda atrás tras previous(). El histórico no se vacía; queda [A]. Y no hay PlayerError, porque previous() es válido con dos entradas.",
+      "c": [
+        "e1t 168-169 169",
+        "e1r 83-87 84-87"
+      ],
       "ex": 1
     },
     {
@@ -738,6 +977,9 @@
         "El fin de una pista sin repetición"
       ],
       "e": "Según el enunciado, el histórico se vacía al vincular o desvincular un provider (bind_media_provider y unbind_media_provider), porque las pistas del catálogo anterior dejan de tener sentido. Además cambia con load_track y previous. No cambia al reproducir, pausar, detener ni cuando una pista termina.\nPor qué no las otras: play(), stop() y el fin de una pista solo afectan al estado de reproducción. La pista actual sigue siendo la misma y el histórico no se toca.",
+      "c": [
+        "e1r 46-58 57"
+      ],
       "ex": 1
     },
     {
@@ -749,6 +991,10 @@
         "A empieza en pausa hasta que se invoque play(), porque previous() siempre deja el reproductor en PAUSED"
       ],
       "e": "previous() conserva el estado de reproducción. En PLAYING, change_track para B (stop) y llama a start_playback con A. Una reproducción nueva siempre empieza desde el principio, así que suena A desde 0 y el estado sigue en PLAYING.\nPor qué no las otras: no se para, porque el estado PLAYING se conserva. No sigue B: previous() cambia de pista en el momento. Y no deja PAUSED; eso solo ocurre si ya estaba en pausa.",
+      "c": [
+        "e1r 189-198 195-197",
+        "e1r 96-108 99-105"
+      ],
       "ex": 1
     },
     {
@@ -760,6 +1006,9 @@
         "Recibe StreamError y el render queda STOPPED"
       ],
       "e": "previous() llama primero a get_track_info(history[-2]). Si lanza TrackError, la excepción sale antes de change_track y del pop(): el reproductor no se toca, B sigue sonando y el histórico sigue siendo [A, B]. El enunciado lo exige: si previous() falla, el histórico no cambia.\nPor qué no las otras: el pop() va al final justamente para esto, no antes de consultar. previous() no salta pistas inexistentes buscando otra. Y el error es TrackError, no StreamError; el render no se para.",
+      "c": [
+        "e1r 189-198 196-198"
+      ],
       "ex": 1
     },
     {
@@ -771,6 +1020,9 @@
         "Se ignora el id y vuelve a empezar A"
       ],
       "e": "load_track pide get_track_info al provider antes de llamar a change_track. Con un id que no existe, el provider lanza TrackError, que se registra y se relanza al control. Como change_track no ha empezado, A sigue sonando y el histórico no cambia.\nPor qué no las otras: change_track no llega a ejecutarse, así que no se para nada. No se carga una pista vacía. Y no se ignora el id: el control recibe el error.\nEs otra vez el patrón de validar antes de modificar el estado.",
+      "c": [
+        "e1r 73-87 77-81"
+      ],
       "ex": 1
     },
     {
@@ -782,6 +1034,9 @@
         "Porque no pueden lanzar excepciones de usuario"
       ],
       "e": "Una operación es idempotent si ejecutarla varias veces deja el mismo resultado que una sola. get_status() solo lee. set_repeat(True) dos veces deja la repetición activada igual que una. Por eso se declaran idempotent, y Ice puede reintentarlas automáticamente si se pierde la conexión.\nPor qué no las otras: idempotent no significa oneway ni sin respuesta; get_status devuelve un valor. Y una operación idempotent puede declarar excepciones, como pause().",
+      "c": [
+        "e1s 65-74 71,73"
+      ],
       "ex": 1
     },
     {
@@ -793,6 +1048,9 @@
         "Pide al player que rebobine el pipeline al principio, sin pedir al provider un flujo nuevo"
       ],
       "e": "Al agotarse la pista, el provider ya cerró el flujo en get_chunk, así que no se puede rebobinar: hay que pedir uno nuevo. on_track_end está en el hilo del player, fuera de cualquier invocación, y no hay current. Por eso llama a start_playback(self.render_id), con la identidad guardada, y el estado sigue en PLAYING.\nPor qué no las otras: play(current) no es posible porque no hay current, y además play() comprobaría el estado. No pasa a STOPPED, porque la repetición está activa. Y el pipeline no se rebobina: se destruyó al terminar y el flujo remoto ya no existe.",
+      "c": [
+        "e1r 202-214 208-212"
+      ],
       "ex": 1
     },
     {
@@ -804,6 +1062,10 @@
         "PAUSED con A; play() la reanuda en el último bloque, así que vuelve a terminar enseguida"
       ],
       "e": "Sin repetición, al terminar la pista on_track_end pasa el estado a STOPPED y la pista sigue siendo la actual. get_status() devuelve STOPPED con A. play() en STOPPED la empieza desde 0 con un flujo nuevo.\nPor qué no las otras: la pista no se descarga al terminar, así que play() no lanza TrackError. El estado no se queda en PLAYING, porque on_track_end sí se ejecuta en un fin normal. Y no hay PAUSED: el pipeline se destruyó.",
+      "c": [
+        "e1r 202-217 216",
+        "e1r 133-145 144-145"
+      ],
       "ex": 1
     },
     {
@@ -815,6 +1077,9 @@
         "Lanza PlayerError en el hilo del player"
       ],
       "e": "on_track_end retorna sin hacer nada si la generación no coincide o si state != PLAYING. Tras stop() el estado ya es STOPPED, así que el aviso tardío se ignora, esté o no activa la repetición.\nPor qué no las otras: la repetición no se aplica, porque la comprobación de estado va antes. No vuelve a fijar STOPPED ni vacía el histórico, porque retorna en la primera línea. Y no lanza excepciones.",
+      "c": [
+        "e1r 202-206 205-206"
+      ],
       "ex": 1
     },
     {
@@ -826,6 +1091,9 @@
         "Reinicia B desde el principio"
       ],
       "e": "Cada reproducción tiene su propio appsrc. En dispatch, los comandos EXHAUSTED y ABORTED comprueban «src is not self.appsrc» y, si el aviso viene de un appsrc antiguo, devuelven False sin hacer nada. B sigue sonando. Lo comprueba la prueba test_stale_exhausted_does_not_stop_new_stream.\nPor qué no las otras: no todo EXHAUSTED destruye el pipeline activo; solo el del appsrc actual. No se llama al callback de B, porque B no ha terminado. Y B no se reinicia.",
+      "c": [
+        "gp 88-95 89-92"
+      ],
       "ex": 1
     },
     {
@@ -837,6 +1105,10 @@
         "Para poder reproducir varias pistas a la vez"
       ],
       "e": "El pipeline de GStreamer solo lo toca un hilo, el del player. Los demás (los de Ice, el de la repetición) encolan comandos en command_queue con un Future. run() los saca uno a uno, los ejecuta y resuelve el Future. stop(), pause() y resume() esperan ese resultado con wait_result, como mucho TIMEOUT_SECS = 2 s.\nPor qué no las otras: GStreamer no exige el hilo principal; el player usa su propio hilo. Las invocaciones sí esperan, hasta 2 s, la confirmación. Y no sirve para reproducir varias pistas a la vez: hay un solo pipeline.",
+      "c": [
+        "gp 64-75 65-69",
+        "gp 100-111 101-103,107"
+      ],
       "ex": 1
     },
     {
@@ -848,6 +1120,10 @@
         "StreamError(\"Stream setup failed\")"
       ],
       "e": "player.stop() encola el comando y espera su confirmación. Si en 2 s no llega, wait_result devuelve False. La solución comprueba ese resultado: if not self.player.stop(): raise PlayerError(reason=\"Failed to confirm stop\"). stop() declara PlayerError en el Slice, así que llega al control con su tipo.\nPor qué no las otras: idempotent no impide lanzar excepciones. No es una TimeoutException de Ice, porque la invocación remota sí recibe respuesta. Y StreamError es para fallos al abrir el flujo.",
+      "c": [
+        "e1r 169-178 175-176",
+        "gp 105-111 107-109"
+      ],
       "ex": 1
     },
     {
@@ -859,6 +1135,10 @@
         "Depende de si la repetición está activa"
       ],
       "e": "is_playing() solo mira si existe el pipeline: «self.pipeline is not None». pause() cambia el pipeline a estado PAUSED, pero no lo destruye, así que is_playing() devuelve True. Así play() distingue «PAUSED con pipeline» (reanudar) de «PAUSED sin pipeline» (empezar desde 0, tras un cambio de pista).\nPor qué no las otras: no mira si suena audio. Devuelve un booleano, nunca None. Y la repetición no influye en el pipeline.",
+      "c": [
+        "gp 203-204 204",
+        "gp 139-145 143-145"
+      ],
       "ex": 1
     },
     {
@@ -870,6 +1150,10 @@
         "Cuando la repetición está desactivada"
       ],
       "e": "change_track con estado PAUSED llama a stop(), que destruye el pipeline, y después vuelve a fijar state = PAUSED. Queda PAUSED sin pipeline: is_playing() es False. No hay nada que reanudar, y play() empieza la pista nueva desde 0.\nPor qué no las otras: stop() seguido de pause() deja STOPPED, porque pause() en STOPPED lanza PlayerError. La duración de la pausa no destruye el pipeline. Y la repetición no tiene nada que ver.",
+      "c": [
+        "e1r 96-108 106-108",
+        "e1r 133-145 137,144-145"
+      ],
       "ex": 1
     },
     {
@@ -881,6 +1165,9 @@
         "Se lanza BadReference porque hay un flujo abierto"
       ],
       "e": "unbind_media_provider() llama a stop() (capturando un posible PlayerError) para cerrar el flujo y parar el player. Después pone provider = None y vacía el histórico, como pide el enunciado.\nPor qué no las otras: la pista no sigue sonando, porque stop() la para. El histórico no se conserva: bind y unbind lo vacían siempre. Y no se lanza BadReference por haber un flujo abierto: unbind lo cierra.",
+      "c": [
+        "e1r 60-69 61-68"
+      ],
       "ex": 1
     },
     {
@@ -892,6 +1179,10 @@
         "get_status lanza BadReference sin provider"
       ],
       "e": "unbind para la reproducción, quita el provider y vacía el histórico, pero no toca current_track. get_status() devuelve la pista que estaba cargada. Un play() posterior fallaría con BadReference(\"No MediaProvider bound\"), porque falta el provider.\nPor qué no las otras: unbind no descarga la pista. La primera del histórico no puede ser, porque el histórico está vacío. Y get_status() no necesita provider: solo lee el estado local.",
+      "c": [
+        "e1r 60-69 67-68",
+        "e1r 180-184 183"
+      ],
       "ex": 1
     },
     {
@@ -903,6 +1194,10 @@
         "Falla con StreamError en el siguiente bloque"
       ],
       "e": "En el ejercicio 1, bind_media_provider no llama a stop(); solo guarda el proxy nuevo y vacía el histórico. El lector de bloques de la reproducción en curso se creó con partial(self.read_chunk, self.provider, render_id), es decir, con el proxy de P1 fijado. Ese lector sigue pidiendo bloques a P1 hasta que la pista acabe.\nPor qué no las otras: bind no para la reproducción. read_chunk no consulta self.provider en cada bloque, porque el proxy se fijó con partial. Y no hay StreamError, porque el flujo en P1 sigue abierto.",
+      "c": [
+        "e1r 110-124 119-120",
+        "e1r 159-167 159-161"
+      ],
       "ex": 1
     },
     {
@@ -914,6 +1209,10 @@
         "Solo si el provider nuevo no tiene la pista actual"
       ],
       "e": "bind_media_provider guarda el proxy y hace history.clear(). No toca self.repeat ni current_track ni el estado de reproducción. La repetición sigue como estaba.\nPor qué no las otras: bind no reinicia todo el estado; solo cambia el provider y vacía el histórico. No vuelve a STOPPED. Y no hay ninguna comprobación sobre si el provider nuevo tiene la pista actual.",
+      "c": [
+        "e1r 46-58 55-57",
+        "e1r 186-187 187"
+      ],
       "ex": 1
     },
     {
@@ -925,6 +1224,9 @@
         "Queda PAUSED y se registra un aviso, sin excepción, porque pause() es idempotent en el Slice"
       ],
       "e": "La solución comprueba el resultado de player.pause() antes de cambiar el estado. Si devuelve False, lanza PlayerError(\"Failed to pause playback\") y la línea state = PAUSED no llega a ejecutarse. El render sigue en PLAYING.\nPor qué no las otras: no pasa a PAUSED sin confirmación, porque eso dejaría el estado inconsistente con el player. No pasa a STOPPED. Y que sea idempotent no impide lanzar una excepción cuando el player falla.",
+      "c": [
+        "e1r 147-157 154-156"
+      ],
       "ex": 1
     },
     {
@@ -936,6 +1238,10 @@
         "Para tomar el cerrojo del adaptador"
       ],
       "e": "open_stream(render_id, track_id) indexa el flujo por la identidad del render. play() necesita saber con qué identidad se invocó el render, y eso lo da current.id. El assert garantiza que play() se llama como invocación remota, con current; si alguien lo llamara localmente sin él, fallaría enseguida.\nPor qué no las otras: el render no devuelve avisos al control. current no dice si la llamada llega por TCP. Y el cerrojo es del sirviente (self.lock), no del adaptador.",
+      "c": [
+        "e1r 126-131 127",
+        "e1r 133-145 145"
+      ],
       "ex": 1
     },
     {
@@ -947,6 +1253,9 @@
         "La dirección IP del render"
       ],
       "e": "active_streams usa como clave id2str(render_id), que convierte la identidad completa en texto: «categoría/nombre». Con categoría salon, la clave es «salon/mediaRender0». La única comprobación es que el nombre no esté vacío.\nPor qué no las otras: el provider no ignora la categoría, porque id2str la incluye. La clave no es solo la categoría. Y el provider no mira direcciones IP: solo la identidad.",
+      "c": [
+        "p0 91-102 92,99"
+      ],
       "ex": 1
     },
     {
@@ -958,6 +1267,9 @@
         "UnknownException con el TranscodeError de Python, porque nadie traduce esa excepción"
       ],
       "e": "StreamedFile abre el fichero con GstTranscoder y captura cualquier excepción que lance, convirtiéndola en Spotifice.IOError(track_id, \"Error opening media file: ...\"). open_stream y play() declaran IOError, así que la excepción viaja hasta el control con su tipo.\nPor qué no las otras: la pista existe, así que no es TrackError. StreamError sale cuando start_playback traduce errores no declarados, pero IOError sí está declarada y pasa tal cual. Y no llega como UnknownException, porque StreamedFile la traduce.",
+      "c": [
+        "p0 28-34 31-34"
+      ],
       "ex": 1
     },
     {
@@ -969,6 +1281,9 @@
         "Cierra la sesión del usuario"
       ],
       "e": "get_chunk convierte el error del transcoder en IOError. En el render, read_chunk captura esa excepción, la registra como «Playback of track ... aborted» y devuelve None. Un bloque None hace que el player termine con ABORTED, sin callback de fin de pista.\nPor qué no las otras: la excepción no llega al control, porque play() ya respondió hace tiempo y la lectura es asíncrona. No hay reintento del bloque. Y no existen sesiones en el proyecto base.",
+      "c": [
+        "r0 109-120 115-116"
+      ],
       "ex": 1
     },
     {
@@ -980,6 +1295,9 @@
         "Ogg/Vorbis a 128 kbps"
       ],
       "e": "GstTranscoder convierte el .mp3 a Ogg/Opus a 64 kbps: BITRATE_KBPS = 64 y el pipeline termina en opusenc ! oggmux. Lo comprueban las pruebas test_output_is_ogg y test_output_is_about_64_kbps.\nPor qué no las otras: sí transcodifica, no entrega el MP3 original. WAV sin comprimir ocuparía mucho más. Y el códec es Opus, no Vorbis, y la tasa es 64 kbps, no 128.",
+      "c": [
+        "gt 18-26 21-24"
+      ],
       "ex": 1
     },
     {
@@ -991,6 +1309,9 @@
         "Se bloquea indefinidamente esperando datos"
       ],
       "e": "pull_buffer espera una muestra como mucho PULL_TIMEOUT (5 s). Si no llega ninguna, no hay error en el bus y no se ha llegado al EOS, el transcoder lo considera un error y lanza TranscodeError. Una fuente atascada no es el fin de la pista. Es lo que comprueba test_a_stalled_source_is_an_error_not_the_end_of_the_track.\nPor qué no las otras: b'' significa fin normal (EOS), y aquí no lo hay. read() no devuelve None. Y no se bloquea para siempre, porque hay plazo.",
+      "c": [
+        "gt 56-65 61-64"
+      ],
       "ex": 1
     },
     {
@@ -1002,6 +1323,9 @@
         "Moverlo a otro directorio"
       ],
       "e": "identify() salta las etiquetas ID3 y calcula el SHA-1 de los primeros 256 KiB de audio, quedándose con 16 dígitos hexadecimales. El id depende solo del audio: si cambia el audio, cambia el id.\nPor qué no las otras: renombrar o mover el fichero no cambia el audio, así que el id es el mismo (test_track_id_does_not_depend_on_the_filename). Y las etiquetas ID3 se saltan antes del hash, así que reetiquetar tampoco lo cambia.",
+      "c": [
+        "md 27-32 30-32"
+      ],
       "ex": 1
     },
     {
@@ -1013,6 +1337,9 @@
         "El provider se salta el fichero"
       ],
       "e": "metadata.title() intenta leer str(ID3(fichero)['TIT2']). Si el fichero no tiene cabecera ID3 o le falta TIT2, devuelve filepath.stem: el nombre del fichero sin extensión.\nPor qué no las otras: no deja el título vacío; hay valor por defecto. No usa el id de la pista. Y el provider no se salta el fichero: solo se saltan los que lanzan UnreadableFile.",
+      "c": [
+        "md 35-40 37-40"
+      ],
       "ex": 1
     },
     {
@@ -1024,6 +1351,10 @@
         "Ninguna: el provider descarta los duplicados"
       ],
       "e": "El id de una pista depende del audio, no del nombre, así que las dos copias tienen el mismo id. load_media hace self.tracks[info.id] = ...: la segunda en orden alfabético sobrescribe a la primera en el diccionario. get_all_tracks() ofrece una sola pista.\nPor qué no las otras: los ids no salen del nombre. No hay dos entradas con el mismo id, porque un diccionario no lo permite. Y no se descartan los duplicados, sino que el último sustituye al anterior.",
+      "c": [
+        "p0 62-75 68,73",
+        "md 27-32 30-32"
+      ],
       "ex": 1
     },
     {
@@ -1035,6 +1366,9 @@
         "Sigue reintentando indefinidamente"
       ],
       "e": "El bucle de get_proxy captura ConnectionRefused y espera, pero no relanza al acabar los cinco intentos. Después ejecuta checkedCast, que hace una invocación remota ice_isA. Como el servidor sigue apagado, esa invocación lanza ConnectionRefusedException, nadie la captura y el control termina con ese error.\nPor qué no las otras: get_proxy no devuelve None tras los intentos; sigue hasta checkedCast. RuntimeError solo sale si checkedCast devuelve None, lo que exige que el objeto responda. Y no hay reintentos infinitos: son cinco.",
+      "c": [
+        "c0 12-26 15-22"
+      ],
       "ex": 1
     },
     {
@@ -1046,6 +1380,9 @@
         "Cuando el ping tarda más de 500 ms"
       ],
       "e": "checkedCast devuelve None cuando el objeto existe y responde, pero ice_isA dice que no es del tipo pedido. get_proxy comprueba ese None y lanza RuntimeError('Invalid proxy for ...').\nPor qué no las otras: con el servidor apagado, el error es ConnectionRefusedException. Si falta la propiedad, propertyToProxy devuelve None y el ice_ping falla con AttributeError, no con RuntimeError. Y no hay plazo de 500 ms en el control base.",
+      "c": [
+        "c0 12-26 22-24"
+      ],
       "ex": 1
     },
     {
@@ -1057,6 +1394,9 @@
         "A ninguna: lanza EndpointParseException"
       ],
       "e": "En un proxy, si falta -h se usa Ice.Default.Host y, si tampoco está definido, la interfaz local (loopback). El cliente se conecta a su propia máquina.\nPor qué no las otras: Ice no hace difusión en TCP. No elige la primera interfaz de red. Y un endpoint sin -h es válido, así que no hay EndpointParseException.\nOjo: en un adaptador es al revés, porque sin -h escucha en todas las interfaces.",
+      "c": [
+        "e1cc 1-2 1"
+      ],
       "ex": 1
     },
     {
@@ -1068,6 +1408,9 @@
         "Registra los dos y reparte las peticiones"
       ],
       "e": "Un adaptador puede tener como mucho un sirviente por identidad (y faceta). Si se registra otro con una identidad que ya está, adapter.add lanza Ice.AlreadyRegisteredException. Para sustituirlo hay que hacer antes adapter.remove(identidad).\nPor qué no las otras: no sustituye en silencio ni devuelve el proxy anterior. Y no reparte peticiones entre dos sirvientes; eso es lo que hacen los grupos de réplica de IceGrid, entre adaptadores distintos.",
+      "c": [
+        "p0 138-150 149"
+      ],
       "ex": 1
     },
     {
@@ -1079,6 +1422,10 @@
         "«::mediaRender0»"
       ],
       "e": "identityToString (id2str) solo antepone la categoría cuando existe. Con categoría vacía devuelve solo el nombre: «mediaRender0». Con categoría, «categoría/nombre». stringToIdentity hace la conversión inversa.\nPor qué no las otras: no se pone barra delante ni detrás cuando falta la categoría. Y «::» es la sintaxis de los ids de tipo del Slice (::Spotifice::MediaProvider), no de las identidades.",
+      "c": [
+        "p0 104-108 105",
+        "e1rc 1-2 2"
+      ],
       "ex": 1
     },
     {
@@ -1090,6 +1437,10 @@
         "Se cargará la pista anterior del histórico"
       ],
       "e": "pause() no toca self.repeat, y play() en PAUSED con pipeline llama a resume(): continúa la misma reproducción, con la misma generación. Cuando la pista se agota, on_track_end comprueba que la generación coincide y que state es PLAYING, ve repeat = True y la vuelve a empezar.\nPor qué no las otras: la pausa no desactiva la repetición. No se queda en PAUSED al principio, porque el estado es PLAYING tras play(). Y no se carga la pista anterior: la repetición repite la actual.",
+      "c": [
+        "e1r 133-145 137-142",
+        "e1r 202-214 208-212"
+      ],
       "ex": 1
     },
     {
@@ -1101,6 +1452,9 @@
         "Pasa a STOPPED"
       ],
       "e": "pause() hace dos comprobaciones de estado en orden: si es STOPPED, lanza PlayerError; si es PAUSED, retorna. En PAUSED no consulta al player, así que da igual que haya pipeline o no: no pasa nada.\nPor qué no las otras: no lanza PlayerError, porque no llega a mirar el pipeline. No empieza a sonar nada. Y no cambia a STOPPED.",
+      "c": [
+        "e1r 147-157 151-152"
+      ],
       "ex": 1
     },
     {
@@ -1112,6 +1466,10 @@
         "Sigue en PAUSED: stop() no actúa en pausa"
       ],
       "e": "Tras un cambio de pista en PAUSED no queda pipeline. stop() envía el comando STOP al player, que confirma con True aunque no haya pipeline que destruir. stop() no lanza nada, fija STOPPED y conserva la pista.\nPor qué no las otras: no hay PlayerError, porque el player sí confirma. stop() nunca descarga la pista. Y stop() actúa en cualquier estado, también en PAUSED.",
+      "c": [
+        "e1r 169-178 171-176",
+        "gp 85-87 85-87"
+      ],
       "ex": 1
     },
     {
@@ -1123,6 +1481,11 @@
         "Nada: el render salta B y vuelve a A"
       ],
       "e": "load_track(B) llama a change_track, que para A (stop), asigna B como pista actual y, como el estado era PLAYING, llama a start_playback. open_stream lanza IOError y la excepción sale de load_track. history.append va después de change_track en load_track, así que no se ejecuta. Queda STOPPED (A ya se paró), con B como pista actual y B fuera del histórico.\nPor qué no las otras: A no sigue sonando, porque stop() ya se ejecutó. B sí se asignó como pista actual. Y el render no salta pistas ni vuelve a A por su cuenta.",
+      "c": [
+        "e1r 96-108 99-105",
+        "e1r 110-115 111-112",
+        "e1r 83-87 85-87"
+      ],
       "ex": 1
     },
     {
@@ -1134,6 +1497,10 @@
         "Para que get_status informe del número de repeticiones"
       ],
       "e": "on_track_exhausted = partial(self.on_track_end, self.generation) fija en el callback el número de esta reproducción. Al terminar, on_track_end compara ese número con self.generation. Si se ha empezado otra reproducción después, el número ya no coincide y el aviso se ignora.\nPor qué no las otras: no es un contador de reproducciones por pista. El provider no recibe la generación; abre flujos por identidad. Y get_status no informa de repeticiones.",
+      "c": [
+        "e1r 110-124 118-120",
+        "e1r 202-206 205-206"
+      ],
       "ex": 1
     },
     {
@@ -1145,6 +1512,10 @@
         "La del provider, obtenida con ice_getIdentity()"
       ],
       "e": "on_track_end se ejecuta en el hilo del player, fuera de cualquier invocación remota, así que no hay current. start_playback guarda en self.render_id la identidad con la que se abrió el flujo, y la repetición la reutiliza para que el provider indexe el flujo nuevo igual.\nPor qué no las otras: current.id de la última invocación ya no existe fuera del despacho. Un UUID nuevo daría otra clave en el provider. Y la identidad del provider no sirve, porque el flujo se indexa por la del render.",
+      "c": [
+        "e1r 202-214 210",
+        "e1r 117-120 117"
+      ],
       "ex": 1
     },
     {
@@ -1156,6 +1527,9 @@
         "Los mensajes de log de cada componente"
       ],
       "e": "Las pruebas automáticas arrancan los componentes con sus main() y les pasan configuración con los nombres de propiedad fijados. Si se cambian, las pruebas no pueden lanzarlos ni configurarlos. Por eso el enunciado pide no tocar las funciones main() ni los nombres de las propiedades.\nPor qué no las otras: los mensajes de log y el número de hilos del player no los usan las pruebas para arrancar nada. Y los nombres de las clases de excepción vienen del Slice, no se eligen en Python.",
+      "c": [
+        "e1r 229-243 229,235-236,238"
+      ],
       "ex": 1
     },
     {
@@ -1167,6 +1541,9 @@
         "\"Player not started\""
       ],
       "e": "El Cuadro 2 del enunciado fija el texto exacto de cada error, y las pruebas lo comparan. pause() en STOPPED lanza PlayerError con reason \"Cannot pause when stopped\".\nPor qué no las otras: son textos plausibles, pero no son los del Cuadro 2, y una prueba que compara reason fallaría con ellos.\nEn el examen pueden preguntar textos exactos: conviene repasar el Cuadro 2.",
+      "c": [
+        "e1r 147-157 149-150"
+      ],
       "ex": 1
     },
     {
@@ -1178,6 +1555,9 @@
         "StreamError(\"No open stream\")"
       ],
       "e": "Según el Cuadro 2, play() sin pista cargada lanza TrackError con reason \"No track loaded\". Antes se comprueba el provider: si no lo hubiera, saldría BadReference(\"No MediaProvider bound\").\nPor qué no las otras: BadReference es para la falta de provider, no de pista. PlayerError es para estados del reproductor, como \"Already playing\". Y StreamError es para fallos al abrir el flujo, que aquí ni se intenta.",
+      "c": [
+        "e1r 126-131 130-131"
+      ],
       "ex": 1
     },
     {
@@ -1189,6 +1569,10 @@
         "UnknownException por AttributeError sobre None"
       ],
       "e": "load_track empieza con ensure_provider_bound(), que lanza BadReference(\"No MediaProvider bound\") si self.provider es None. Sin provider no se puede pedir get_track_info, así que es lo primero que se comprueba.\nPor qué no las otras: no se llega a consultar la pista, así que no hay TrackError. La pista no se guarda para después. Y no hay AttributeError, porque se comprueba None antes de usar el proxy.",
+      "c": [
+        "e1r 73-87 74",
+        "e1r 40-42 41-42"
+      ],
       "ex": 1
     },
     {
@@ -1200,6 +1584,11 @@
         "Nada: el estado puede quedar inconsistente"
       ],
       "e": "Con un pool de 4 hilos, Ice puede despachar varias invocaciones a la vez sobre el mismo sirviente. Ice no serializa por sirviente: la sincronización es responsabilidad del código. Aquí la hace el RLock del render (self.lock), que impide que play() y load_track ejecuten sus secciones críticas a la vez.\nPor qué no las otras: Ice sí despacha en paralelo al mismo sirviente si hay varios hilos. El GstPlayer serializa sus comandos, pero no el estado del render (state, current_track). Y sí hay algo que lo evita: el cerrojo.",
+      "c": [
+        "e1r 31-38 37-38",
+        "e1r 73-87 76",
+        "e1r 133-145 133"
+      ],
       "ex": 1
     },
     {
@@ -1211,6 +1600,10 @@
         "No, porque Ice descarta los duplicados en el servidor"
       ],
       "e": "Ice puede reintentar automáticamente las operaciones idempotent cuando la conexión falla, y no elimina duplicados en el servidor: confía en que repetirlas sea inofensivo. Si llegan dos pause(), la segunda encuentra PAUSED y retorna. El resultado es el mismo. Por eso la solución hace pause() idempotente de verdad.\nPor qué no las otras: pause() no alterna, así que no reanuda. En PAUSED no lanza PlayerError. Y Ice no descarta duplicados.",
+      "c": [
+        "e1s 65-74 70",
+        "e1r 147-157 151-152"
+      ],
       "ex": 1
     },
     {
@@ -1222,6 +1615,10 @@
         "Se añade A otra vez al histórico"
       ],
       "e": "change_track no compara la pista nueva con la actual: para A y, como estaba PLAYING, vuelve a llamar a start_playback desde 0. Solo el histórico detecta que es la misma pista (reloading) y no la añade otra vez.\nPor qué no las otras: el render no detecta la misma pista para seguir sonando. No queda STOPPED, porque se conserva PLAYING. Y A no se duplica en el histórico.",
+      "c": [
+        "e1r 73-87 84-87",
+        "e1r 96-108 99-105"
+      ],
       "ex": 1
     },
     {
@@ -1233,6 +1630,10 @@
         "Lo calcula preguntando al GstPlayer"
       ],
       "e": "set_repeat() solo guarda el booleano en self.repeat. get_status() construye PlaybackStatus(state, current_track, is_repeating=self.repeat): devuelve tal cual el valor guardado, sea cual sea el estado.\nPor qué no las otras: no indica si una pista se está repitiendo en ese momento, sino la configuración. No depende del estado STOPPED. Y no se pregunta al GstPlayer, que no sabe nada de repeticiones.",
+      "c": [
+        "e1r 180-184 184",
+        "e1r 186-187 187"
+      ],
       "ex": 1
     },
     {
@@ -1244,6 +1645,9 @@
         "Nadie: queda abierto hasta el siguiente open_stream"
       ],
       "e": "En get_chunk, si read() devuelve datos vacíos, el provider registra «Track exhausted» y llama a close_stream(render_id), que quita el flujo de active_streams. El bloque vacío llega al render como aviso de fin.\nPor qué no las otras: el render no necesita cerrar el flujo; ya lo cerró el provider. El GstPlayer no se comunica con el provider por su cuenta. Y no queda abierto: por eso un get_chunk posterior lanza StreamError.",
+      "c": [
+        "p0 110-122 119-122"
+      ],
       "ex": 1
     },
     {
@@ -1255,6 +1659,10 @@
         "1 byte, para no bloquear"
       ],
       "e": "En need-data, appsrc indica cuántos bytes quiere. on_need_data usa ese valor si es mayor que 0 y, si no, CHUNK_SIZE = 4096: chunk_size = length if length > 0 else self.CHUNK_SIZE.\nPor qué no las otras: 8192 es max_bytes, el tamaño máximo de la cola de appsrc, no el del bloque. Nunca se pide la pista entera. Y 1 byte haría la reproducción lentísima.",
+      "c": [
+        "gp 147-159 150",
+        "gp 40-42 40"
+      ],
       "ex": 1
     },
     {
@@ -1266,6 +1674,9 @@
         "Ninguna: pause() siempre pausa el player"
       ],
       "e": "pause() toma el cerrojo y comprueba el estado en este orden: en STOPPED lanza PlayerError (no hay nada que pausar); en PAUSED retorna (ya está en pausa); solo en PLAYING llama a player.pause() y, si confirma, fija PAUSED. No comprueba el provider, porque pausar no necesita invocarlo.\nPor qué no las otras: el orden no empieza por PAUSED ni comprueba provider o pista. Y pause() no pausa siempre: depende del estado.",
+      "c": [
+        "e1r 147-157 149-155"
+      ],
       "ex": 1
     },
     {
@@ -1277,6 +1688,9 @@
         "TrackError('no-existe', \"Track not found\")"
       ],
       "e": "El enunciado fija los campos: item igual al identificador pedido y reason \"Playlist not found\". La solución busca en el diccionario de playlists, captura el KeyError y lanza PlaylistError('no-existe', \"Playlist not found\").\nPor qué no las otras: \"Empty playlist\" es para una playlist que existe pero está vacía, y además lo lanza el render. Si no se capturara el KeyError, llegaría UnknownException, que es lo que se evita. Y TrackError es para pistas, no para playlists.",
+      "c": [
+        "e2p 135-139 136-139"
+      ],
       "ex": 2
     },
     {
@@ -1288,6 +1702,10 @@
         "BadReference, porque el provider no reconoce el id"
       ],
       "e": "El render llama a get_playlist en el provider y no captura la PlaylistError: la deja salir. Como load_playlist del render declara PlaylistError en su throws, Ice la transmite al control con su tipo y sus campos.\nPor qué no las otras: lo que decide si llega como UnknownUserException es si la operación invocada la declara, no qué servidor la lanzó. \"Empty playlist\" es para el caso de lista vacía. Y no hay BadReference, porque el provider sí responde.",
+      "c": [
+        "e2r 93-102 98",
+        "e2p 135-139 138-139"
+      ],
       "ex": 2
     },
     {
@@ -1299,6 +1717,9 @@
         "\"Invalid playlist\""
       ],
       "e": "La playlist existe, así que get_playlist la devuelve, pero sin pistas. El render lo comprueba antes de cargar nada: if not playlist.track_ids: raise PlaylistError(playlist_id, \"Empty playlist\").\nPor qué no las otras: \"Playlist not found\" es cuando el id no existe. \"No track loaded\" es de play() sin pista. Y \"Invalid playlist\" no es ningún texto del enunciado.",
+      "c": [
+        "e2r 93-102 99-100"
+      ],
       "ex": 2
     },
     {
@@ -1310,6 +1731,10 @@
         "Reproduciendo la última pista que había cargada"
       ],
       "e": "load_playlist carga la primera pista de la playlist (goto con índice 0) y mantiene el estado del reproductor. Si estaba parado, sigue parado, ahora con la pista 0 de P como actual. Lo comprueba test_load_playlist_loads_first_track_stopped.\nPor qué no las otras: cargar no implica reproducir; solo suena si ya sonaba. La pista 0 se carga en el momento, sin esperar a next(). Y la pista anterior se sustituye.",
+      "c": [
+        "e2r 93-102 102",
+        "e2r 119-126 121-125"
+      ],
       "ex": 2
     },
     {
@@ -1321,6 +1746,10 @@
         "Lanza PlayerError(\"Already playing\")"
       ],
       "e": "goto() usa keep_playing_state: como sonaba X, lo para, carga la pista 0 de P y, en el finally, vuelve a reproducir. La pista nueva empieza desde el principio, porque se abre un flujo nuevo.\nPor qué no las otras: no se espera a que X termine; el cambio es inmediato. No queda parado, porque se conserva el estado PLAYING. Y no hay PlayerError(\"Already playing\"), porque keep_playing_state para antes de reproducir.",
+      "c": [
+        "e2r 119-126 121-125",
+        "e2r 108-117 110-112,116-117"
+      ],
       "ex": 2
     },
     {
@@ -1332,6 +1761,9 @@
         "Lanza PlaylistError porque P ya está cargada"
       ],
       "e": "load_playlist siempre llama a goto(playlist, 0, current), sin comparar con la playlist cargada. Volver a cargar P la reinicia en su primera pista.\nPor qué no las otras: no se detecta que P ya estaba cargada. No avanza como next(). Y no es un error volver a cargarla.",
+      "c": [
+        "e2r 93-102 102"
+      ],
       "ex": 2
     },
     {
@@ -1343,6 +1775,10 @@
         "Porque devuelve la playlist cargada"
       ],
       "e": "Ejecutar load_playlist(P) una vez o dos deja lo mismo: P cargada en su pista 0, con el estado de reproducción conservado. Por eso puede ser idempotent, e Ice puede reintentarla sin riesgo. next(), en cambio, no lo es: repetida avanza dos pistas.\nPor qué no las otras: sí modifica el estado (cambia de pista); idempotent no significa «solo lectura». Puede lanzar PlaylistError. Y no devuelve nada.",
+      "c": [
+        "e2s 69-77 75",
+        "e2r 93-102 102"
+      ],
       "ex": 2
     },
     {
@@ -1354,6 +1790,10 @@
         "Porque cambia la playlist cargada"
       ],
       "e": "Una operación es idempotent si repetirla deja el mismo resultado. next() no cumple eso: cada ejecución avanza una pista. Si Ice reintentara un next() que sí llegó a ejecutarse, el render saltaría una pista de más. Lo mismo pasa con previous().\nPor qué no las otras: lanzar excepciones o no devolver nada no impide ser idempotent. Y next() no cambia la playlist cargada, solo el índice.",
+      "c": [
+        "e2s 79-87 84",
+        "e2r 174-182 178-179"
+      ],
       "ex": 2
     },
     {
@@ -1365,6 +1805,9 @@
         "Solo de PlaylistManager"
       ],
       "e": "En spotifice_v2.ice: interface MediaProvider extends MusicLibrary, PlaylistManager, StreamManager {}. MusicLibrary da el catálogo, PlaylistManager las playlists (get_playlist, get_all_playlists) y StreamManager los flujos.\nPor qué no las otras: las playlists se guardan en el provider, no en el render. AuthManager no existe hasta el ejercicio 3. Y no hereda solo de PlaylistManager.",
+      "c": [
+        "e2s 55-62 62"
+      ],
       "ex": 2
     },
     {
@@ -1376,6 +1819,9 @@
         "Solo si la repetición está activa"
       ],
       "e": "El enunciado dice que el ejercicio 2 parte del proyecto base, no del ejercicio 1, y no depende de él. Por eso PlaybackController v2 tiene play, stop, next, previous y set_repeat, pero no pause.\nPor qué no las otras: el Slice v2 no incluye las operaciones del ejercicio 1. pause() no existe ni para playlists ni condicionada a la repetición.\nEsto explica que el ejercicio 2 use player.is_playing() en lugar de un estado PAUSED.",
+      "c": [
+        "e2s 79-87 80-86"
+      ],
       "ex": 2
     },
     {
@@ -1387,6 +1833,11 @@
         "set_repeat repite la pista actual, como en el ejercicio 1"
       ],
       "e": "Sin playlist, el reproductor se comporta como en la versión base: next() y previous() no hacen nada (next_index devuelve None) y set_repeat() solo guarda el valor. Lo comprueba test_without_playlist_next_previous_do_nothing.\nPor qué no las otras: no lanzan PlaylistError; simplemente retornan. No se navega por el catálogo del provider. Y en el ejercicio 2 la repetición se aplica a la playlist, no a una pista suelta.",
+      "c": [
+        "e2r 184-190 187-188",
+        "e2r 192-197 194-195",
+        "e2r 199-200 200"
+      ],
       "ex": 2
     },
     {
@@ -1398,6 +1849,10 @@
         "Lanza PlayerError porque no está reproduciendo"
       ],
       "e": "next(), previous() y load_playlist mantienen el estado del reproductor. Parado en la segunda pista, next() carga la tercera y sigue parado. Lo comprueba test_next_keeps_stopped.\nPor qué no las otras: cambiar de pista no hace que empiece a sonar. La pista sí cambia en el momento, sin esperar a play(). Y next() no exige estar reproduciendo.",
+      "c": [
+        "e2r 184-190 186,190",
+        "e2r 108-117 110-111,116-117"
+      ],
       "ex": 2
     },
     {
@@ -1409,6 +1864,10 @@
         "Lanza PlaylistError(\"End of playlist\")"
       ],
       "e": "next_index() devuelve None en la última pista sin repetición, y next() retorna sin tocar nada. La pista sigue sonando.\nPor qué no las otras: next() no para la reproducción. Volver a la primera solo ocurre con repetición. Y no hay excepción \"End of playlist\": llegar al final es un caso normal.",
+      "c": [
+        "e2r 174-182 178-182",
+        "e2r 184-190 187-188"
+      ],
       "ex": 2
     },
     {
@@ -1420,6 +1879,10 @@
         "Carga la primera y desactiva la repetición"
       ],
       "e": "Con repetición, next_index() devuelve 0 desde la última pista. next() carga la primera y, como cualquier cambio de pista, mantiene el estado: parado sigue parado.\nPor qué no las otras: next() no arranca la reproducción. La repetición no actúa solo al terminar una pista: también hace circular a next(). Y next() no toca self.repeat.",
+      "c": [
+        "e2r 174-182 180-181",
+        "e2r 108-117 110-111,116-117"
+      ],
       "ex": 2
     },
     {
@@ -1431,6 +1894,10 @@
         "No, porque sin playlist set_repeat no tiene efecto y load_track lo pone a False"
       ],
       "e": "load_track hace self.playlist = None, pero no toca self.repeat, que sigue en True. Si después se carga una playlist, se repetirá. La pista X, en cambio, no se repite: sin playlist, next_index() es None y al terminar se para.\nPor qué no las otras: load_track no reinicia la repetición. X no se repite, porque en el ejercicio 2 la repetición es de la playlist. Y set_repeat sí guarda el valor aunque no haya playlist.",
+      "c": [
+        "e2r 75-86 86",
+        "e2r 199-200 200"
+      ],
       "ex": 2
     },
     {
@@ -1442,6 +1909,10 @@
         "Recarga P desde su primera pista"
       ],
       "e": "bind_media_provider() descarta la playlist cargada siempre, aunque el provider sea el mismo; no compara proxies. Sin playlist, next() no hace nada. Lo comprueba test_rebind_discards_playlist.\nPor qué no las otras: no hay playlist sobre la que avanzar. Volver a vincular no es un error. Y bind no recarga P.",
+      "c": [
+        "e2r 48-60 59",
+        "e2r 184-190 187-188"
+      ],
       "ex": 2
     },
     {
@@ -1453,6 +1924,9 @@
         "Espera a que el control invoque next()"
       ],
       "e": "Al terminar una pista con playlist, on_track_end calcula next_index() (la pista 3), la carga y llama a start_playback: el reproductor sigue reproduciendo. Lo comprueba test_track_end_advances.\nPor qué no las otras: no se para, porque hay siguiente. No repite la pista 2: eso era el ejercicio 1. Y no espera a next(): el avance es automático.",
+      "c": [
+        "e2r 202-217 207,211-214"
+      ],
       "ex": 2
     },
     {
@@ -1464,6 +1938,10 @@
         "Se para y queda la última como actual, porque la repetición solo actúa con next()"
       ],
       "e": "Con repetición, next_index() desde la última devuelve 0. on_track_end carga la primera pista y llama a start_playback, así que empieza a sonar. Lo comprueba test_last_track_end_wraps_with_repeat.\nPor qué no las otras: no se repite la última pista; se repite la playlist. No se para, porque on_track_end sigue reproduciendo. Y la repetición sí actúa al terminar una pista, no solo con next().",
+      "c": [
+        "e2r 174-182 180-181",
+        "e2r 202-217 211-214"
+      ],
       "ex": 2
     },
     {
@@ -1475,6 +1953,11 @@
         "Porque goto descarta la playlist"
       ],
       "e": "goto() usa keep_playing_state, que llama a play(current), y play() exige current (assert). on_track_end corre en el hilo del player, fuera de cualquier invocación remota, así que no hay current. Además el player ya se paró solo al agotarse la pista. Por eso on_track_end asigna la pista directamente y llama a start_playback(self.render_id).\nPor qué no las otras: la repetición la resuelve next_index(), que ambos usan. goto no bloquea 2 s por sí mismo. Y goto no descarta la playlist.",
+      "c": [
+        "e2r 108-117 116-117",
+        "e2r 128-138 129",
+        "e2r 202-217 211-214"
+      ],
       "ex": 2
     },
     {
@@ -1486,6 +1969,9 @@
         "Vuelve a reproducir la pista que acaba de terminar"
       ],
       "e": "on_track_end captura (Spotifice.Error, Ice.Exception) y solo registra «Could not advance to the next track». El player ya se había parado al agotarse la pista, así que no suena nada: queda parado.\nPor qué no las otras: no hay lógica para saltar pistas. No se puede lanzar una excepción a un control, porque on_track_end no responde a ninguna invocación. Y no se repite la pista anterior.",
+      "c": [
+        "e2r 202-217 211-217"
+      ],
       "ex": 2
     },
     {
@@ -1497,6 +1983,10 @@
         "Vuelve a STOPPED y vacía la playlist otra vez, porque unbind dejó el estado a medias"
       ],
       "e": "on_track_end empieza con «if generation != self.generation or self.provider is None: return». Tras unbind, provider es None (y stop() también cambió la generación), así que el aviso se ignora.\nPor qué no las otras: no puede cargar la siguiente sin provider, y además unbind descartó la playlist. No lanza BadReference, porque no responde a ninguna invocación. Y unbind no deja nada a medias.",
+      "c": [
+        "e2r 62-71 65,69-70",
+        "e2r 202-210 205-206"
+      ],
       "ex": 2
     },
     {
@@ -1508,6 +1998,9 @@
         "Reproduciendo track2"
       ],
       "e": "Recorre el Listado 2: load_playlist(p0) → track1, parado. play() → suena track1. next() → suena track2. stop() → parado en track2. previous() carga track1 manteniendo el estado: parado. Es el comentario del Listado 2.\nPor qué no las otras: previous() sí retrocede, así que no es track2. Y no suena, porque previous() conserva el estado parado.",
+      "c": [
+        "e2t 182-190 184-188"
+      ],
       "ex": 2
     },
     {
@@ -1519,6 +2012,9 @@
         "Lanza PlaylistError"
       ],
       "e": "previous() retorna si self.index == 0. La repetición solo hace circular a next() y al fin de la última pista; hacia atrás no hay vuelta. Lo comprueba test_previous_with_repeat_does_not_wrap.\nPor qué no las otras: la lista no es circular hacia atrás. previous() no descarga la playlist. Y no lanza excepciones.",
+      "c": [
+        "e2r 192-197 194-195"
+      ],
       "ex": 2
     },
     {
@@ -1530,6 +2026,10 @@
         "TrackError; A sigue sonando, pero P se descarta"
       ],
       "e": "En el ejercicio 2, load_track pide get_track_info dentro de keep_playing_state. Primero se para A, después falla get_track_info con TrackError y la excepción sale del bloque. El finally vuelve a reproducir A desde 0. La línea self.playlist = None, que va después, no llega a ejecutarse, así que P sigue cargada.\nPor qué no las otras: A no suena sin cortes, porque se paró antes de validar. No queda parado, porque el finally vuelve a reproducir. Y P no se descarta.\nCompáralo con load_playlist, que valida antes de parar.",
+      "c": [
+        "e2r 75-86 79-86",
+        "e2r 108-117 111-112,115-117"
+      ],
       "ex": 2
     },
     {
@@ -1541,6 +2041,9 @@
         "Se para y queda sin pista"
       ],
       "e": "load_playlist valida antes de llamar a goto(): get_playlist lanza PlaylistError y la excepción sale sin pasar por keep_playing_state. A sigue sonando sin cortes.\nPor qué no las otras: no se reinicia, porque no se ha parado. No se para ni se queda sin pista.\nEs la diferencia con load_track del ejercicio 2, que valida dentro de keep_playing_state y por eso reinicia la pista.",
+      "c": [
+        "e2r 93-102 97-98"
+      ],
       "ex": 2
     },
     {
@@ -1552,6 +2055,9 @@
         "Si self.playlist no es None"
       ],
       "e": "El ejercicio 2 parte del proyecto base, que no tiene PlaybackState. keep_playing_state usa playing = self.player.is_playing(). Como no hay pause(), «hay pipeline» equivale a «está sonando».\nPor qué no las otras: la variable state es del ejercicio 1. El render no pregunta al provider si hay un flujo abierto. Y tener playlist no significa estar reproduciendo.",
+      "c": [
+        "e2r 108-117 110-111"
+      ],
       "ex": 2
     },
     {
@@ -1563,6 +2069,11 @@
         "load_playlist(), next() y unbind_media_provider(), que son las que cambian de playlist"
       ],
       "e": "Lo fija el enunciado: load_track() (se pasa a una pista suelta), bind_media_provider() y unbind_media_provider() (cambia o desaparece el catálogo) descartan la playlist. unbind además detiene la reproducción.\nPor qué no las otras: stop(), next(), previous(), play() y set_repeat() trabajan sobre la playlist sin descartarla. load_playlist sustituye la playlist por otra, no la descarta sin más.",
+      "c": [
+        "e2r 75-86 86",
+        "e2r 57-59 59",
+        "e2r 69-70 70"
+      ],
       "ex": 2
     },
     {
@@ -1574,6 +2085,9 @@
         "Solo si la repetición está desactivada"
       ],
       "e": "stop() solo cierra el flujo y para el player. La playlist y el índice se conservan, así que después de stop() next() y previous() siguen funcionando sobre ella, como muestra el Listado 2.\nPor qué no las otras: stop() no vuelve al comportamiento sin playlist. Y no depende de la repetición.",
+      "c": [
+        "e2r 164-172 165-170"
+      ],
       "ex": 2
     },
     {
@@ -1585,6 +2099,9 @@
         "Spotifice.MediaProvider.PlaylistsDir, sin valor por defecto"
       ],
       "e": "main() de media_provider.py hace getPropertyWithDefault('Spotifice.MediaProvider.Playlists', 'playlists') y pasa el directorio al constructor de MediaProviderI. Si la propiedad falta, se usa «playlists».\nPor qué no las otras: el directorio de pistas es otra propiedad. Los nombres Spotifice.Playlists.Dir o PlaylistsDir no son los del enunciado. Y sí hay valor por defecto.",
+      "c": [
+        "e2p 189-199 197-198"
+      ],
       "ex": 2
     },
     {
@@ -1596,6 +2113,9 @@
         "Ninguno: las playlists se pasan como argumento"
       ],
       "e": "El enunciado pide modificar main() de media_provider.py para leer la nueva propiedad del directorio de playlists. Es el provider quien las carga, así que el render no cambia su main().\nPor qué no las otras: no hay que tocar los tres. El render pide las playlists al provider, no lee ficheros. Y no se pasan como argumento.",
+      "c": [
+        "e2p 189-199 197-199"
+      ],
       "ex": 2
     },
     {
@@ -1607,6 +2127,10 @@
         "Al directorio home del usuario"
       ],
       "e": "Path('playlists') es una ruta relativa, y en Python se resuelve respecto al directorio de trabajo del proceso. Por eso el provider se lanza desde el directorio del proyecto o, bajo IceGrid, con el atributo pwd del servidor.\nPor qué no las otras: Ice no resuelve rutas de propiedades respecto al fichero de configuración. No es relativa al directorio de pistas ni al home.",
+      "c": [
+        "e2pc 1-4 4",
+        "e2p 83-86 84"
+      ],
       "ex": 2
     },
     {
@@ -1618,6 +2142,9 @@
         "No, y el provider no arranca"
       ],
       "e": "load_playlists recorre sorted(self.playlists_dir.glob('*.playlist')). Solo se leen los ficheros con esa extensión; los demás se ignoran sin aviso, aunque su contenido sea correcto.\nPor qué no las otras: no se lee cualquier JSON. El id sale del contenido, no del nombre del fichero. Y un fichero ignorado no impide arrancar.",
+      "c": [
+        "e2p 83-96 88"
+      ],
       "ex": 2
     },
     {
@@ -1629,6 +2156,10 @@
         "Solo si su id está en minúsculas"
       ],
       "e": "load_media compara filepath.suffix.lower() con \".mp3\", así que .MP3 entra. load_playlists, en cambio, usa glob('*.playlist'), y en Linux glob distingue mayúsculas: «Rock.PLAYLIST» no coincide y no se carga.\nPor qué no las otras: las playlists no pasan la extensión a minúsculas. La sintaxis de JSON no tiene que ver con el nombre del fichero. Y el id no influye en el glob.\nEs un detalle de diferencia entre las dos cargas que puede salir en el examen.",
+      "c": [
+        "e2p 83-96 88",
+        "e2p 67-70 69"
+      ],
       "ex": 2
     },
     {
@@ -1640,6 +2171,9 @@
         "Sí, con el nombre del subdirectorio como prefijo"
       ],
       "e": "Path.glob('*.playlist') solo mira el propio directorio. Para buscar en subdirectorios haría falta '**/*.playlist' o rglob, y la solución no los usa.\nPor qué no las otras: no es recursivo en ningún nivel. Y no añade prefijos.",
+      "c": [
+        "e2p 83-96 88"
+      ],
       "ex": 2
     },
     {
@@ -1651,6 +2185,10 @@
         "Se carga con los campos que se hayan podido leer antes del error de sintaxis"
       ],
       "e": "load_playlists envuelve cada fichero en un try que captura (OSError, ValueError, KeyError, TypeError). json.JSONDecodeError es subclase de ValueError, así que el fichero se descarta con un aviso y se sigue con los demás.\nPor qué no las otras: la excepción no llega a main(), así que el provider arranca. No se carga vacío ni parcial: json.load falla entero y no devuelve nada.",
+      "c": [
+        "e2p 100-105 101-102",
+        "e2p 88-96 91-94"
+      ],
       "ex": 2
     },
     {
@@ -1662,6 +2200,10 @@
         "El provider no arranca"
       ],
       "e": "read_playlist filtra con la comprensión [tid for tid in data['track_ids'] if tid in self.tracks]. Si track_ids es null, en Python es None, e iterar None lanza TypeError. load_playlists captura TypeError, registra un aviso y descarta ese fichero.\nPor qué no las otras: null no se trata como lista vacía, porque nadie lo convierte. No se guarda None, porque la comprensión falla antes. Y la excepción se captura, así que el provider arranca.",
+      "c": [
+        "e2p 100-108 107-108",
+        "e2p 88-96 91-94"
+      ],
       "ex": 2
     },
     {
@@ -1673,6 +2215,9 @@
         "El provider no arranca"
       ],
       "e": "En Python, iterar una cadena da sus caracteres uno a uno. La comprensión recorre '3', '1', 'd'... y ninguno es un id de pista, así que track_ids queda vacía. La playlist se registra, pero load_playlist la rechazará con \"Empty playlist\".\nPor qué no las otras: iterar una cadena no lanza TypeError, a diferencia de iterar None. No se toma la cadena entera como un id, porque se recorre carácter a carácter. Y el provider arranca sin problema.",
+      "c": [
+        "e2p 100-108 107-108"
+      ],
       "ex": 2
     },
     {
@@ -1684,6 +2229,10 @@
         "Se interpreta como 25-05-2011"
       ],
       "e": "datetime.strptime exige una cadena como primer argumento. Con un entero lanza TypeError, que load_playlists captura: registra el aviso y descarta la playlist.\nPor qué no las otras: el código no comprueba si ya es un número; siempre llama a strptime. No hay valor por defecto 0. Y un entero no se interpreta como fecha.",
+      "c": [
+        "e2p 100-105 104",
+        "e2p 88-96 91-94"
+      ],
       "ex": 2
     },
     {
@@ -1695,6 +2244,10 @@
         "Se carga con el 28 de febrero"
       ],
       "e": "strptime no solo comprueba el formato: también valida que la fecha exista. El 31 de febrero no existe, así que lanza ValueError, y load_playlists descarta la playlist con un aviso.\nPor qué no las otras: strptime no ajusta días sobrantes al mes siguiente ni recorta al último día del mes. Y no hay valor por defecto 0.",
+      "c": [
+        "e2p 100-105 104",
+        "e2p 88-96 91-94"
+      ],
       "ex": 2
     },
     {
@@ -1706,6 +2259,9 @@
         "Se interpreta como 6 de mayo"
       ],
       "e": "Al analizar, el strptime de Python acepta uno o dos dígitos en %d y %m. «5-6-2011» se lee como día 5, mes 6: el 5 de junio de 2011, y la playlist se carga.\nPor qué no las otras: %d y %m no exigen dos cifras al leer (sí las ponen al escribir con strftime). Y el orden es día-mes, así que no es el 6 de mayo.",
+      "c": [
+        "e2p 100-105 104"
+      ],
       "ex": 2
     },
     {
@@ -1717,6 +2273,10 @@
         "Lanza PlaylistError"
       ],
       "e": "read_playlist solo filtra los ids que no existen; conserva el orden y los duplicados. La playlist tiene tres posiciones: A, A, B. next() avanza por posición (index + 1), sin comparar ids, así que desde la primera pasa a la segunda, que vuelve a ser A.\nPor qué no las otras: el render no compara la pista nueva con la actual. Los duplicados no invalidan la playlist. Y no hay ningún error.",
+      "c": [
+        "e2r 174-182 178-179",
+        "e2r 119-126 121,125"
+      ],
       "ex": 2
     },
     {
@@ -1728,6 +2288,10 @@
         "El provider no arrancaría por KeyError"
       ],
       "e": "read_playlist conserva solo los tid que están en self.tracks. Si load_playlists se ejecutara antes que load_media, self.tracks estaría vacío y todas las listas quedarían sin pistas. Después load_playlist las rechazaría con \"Empty playlist\".\nPor qué no las otras: el filtrado se hace al cargar el fichero, no en get_playlist. Al filtrar contra un diccionario vacío no queda ninguna pista. Y no hay KeyError, porque se usa «in», que no falla.",
+      "c": [
+        "e2p 52-59 58-59",
+        "e2p 100-108 107-108"
+      ],
       "ex": 2
     },
     {
@@ -1739,6 +2303,9 @@
         "Ninguno la carga si falta alguna pista"
       ],
       "e": "El filtrado depende de self.tracks de cada provider. Los dos leen el mismo id y el mismo nombre del fichero, pero cada uno conserva solo los ids de las pistas que tiene. Las listas de pistas pueden ser distintas.\nPor qué no las otras: no conservan todas las pistas del fichero. Cada provider es un proceso aparte, así que no hay duplicado entre ellos. Y que falte alguna pista no descarta la playlist; solo se filtra.",
+      "c": [
+        "e2p 100-116 107-108"
+      ],
       "ex": 2
     },
     {
@@ -1750,6 +2317,9 @@
         "Un struct Date de Ice"
       ],
       "e": "En el Slice v2, class Playlist declara long created_at. El provider convierte la fecha del fichero, en formato DD-MM-AAAA, a segundos desde epoch (UTC).\nPor qué no las otras: el formato DD-MM-AAAA es el del fichero, no el del Slice. No son milisegundos ni un double. Y Ice no tiene un tipo Date predefinido.",
+      "c": [
+        "e2s 42-50 48"
+      ],
       "ex": 2
     },
     {
@@ -1761,6 +2331,9 @@
         "created_at pasa a estar en milisegundos"
       ],
       "e": "strptime devuelve un datetime sin zona horaria. Al llamar a timestamp() sobre él, Python lo interpreta como hora local, así que el número de segundos depende de la zona configurada en la máquina del provider. Con replace(tzinfo=timezone.utc) el resultado es el mismo en cualquier entorno; por eso «01-01-1970» da 0.\nPor qué no las otras: timestamp() no usa UTC por defecto con datetimes sin zona. No lanza ValueError. Y las unidades siguen siendo segundos.",
+      "c": [
+        "e2p 100-105 104-105"
+      ],
       "ex": 2
     },
     {
@@ -1772,6 +2345,10 @@
         "Un objeto TrackIdSeq que hay que convertir"
       ],
       "e": "TrackIdSeq es sequence<string>. Por defecto, el mapping de Python representa las secuencias Slice como listas, así que track_ids llega como una lista de str con los ids.\nPor qué no las otras: los elementos son ids (string), no objetos TrackInfo. No es un diccionario: eso sería un dictionary en el Slice. Y no hay un objeto especial que convertir; es una lista normal.",
+      "c": [
+        "e2s 39-50 40,49",
+        "e2p 100-108 108"
+      ],
       "ex": 2
     },
     {
@@ -1783,6 +2360,10 @@
         "En un orden aleatorio"
       ],
       "e": "get_all_playlists devuelve list(self.playlists.values()). Los diccionarios de Python conservan el orden de inserción, y las playlists se insertaron recorriendo sorted(glob(...)), es decir, en orden alfabético de fichero.\nPor qué no las otras: nadie ordena por created_at ni por id. Y el orden no es aleatorio: los diccionarios lo conservan desde Python 3.7.",
+      "c": [
+        "e2p 132-133 133",
+        "e2p 88-96 88,96"
+      ],
       "ex": 2
     },
     {
@@ -1794,6 +2375,11 @@
         "Lanza OSError, que llega como UnknownException"
       ],
       "e": "load_playlists avisa de que el directorio no existe y retorna con el diccionario vacío. get_all_playlists devuelve una lista vacía. Lo comprueba test_no_playlists.\nPor qué no las otras: no hay ninguna PlaylistError \"No playlists\" ni se devuelve None; el Slice devuelve una secuencia. Y no hay OSError, porque se comprueba is_dir() antes de listar.",
+      "c": [
+        "e2p 83-86 84-86",
+        "e2p 132-133 133",
+        "e2t 79-83 82-83"
+      ],
       "ex": 2
     },
     {
@@ -1805,6 +2391,10 @@
         "Solo si el render vuelve a hacer bind"
       ],
       "e": "Las clases de Slice se transmiten por valor: el render recibe una copia de la Playlist en la respuesta de get_playlist. Si el provider la cambiara después en su memoria, la copia del render no se enteraría. Solo una nueva llamada a get_playlist (otro load_playlist) traería el cambio.\nPor qué no las otras: una clase Slice no es una referencia remota; eso sería un proxy a una interfaz. next() usa la copia que ya tiene. Y bind descarta la playlist, no la actualiza.",
+      "c": [
+        "e2r 93-102 98",
+        "e2r 119-126 124"
+      ],
       "ex": 2
     },
     {
@@ -1816,6 +2406,10 @@
         "No hace nada"
       ],
       "e": "play() empieza con ensure_player_stopped(), que comprueba player.is_playing() y lanza PlayerError(\"Already playing\") si ya hay pipeline.\nPor qué no las otras: play() no reinicia la pista ni pasa a la siguiente. Y no se ignora en silencio: el Slice no lo declara idempotent y un play repetido es un error.",
+      "c": [
+        "e2r 128-138 136-137",
+        "e2r 38-40 39-40"
+      ],
       "ex": 2
     },
     {
@@ -1827,6 +2421,10 @@
         "Carga la 2 y queda parado"
       ],
       "e": "next() llama a goto(), que usa keep_playing_state. Como sonaba algo, stop() cierra el flujo y el pipeline. Luego se asigna la pista 2 y play() abre un flujo nuevo, que empieza desde el comienzo.\nPor qué no las otras: el cambio es inmediato, sin esperar a que termine la 1. No se puede cambiar el flujo sin parar: un flujo nuevo exige un pipeline nuevo. Y no queda parado, porque se conserva el estado de reproducción.",
+      "c": [
+        "e2r 184-190 190",
+        "e2r 108-117 110-112,116-117"
+      ],
       "ex": 2
     },
     {
@@ -1838,6 +2436,9 @@
         "TrackError(\"No track loaded\")"
       ],
       "e": "next() calcula next_index() primero. Sin playlist devuelve None y next() retorna sin hacer nada. ensure_provider_bound() solo se ejecuta si de verdad hay que moverse de pista.\nPor qué no las otras: no todas las operaciones comprueban el provider de entrada; next() mira antes si hay adónde ir. No existe PlaylistError(\"No playlist loaded\"). Y TrackError es de play() sin pista.",
+      "c": [
+        "e2r 184-190 186-189"
+      ],
       "ex": 2
     },
     {
@@ -1849,6 +2450,10 @@
         "None"
       ],
       "e": "load_playlist llama a goto(playlist, 0, current), que asigna self.index = 0: la playlist se carga siempre en su primera posición.\nPor qué no las otras: el índice empieza en 0, no en 1. No se carga la última. Y no es None, porque hay playlist cargada.",
+      "c": [
+        "e2r 93-102 102",
+        "e2r 119-126 125"
+      ],
       "ex": 2
     },
     {
@@ -1860,6 +2465,10 @@
         "El TrackInfo de la última pista cargada antes"
       ],
       "e": "goto() pide get_track_info(playlist.track_ids[0]) al provider y guarda el resultado en current_track. Justo después, get_current_track() devuelve el TrackInfo de la primera pista de P, aunque el render esté parado.\nPor qué no las otras: get_current_track devuelve una pista, no una playlist. La pista se carga sin esperar a play(). Y la anterior queda sustituida.",
+      "c": [
+        "e2r 119-126 121-123",
+        "e2r 90-91 91"
+      ],
       "ex": 2
     },
     {
@@ -1871,6 +2480,9 @@
         "La comprobación de la repetición"
       ],
       "e": "goto() hace primero track = self.provider.get_track_info(...), que es lo único que puede fallar (TrackError). Si falla, sale antes de entrar en keep_playing_state y no se para ni se cambia nada. Dentro del bloque solo se asignan current_track, playlist e index.\nPor qué no las otras: stop() lo hace keep_playing_state, que va después. La asignación de la playlist va dentro del bloque. Y la repetición la decide next_index(), antes de llamar a goto.",
+      "c": [
+        "e2r 119-126 121-122"
+      ],
       "ex": 2
     },
     {
@@ -1882,6 +2494,11 @@
         "Semaphore, para limitar los comandos simultáneos"
       ],
       "e": "Las operaciones se anidan con el cerrojo tomado: load_playlist toma el cerrojo y llama a goto, que llama a stop() y play(), que vuelven a tomarlo. Con un RLock el mismo hilo puede adquirirlo de nuevo; con un Lock se bloquearía. Además on_track_end llega desde el hilo del player, así que hace falta sincronizar.\nPor qué no las otras: Ice no serializa las invocaciones al mismo sirviente si el pool tiene varios hilos. El GstPlayer serializa sus comandos, pero no el estado del render. Y un Semaphore no resuelve la reentrada.",
+      "c": [
+        "e2r 30-36 36",
+        "e2r 108-117 111-112,116-117",
+        "e2r 164-172 165"
+      ],
       "ex": 2
     },
     {
@@ -1893,6 +2510,10 @@
         "1, porque retrocede dos posiciones"
       ],
       "e": "previous() comprueba que index > 0 y llama a goto(self.playlist, self.index - 1, current). Desde la posición 3 queda en la 2.\nPor qué no las otras: retrocede una posición, no dos ni hasta el principio. Y previous() sí existe en el ejercicio 2, ahora sobre la playlist.",
+      "c": [
+        "e2r 192-197 197",
+        "e2r 119-126 125"
+      ],
       "ex": 2
     },
     {
@@ -1904,6 +2525,10 @@
         "Que el render se desvincula del provider"
       ],
       "e": "El enunciado dice que, si la playlist no existe o está vacía, load_playlist lanza PlaylistError y el reproductor no cambia. La prueba test_load_playlist_not_found_keeps_player comprueba que, tras el error, la pista actual y el estado siguen igual.\nPor qué no las otras: no se crea ninguna playlist. El player no se para, porque la validación va antes de tocarlo. Y el render no se desvincula del provider.",
+      "c": [
+        "e2t 104-108 106-108",
+        "e2r 93-102 97-98"
+      ],
       "ex": 2
     },
     {
@@ -1915,6 +2540,9 @@
         "La playlist se descarta"
       ],
       "e": "on_track_end asigna current_track e index antes de llamar a start_playback. Si start_playback falla (por ejemplo, IOError por fichero corrupto), solo se registra el error. La pista 3 queda como actual, con índice 2, pero parada.\nPor qué no las otras: la asignación ya se hizo, así que la actual no es la 2. No hay lógica para saltar a la 4. Y la playlist no se descarta.",
+      "c": [
+        "e2r 202-217 211-217"
+      ],
       "ex": 2
     },
     {
@@ -1926,6 +2554,10 @@
         "Lanza PlaylistError en el hilo del player"
       ],
       "e": "En el ejercicio 2, la repetición es de la playlist. load_track descartó la playlist, así que next_index() devuelve None. on_track_end registra «Track finished» y retorna: el render se para.\nPor qué no las otras: repetir una pista suelta era el comportamiento del ejercicio 1, que el 2 no tiene. No se carga nada del catálogo. Y no se lanza ninguna excepción.",
+      "c": [
+        "e2r 174-182 176-177",
+        "e2r 202-210 207-210"
+      ],
       "ex": 2
     },
     {
@@ -1937,6 +2569,9 @@
         "Se sustituyen por la pista más parecida"
       ],
       "e": "El enunciado indica que se descartan los identificadores de pista que no existen en el provider. read_playlist lo hace al leer el fichero, filtrando con «if tid in self.tracks».\nPor qué no las otras: no se conservan para fallar después. Un id inexistente no descarta la playlist entera. Y no se busca ninguna pista parecida.",
+      "c": [
+        "e2p 100-108 107-108"
+      ],
       "ex": 2
     },
     {
@@ -1948,6 +2583,9 @@
         "Todos: cualquiera que falte la descarta"
       ],
       "e": "read_playlist lee data['id'], data['created_at'] y data['track_ids'] con corchetes: si falta alguna, lanza KeyError y la playlist se descarta. name, description y owner se leen con data.get(..., '') y pueden faltar.\nPor qué no las otras: name y owner son opcionales. Y no todas las claves son obligatorias.",
+      "c": [
+        "e2p 100-116 104,108,111-114"
+      ],
       "ex": 2
     },
     {
@@ -1959,6 +2597,9 @@
         "Se descarta la playlist"
       ],
       "e": "data.get('owner', '') solo usa el valor por defecto si la clave no existe. Aquí la clave existe y vale null, que en Python es None, así que get devuelve None. Después se aplica str(None), que da la cadena \"None\".\nPor qué no las otras: no queda vacía, porque el valor por defecto no se usa. No queda None, porque se convierte con str(). Y no se descarta.\nEs un detalle fino de Python: get con valor por defecto no sustituye un null.",
+      "c": [
+        "e2p 110-116 114"
+      ],
       "ex": 2
     },
     {
@@ -1970,6 +2611,10 @@
         "Ninguna: stop() descartó la playlist"
       ],
       "e": "play() reproduce la pista 0; stop() la para sin descartar la playlist. next() desde parado carga la pista 1 y, como mantiene el estado, sigue parado.\nPor qué no las otras: next() no arranca la reproducción. Sí avanza, así que no es la pista 0. Y stop() no descarta la playlist.",
+      "c": [
+        "e2r 184-190 186,190",
+        "e2r 108-117 110-111,116-117"
+      ],
       "ex": 2
     },
     {
@@ -1981,6 +2626,10 @@
         "PlaylistError(\"No playlist loaded\"), porque next() exige una playlist cargada"
       ],
       "e": "unbind detiene la reproducción y pone self.playlist = None. Después, next() ve que no hay playlist (next_index() es None) y retorna antes de comprobar el provider.\nPor qué no las otras: no hay BadReference, porque la comprobación del provider no llega a ejecutarse. No hay playlist sobre la que avanzar. Y no existe PlaylistError(\"No playlist loaded\").",
+      "c": [
+        "e2r 62-71 65,69-70",
+        "e2r 184-190 186-188"
+      ],
       "ex": 2
     },
     {
@@ -1992,6 +2641,10 @@
         "Se reintenta la lectura cada vez que un cliente pide esa playlist con get_playlist"
       ],
       "e": "Al abrir el fichero sin permisos, open lanza PermissionError, que es subclase de OSError. load_playlists la captura, registra el aviso y continúa con los demás. Lo comprueba test_get_all_playlists_skips_unreadable_files.\nPor qué no las otras: la excepción se captura, así que el provider arranca. No se carga vacía, porque no se ha podido leer nada. Y las playlists se cargan una sola vez, al arrancar; get_playlist no reintenta.",
+      "c": [
+        "e2p 88-96 91-94",
+        "e2p 100-105 101"
+      ],
       "ex": 2
     },
     {
@@ -2003,6 +2656,10 @@
         "None"
       ],
       "e": "Un KeyError es una excepción de Python, no de Ice, y no tiene representación en el protocolo. Ice la convierte en Ice.UnknownException con el texto del error. Por eso la solución captura el KeyError y lanza PlaylistError(id, \"Playlist not found\"), que sí está declarada.\nPor qué no las otras: Ice no la traduce sola a PlaylistError. ObjectNotExist significaría que el provider no existe. Y no devuelve None: el cliente recibe una excepción.",
+      "c": [
+        "e2p 135-139 136-139",
+        "e2s 55-62 58"
+      ],
       "ex": 2
     },
     {
@@ -2014,6 +2671,10 @@
         "PlaylistError(\"Empty playlist\")"
       ],
       "e": "goto() pide get_track_info de la pista 2 antes de entrar en keep_playing_state. Si lanza TrackError, la excepción sale sin parar la reproducción y la pista 1 sigue sonando. next() declara TrackError, así que llega al control con su tipo.\nPor qué no las otras: no se para, porque keep_playing_state no llega a ejecutarse. No se salta a la pista 3. Y la playlist no está vacía.",
+      "c": [
+        "e2r 184-190 190",
+        "e2r 119-126 121-122"
+      ],
       "ex": 2
     },
     {
@@ -2025,6 +2686,9 @@
         "get_playlist(string playlist_id)"
       ],
       "e": "El Slice v2 reparte las novedades así: ContentManager (render) añade load_playlist(string playlist_id); PlaybackController (render) añade next, previous y set_repeat; PlaylistManager (provider) tiene get_all_playlists y get_playlist.\nPor qué no las otras: get_all_playlists y get_playlist están en el provider. next() está en PlaybackController, no en ContentManager.",
+      "c": [
+        "e2s 69-77 74-76"
+      ],
       "ex": 2
     },
     {
@@ -2036,6 +2700,9 @@
         "Un servicio aparte de playlists"
       ],
       "e": "Las playlists se guardan en el provider, que es quien lee los ficheros. MediaProvider hereda de PlaylistManager, que ofrece get_all_playlists() y get_playlist(). El render pide la playlist con get_playlist y luego cada pista con get_track_info.\nPor qué no las otras: el render solo tiene load_playlist. El control no lee ficheros. Y no hay un servicio aparte.",
+      "c": [
+        "e2s 55-62 56-58,62"
+      ],
       "ex": 2
     },
     {
@@ -2047,6 +2714,10 @@
         "Se descarta la playlist"
       ],
       "e": "Sin repetición, al terminar la última pista next_index() devuelve None. on_track_end retorna sin tocar nada: el reproductor queda parado, el índice sigue en 2 (la tercera) y la última pista es la actual. Lo comprueba test_last_track_end_stops_without_repeat.\nPor qué no las otras: volver a la primera solo ocurre con repetición. El índice no pasa a 3, porque no hay posición 3. Y la playlist no se descarta.",
+      "c": [
+        "e2r 202-210 207-210",
+        "e2r 174-182 178,180,182"
+      ],
       "ex": 2
     },
     {
@@ -2058,6 +2729,10 @@
         "Una identidad UUID nueva por pista"
       ],
       "e": "on_track_end se ejecuta en el hilo del player, sin current. start_playback guardó en self.render_id la identidad con la que se abrió el flujo, y on_track_end la reutiliza para que el provider indexe el flujo nuevo con la misma clave.\nPor qué no las otras: current.id no existe fuera de una invocación. La identidad del provider no indexa flujos. Y un UUID nuevo daría una clave distinta.",
+      "c": [
+        "e2r 140-152 147",
+        "e2r 202-217 214"
+      ],
       "ex": 2
     },
     {
@@ -2069,6 +2744,10 @@
         "Lanza PlaylistError: ya hay una playlist cargada"
       ],
       "e": "load_playlist(P2) llama a goto, que asigna self.playlist = P2 y self.index = 0. Solo hay una playlist cargada a la vez, así que P2 sustituye a P1.\nPor qué no las otras: no hay cola de playlists ni combinación de listas. Y tener una cargada no impide cargar otra.",
+      "c": [
+        "e2r 93-102 98-102",
+        "e2r 119-126 122-125"
+      ],
       "ex": 2
     },
     {
@@ -2080,6 +2759,10 @@
         "Se lanza PlaylistError(\"Empty playlist\") igualmente, porque goto también la comprueba"
       ],
       "e": "goto accede a playlist.track_ids[index]. Con una lista vacía, track_ids[0] lanza IndexError, una excepción de Python que el control recibiría como UnknownException. Por eso la solución comprueba primero si está vacía y lanza PlaylistError(\"Empty playlist\").\nPor qué no las otras: el resultado no es el mismo, porque cambia la excepción. No se carga sin error. Y goto no comprueba si la lista está vacía; esa comprobación está en load_playlist.",
+      "c": [
+        "e2r 93-102 97-102",
+        "e2r 119-126 121"
+      ],
       "ex": 2
     },
     {
@@ -2091,6 +2774,9 @@
         "Nada: espera a que se cargue una playlist"
       ],
       "e": "play() comprueba primero que haya provider y después que haya pista cargada, igual que en la versión base. Sin pista lanza TrackError(\"No track loaded\").\nPor qué no las otras: no existe PlaylistError(\"No playlist loaded\"). No está sonando, así que no es PlayerError. Y play() no espera: responde con el error.",
+      "c": [
+        "e2r 128-138 133-134"
+      ],
       "ex": 2
     },
     {
@@ -2102,6 +2788,11 @@
         "Que previous() devuelve la pista anterior"
       ],
       "e": "La signatura es la misma, pero el significado cambia. En el ejercicio 2, previous() retrocede una posición en la playlist (no hay histórico, que era del ejercicio 1), y set_repeat() repite la playlist entera, no una pista.\nPor qué no las otras: la semántica no es la del ejercicio 1, porque el 2 parte del proyecto base. No pasan a ser oneway. Y previous() sigue devolviendo void.",
+      "c": [
+        "e2s 79-87 85-86",
+        "e2r 192-197 194-197",
+        "e2r 199-200 200"
+      ],
       "ex": 2
     },
     {
@@ -2113,6 +2804,9 @@
         "Solo las del ejercicio 1"
       ],
       "e": "El enunciado pide que make test siga pasando con las interfaces nuevas: las pruebas del proyecto base deben seguir funcionando. Además recomienda añadir pruebas propias en test/, usando la propiedad nueva para apuntar a un directorio de playlists de prueba.\nPor qué no las otras: no basta con las de playlists. Sí se exige que las pruebas pasen. Y el ejercicio 2 no depende del 1.",
+      "c": [
+        "e2mk 8-12 8-12"
+      ],
       "ex": 2
     },
     {
@@ -2124,6 +2818,10 @@
         "Lanza PlaylistError"
       ],
       "e": "La navegación es por posición: on_track_end pasa a index + 1 sin comparar ids. Si la pista 2 aparece dos veces seguidas, al terminar la primera aparición suena la segunda, que es la misma pista.\nPor qué no las otras: el render no detecta duplicados ni los salta. Y no hay ningún error por repetir.",
+      "c": [
+        "e2r 174-182 178-179",
+        "e2r 202-217 211-214"
+      ],
       "ex": 2
     },
     {
@@ -2135,6 +2833,9 @@
         "Se cargan en paralelo"
       ],
       "e": "load_playlists recorre sorted(glob(...)), así que el orden es alfabético por ruta: a.playlist antes que b.playlist. Ese orden también decide qué fichero gana si dos comparten id (el último).\nPor qué no las otras: no se mira la fecha del fichero. El orden no depende del sistema de ficheros, gracias a sorted(). Y la carga es secuencial.",
+      "c": [
+        "e2p 88-96 88"
+      ],
       "ex": 2
     },
     {
@@ -2146,6 +2847,10 @@
         "No, porque falta la clave"
       ],
       "e": "La clave description existe y su valor es una cadena vacía. str('') es '', y una descripción vacía es válida.\nPor qué no las otras: no hay ninguna comprobación de que description no esté vacía; ni siquiera es obligatoria. No se sustituye por el nombre. Y la clave no falta: existe con valor vacío.",
+      "c": [
+        "e2pl 1-8 4",
+        "e2p 110-116 113"
+      ],
       "ex": 2
     },
     {
@@ -2157,6 +2862,9 @@
         "Ninguna"
       ],
       "e": "En el Slice v2: idempotent Playlist get_playlist(string playlist_id) throws PlaylistError. Solo declara PlaylistError, para el id inexistente. get_all_playlists no declara excepciones.\nPor qué no las otras: get_playlist no consulta pistas, así que no necesita TrackError. BadReference es del render. Y sí declara una excepción.",
+      "c": [
+        "e2s 55-62 58"
+      ],
       "ex": 2
     },
     {
@@ -2168,6 +2876,10 @@
         "Lanza PlayerError(\"Already playing\")"
       ],
       "e": "load_track usa keep_playing_state: para la pista de P, carga X y la vuelve a reproducir desde el principio. Después hace self.playlist = None: P se descarta.\nPor qué no las otras: X no se añade a P. P no sigue cargada, porque load_track la descarta. Y no hay PlayerError, porque keep_playing_state para antes de reproducir.",
+      "c": [
+        "e2r 75-86 80-81,86",
+        "e2r 108-117 110-112,116-117"
+      ],
       "ex": 2
     },
     {
@@ -2179,6 +2891,10 @@
         "No hace nada"
       ],
       "e": "load_playlist empieza con ensure_provider_bound(), que lanza BadReference(\"No MediaProvider bound\") si no hay provider. Sin provider no se puede pedir la playlist.\nPor qué no las otras: no llega a pedir la playlist, así que no hay PlaylistError. No guarda el id para después. Y sí responde: con un error.",
+      "c": [
+        "e2r 93-102 94",
+        "e2r 42-44 43-44"
+      ],
       "ex": 2
     },
     {
@@ -2190,6 +2906,9 @@
         "Lanza PlaylistError(\"No previous track\") y mantiene la pista 0"
       ],
       "e": "previous() retorna si self.index == 0, haya o no repetición. El render sigue parado en la pista 0.\nPor qué no las otras: la lista no es circular hacia atrás. previous() no descarta la playlist. Y no lanza PlaylistError(\"No previous track\").",
+      "c": [
+        "e2r 192-197 194-195"
+      ],
       "ex": 2
     },
     {
@@ -2201,6 +2920,10 @@
         "Se carga la primera pista de P, como si se reiniciara la lista"
       ],
       "e": "stop() cierra el flujo si lo hay y para el player. Ya parado, no hay nada que cerrar, pero tampoco es un error: en el Slice es idempotent. No toca playlist ni índice.\nPor qué no las otras: no existe PlayerError(\"Already stopped\"). stop() no vuelve al estado inicial ni descarta la playlist. Y no recarga la primera pista.",
+      "c": [
+        "e2r 164-172 165-170",
+        "e2s 79-87 81"
+      ],
       "ex": 2
     }
   ]

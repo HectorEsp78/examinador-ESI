@@ -45,7 +45,8 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
   ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
   de 100 preguntas. Cada pregunta corregida tiene un botón «Ver en los apuntes» que
-  abre los apuntes del laboratorio en la página que la explica. Una pompa de jabón
+  abre los apuntes del laboratorio en la página que la explica, y muestra el trozo de
+  código real que da la respuesta. Una pompa de jabón
   flotante muestra la nota hasta el momento sobre el total del test (lo pendiente cuenta
   como en blanco); al pulsarla se ve el detalle. Al terminar se muestra la nota y todas las
   preguntas corregidas con una explicación.
@@ -63,6 +64,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 │   ├── js/app.js             # Catálogo, visor PDF.js, respuestas y corrección
 │   ├── js/lab-tests.js       # Tests de laboratorio y Problemas y Casos
 │   ├── js/bubble.js          # Pompa de jabón de la nota (WebGL y física de muelles)
+│   ├── js/code.js            # Código que responde a cada pregunta de laboratorio
 │   ├── data/lab_tests.json   # Bancos de preguntas de esos tests (generado)
 │   ├── data/exams.json       # Catálogo, preguntas, opciones y soluciones
 │   ├── data/ssdd_temario.json# Índice de diapositivas y sugerencias por pregunta
@@ -77,6 +79,8 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── tools/ssdd_explicaciones_redactadas.json # Textos de las explicaciones de SSDD
 ├── tools/lab_tests/          # Bancos fuente: parcial1, parcial2 y problemas (IceGrid)
 ├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
+├── tools/lab_codigo.py       # Extrae el código que responde a cada pregunta
+├── tools/lab_fragmentos.json # Fragmentos de código extraídos (generado)
 ├── past-exams/               # Clon original de UCLM-ESI/past-exams (no se sube)
 ├── .github/workflows/pages.yml
 ├── LICENSE
@@ -297,6 +301,32 @@ y 3, 4, 5 o 6; el 1 incluye el proyecto base): el script
 genera con ellas un test por ejercicio, comprueba que cada uno tenga al menos 30
 preguntas sin sesgo de longitud, y marca el test completo para que la app reparta
 las 30 preguntas a partes iguales entre los ejercicios. La app nunca la muestra en esa posición fija.
+
+### El código que responde a cada pregunta
+
+Al responder, bien o mal, y también en la corrección final, la explicación va acompañada
+del **trozo de código real que da la respuesta**, con su fichero, sus números de línea y
+las líneas decisivas resaltadas (`app/js/code.js`). Sale del proyecto base, de las
+soluciones de los ejercicios, de sus pruebas, de los descriptores de IceGrid o de la
+salida de las pruebas de despliegue. Las preguntas conceptuales, o las que plantean una
+variación, muestran el código original más cercano.
+
+Cada pregunta lo indica en `"c"` con referencias escritas a mano, «fichero
+inicio-fin líneas_destacadas» (los alias están en `tools/lab_codigo.py`):
+
+```json
+"c": ["e1r 189-198 195-198", "gp 85-95 93-94"]
+```
+
+El código original está en `recursos/`, que no se publica. Al cambiar una referencia o
+una solución hay que volver a extraer los fragmentos y generar los datos:
+
+```bash
+python3 tools/lab_codigo.py
+python3 tools/build_lab_tests.py
+```
+
+El generador rechaza una pregunta sin código o con una referencia que no exista.
 
 ### Apuntes del laboratorio
 

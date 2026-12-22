@@ -1,0 +1,2788 @@
+{
+ "ans 35-49": {
+  "f": "distribuir.yml",
+  "w": "IceGrid",
+  "n": 35,
+  "l": "conf",
+  "t": "- name: Código e interfaces (lo que cambia a menudo)\n  ansible.posix.synchronize:\n    src: ../spotifice/\n    dest: \"{{ destino }}/\"\n    copy_links: true          # media/ es un enlace simbólico en el equipo de desarrollo\n    rsync_opts: [\"--exclude=media*\", \"--exclude=__pycache__\", \"--exclude=.git\"]\n  tags: codigo\n\n- name: Contenido multimedia (pesado: rsync solo copia lo que cambia)\n  ansible.posix.synchronize:\n    src: \"../spotifice/{{ item }}/\"\n    dest: \"{{ destino }}/{{ item }}/\"\n    copy_links: true\n  loop: [media, media-a, media-b]\n  tags: media"
+ },
+ "ans 43-49": {
+  "f": "distribuir.yml",
+  "w": "IceGrid",
+  "n": 43,
+  "l": "conf",
+  "t": "- name: Contenido multimedia (pesado: rsync solo copia lo que cambia)\n  ansible.posix.synchronize:\n    src: \"../spotifice/{{ item }}/\"\n    dest: \"{{ destino }}/{{ item }}/\"\n    copy_links: true\n  loop: [media, media-a, media-b]\n  tags: media"
+ },
+ "c0 12-26": {
+  "f": "media_control.py",
+  "w": "Proyecto base",
+  "n": 12,
+  "l": "py",
+  "t": "def get_proxy(ic, property, cls):\n    proxy = ic.propertyToProxy(property)\n\n    for _ in range(5):\n        try:\n            proxy.ice_ping()\n            break\n        except Ice.ConnectionRefusedException:\n            sleep(0.5)\n\n    object = cls.checkedCast(proxy)\n    if object is None:\n        raise RuntimeError(f'Invalid proxy for {property}')\n\n    return object"
+ },
+ "c0 29-31": {
+  "f": "media_control.py",
+  "w": "Proyecto base",
+  "n": 29,
+  "l": "py",
+  "t": "def main(ic):\n    provider = get_proxy(ic, 'Spotifice.MediaProvider.Proxy', Spotifice.MediaProviderPrx)\n    render = get_proxy(ic, 'Spotifice.MediaRender.Proxy', Spotifice.MediaRenderPrx)"
+ },
+ "c0 45-46": {
+  "f": "media_control.py",
+  "w": "Proyecto base",
+  "n": 45,
+  "l": "py",
+  "t": "render.bind_media_provider(provider)\nrender.stop()"
+ },
+ "ctl 1-11": {
+  "f": "control.config",
+  "w": "IceGrid",
+  "n": 1,
+  "l": "conf",
+  "t": "# media_control.py fuera de IceGrid: solo conoce el registry y las identidades.\n# Los proxies son objetos bien conocidos (solo identidad): los resuelve el locator.\n# OJO: NO se pueden cambiar con --Spotifice.MediaProvider.Proxy=... en la línea de\n# órdenes: Ice.initialize() solo lee de argv las propiedades con prefijos reservados\n# (Ice., IceGrid., IceStorm....). Edita este fichero o usa \"make control P=provider2 R=render3\",\n# que genera una copia con los proxies elegidos.\n\nIce.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\nSpotifice.MediaProvider.Proxy = provider1\nSpotifice.MediaRender.Proxy = render1"
+ },
+ "ctl 1-2": {
+  "f": "control.config",
+  "w": "IceGrid",
+  "n": 1,
+  "l": "conf",
+  "t": "# media_control.py fuera de IceGrid: solo conoce el registry y las identidades.\n# Los proxies son objetos bien conocidos (solo identidad): los resuelve el locator."
+ },
+ "ctl 13-16": {
+  "f": "control.config",
+  "w": "IceGrid",
+  "n": 13,
+  "l": "conf",
+  "t": "# Variantes útiles:\n#   indirecto (objeto@adaptador):  Spotifice.MediaProvider.Proxy = provider1@provider1.Adapter\n#   directo (sin locator):          Spotifice.MediaProvider.Proxy = provider1:tcp -h 127.0.0.1 -p <puerto>\n#Ice.Trace.Locator = 1"
+ },
+ "ctl 8-11": {
+  "f": "control.config",
+  "w": "IceGrid",
+  "n": 8,
+  "l": "conf",
+  "t": "Ice.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\nSpotifice.MediaProvider.Proxy = provider1\nSpotifice.MediaRender.Proxy = render1"
+ },
+ "ctl 8-15": {
+  "f": "control.config",
+  "w": "IceGrid",
+  "n": 8,
+  "l": "conf",
+  "t": "Ice.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\nSpotifice.MediaProvider.Proxy = provider1\nSpotifice.MediaRender.Proxy = render1\n\n# Variantes útiles:\n#   indirecto (objeto@adaptador):  Spotifice.MediaProvider.Proxy = provider1@provider1.Adapter\n#   directo (sin locator):          Spotifice.MediaProvider.Proxy = provider1:tcp -h 127.0.0.1 -p <puerto>"
+ },
+ "d1 13-17": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 13,
+  "l": "xml",
+  "t": "<!-- exe + option: el nodo ejecuta \"python3 media_provider.py &lt;config\n     generada por el nodo en su directorio de datos&gt;\" (añade la opción Ice.Config). Por eso funciona el main() que exige\n     un argumento. -->\n<server id=\"provider1\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider.py</option>"
+ },
+ "d1 16-24": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 16,
+  "l": "xml",
+  "t": "<server id=\"provider1\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider.py</option>\n  <!-- El nombre debe ser el mismo que el de createObjectAdapter(). Sin puerto fijo:\n       el nodo registra en el registry el que elija el sistema operativo. -->\n  <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           id=\"provider1.Adapter\">\n    <!-- Objeto bien conocido: los clientes lo localizan solo por \"provider1\". -->\n    <object identity=\"provider1\" type=\"::Spotifice::MediaProvider\"/>\n  </adapter>"
+ },
+ "d1 16-28": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 16,
+  "l": "xml",
+  "t": "<server id=\"provider1\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider.py</option>\n  <!-- El nombre debe ser el mismo que el de createObjectAdapter(). Sin puerto fijo:\n       el nodo registra en el registry el que elija el sistema operativo. -->\n  <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           id=\"provider1.Adapter\">\n    <!-- Objeto bien conocido: los clientes lo localizan solo por \"provider1\". -->\n    <object identity=\"provider1\" type=\"::Spotifice::MediaProvider\"/>\n  </adapter>\n  <property name=\"Spotifice.MediaProvider.Identity\" value=\"provider1\"/>\n  <!-- Relativa al pwd del servidor, no al directorio desde el que lanzaste el nodo. -->\n  <property name=\"Spotifice.MediaProvider.Content\" value=\"media\"/>\n</server>"
+ },
+ "d1 20-24": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 20,
+  "l": "xml",
+  "t": "<adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n         id=\"provider1.Adapter\">\n  <!-- Objeto bien conocido: los clientes lo localizan solo por \"provider1\". -->\n  <object identity=\"provider1\" type=\"::Spotifice::MediaProvider\"/>\n</adapter>"
+ },
+ "d1 30-34": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 30,
+  "l": "xml",
+  "t": "<!-- on-demand: el nodo no lo arranca hasta que alguien resuelve su adaptador. -->\n<server id=\"render1\" exe=\"python3\" pwd=\"${root}\" activation=\"on-demand\">\n  <option>media_render.py</option>\n  <adapter name=\"Spotifice.MediaRenderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           id=\"render1.Adapter\">"
+ },
+ "d1 30-38": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 30,
+  "l": "xml",
+  "t": "<!-- on-demand: el nodo no lo arranca hasta que alguien resuelve su adaptador. -->\n<server id=\"render1\" exe=\"python3\" pwd=\"${root}\" activation=\"on-demand\">\n  <option>media_render.py</option>\n  <adapter name=\"Spotifice.MediaRenderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           id=\"render1.Adapter\">\n    <object identity=\"render1\" type=\"::Spotifice::MediaRender\"/>\n  </adapter>\n  <property name=\"Spotifice.MediaRender.Identity\" value=\"render1\"/>\n</server>"
+ },
+ "d1 8-9": {
+  "f": "escenario1.xml",
+  "w": "IceGrid",
+  "n": 8,
+  "l": "xml",
+  "t": "<!-- Directorio del proyecto en el nodo. Se fija al añadir la aplicación (root=...). -->\n<variable name=\"root\" value=\".\"/>"
+ },
+ "d3 10-22": {
+  "f": "escenario3.xml",
+  "w": "IceGrid",
+  "n": 10,
+  "l": "xml",
+  "t": "<server-template id=\"MediaProviderTemplate\">\n  <parameter name=\"name\"/>\n  <parameter name=\"content\" default=\"media\"/>\n  <server id=\"${name}\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n    <option>media_provider.py</option>\n    <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n             id=\"${server}.Adapter\">\n      <object identity=\"${name}\" type=\"::Spotifice::MediaProvider\"/>\n    </adapter>\n    <property name=\"Spotifice.MediaProvider.Identity\" value=\"${name}\"/>\n    <property name=\"Spotifice.MediaProvider.Content\" value=\"${content}\"/>\n  </server>\n</server-template>"
+ },
+ "d3 24-34": {
+  "f": "escenario3.xml",
+  "w": "IceGrid",
+  "n": 24,
+  "l": "xml",
+  "t": "<server-template id=\"MediaRenderTemplate\">\n  <parameter name=\"name\"/>\n  <server id=\"${name}\" exe=\"python3\" pwd=\"${root}\" activation=\"on-demand\">\n    <option>media_render.py</option>\n    <adapter name=\"Spotifice.MediaRenderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n             id=\"${server}.Adapter\">\n      <object identity=\"${name}\" type=\"::Spotifice::MediaRender\"/>\n    </adapter>\n    <property name=\"Spotifice.MediaRender.Identity\" value=\"${name}\"/>\n  </server>\n</server-template>"
+ },
+ "d3 38-45": {
+  "f": "escenario3.xml",
+  "w": "IceGrid",
+  "n": 38,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <server-instance template=\"MediaProviderTemplate\" name=\"provider1\" content=\"media-a\"/>\n  <server-instance template=\"MediaRenderTemplate\" name=\"render1\"/>\n</node>\n<node name=\"node2\">\n  <server-instance template=\"MediaProviderTemplate\" name=\"provider2\" content=\"media-b\"/>\n  <server-instance template=\"MediaRenderTemplate\" name=\"render2\"/>\n</node>"
+ },
+ "d4 13-25": {
+  "f": "escenario4.xml",
+  "w": "IceGrid",
+  "n": 13,
+  "l": "xml",
+  "t": "<server id=\"multi1\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider_multi.py</option>\n  <property name=\"Spotifice.MediaProvider.Identities\" value=\"providerA, providerB\"/>\n  <property name=\"Spotifice.MediaProvider.providerA.Content\" value=\"media-a\"/>\n  <property name=\"Spotifice.MediaProvider.providerB.Content\" value=\"media-b\"/>\n  <!-- Un adaptador, dos objetos bien conocidos con identidades distintas:\n       comparten endpoints (mismo puerto) y el mismo id de adaptador. -->\n  <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           id=\"multi1.Adapter\">\n    <object identity=\"providerA\" type=\"::Spotifice::MediaProvider\"/>\n    <object identity=\"providerB\" type=\"::Spotifice::MediaProvider\"/>\n  </adapter>\n</server>"
+ },
+ "d6 15-25": {
+  "f": "escenario6.xml",
+  "w": "IceGrid",
+  "n": 15,
+  "l": "xml",
+  "t": "<server-template id=\"Provider\">\n  <parameter name=\"name\"/>\n  <server id=\"${name}\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n    <option>media_provider.py</option>\n    <!-- ${ip} es una variable del NODO: cada instancia toma la de la máquina donde corre -->\n    <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h ${ip}\" id=\"${name}.Adapter\">\n      <object identity=\"${name}\" type=\"::Spotifice::MediaProvider\"\n              property=\"Spotifice.MediaProvider.Identity\"/>\n    </adapter>\n  </server>\n</server-template>"
+ },
+ "d6 38-41": {
+  "f": "escenario6.xml",
+  "w": "IceGrid",
+  "n": 38,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <variable name=\"ip\" value=\"192.168.1.11\"/>\n  <server-instance template=\"Provider\" name=\"provider1\"/>\n</node>"
+ },
+ "d7 16-28": {
+  "f": "escenario7.xml",
+  "w": "IceGrid",
+  "n": 16,
+  "l": "xml",
+  "t": "<server-template id=\"MediaProviderTemplate\">\n  <parameter name=\"name\"/>\n  <parameter name=\"activation\"/>\n  <server id=\"${name}\" exe=\"python3\" pwd=\"${root}\" activation=\"${activation}\"\n          activation-timeout=\"20\" deactivation-timeout=\"10\">\n    <option>media_provider.py</option>\n    <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n             id=\"${server}.Adapter\">\n      <object identity=\"${name}\" type=\"::Spotifice::MediaProvider\"/>\n    </adapter>\n    <property name=\"Spotifice.MediaProvider.Identity\" value=\"${name}\"/>\n    <property name=\"Spotifice.MediaProvider.Content\" value=\"${content}\"/>\n  </server>"
+ },
+ "d7 2-8": {
+  "f": "escenario7.xml",
+  "w": "IceGrid",
+  "n": 2,
+  "l": "xml",
+  "t": "<!-- Escenario 7: ciclo de vida y fallos. Tres providers iguales que solo se diferencian\n     en el modo de activación, para comparar qué hace el nodo con cada uno:\n       always     arranca con el nodo y el nodo lo vuelve a arrancar si termina\n       on-demand  arranca cuando un cliente resuelve su adaptador (locator)\n       manual     solo arranca con \"server start\" (o si se fuerza desde la admin)\n     Experimentos (ver README): kill -9 de cada uno, node shutdown, reiniciar el registry,\n     y \"application update\" cambiando una propiedad de uno solo. -->"
+ },
+ "d7 31-34": {
+  "f": "escenario7.xml",
+  "w": "IceGrid",
+  "n": 31,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <server-instance template=\"MediaProviderTemplate\" name=\"always1\" activation=\"always\"/>\n  <server-instance template=\"MediaProviderTemplate\" name=\"ondemand1\" activation=\"on-demand\"/>\n  <server-instance template=\"MediaProviderTemplate\" name=\"manual1\" activation=\"manual\"/>"
+ },
+ "d8 12-20": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 12,
+  "l": "xml",
+  "t": "<!-- n-replicas: cuántas réplicas incluye la respuesta del locator. Con 2, el\n     cliente recibe los endpoints de las réplicas 1 y 2 y, si una no responde,\n     prueba la otra sin volver a preguntar al registry.\n     OJO (comprobado en pruebas/resultados/escenario8.txt): el locator los da en\n     orden, pero el cliente elige entre ellos según Ice.Default.EndpointSelection,\n     que por defecto es Random. Así que \"ordered\" con n-replicas=2 reparte al azar\n     entre 1 y 2 (nunca la 3). Con EndpointSelection=Ordered, o con n-replicas=1,\n     siempre atiende la réplica 1. -->\n<load-balancing type=\"ordered\" n-replicas=\"2\"/>"
+ },
+ "d8 12-22": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 12,
+  "l": "xml",
+  "t": "<!-- n-replicas: cuántas réplicas incluye la respuesta del locator. Con 2, el\n     cliente recibe los endpoints de las réplicas 1 y 2 y, si una no responde,\n     prueba la otra sin volver a preguntar al registry.\n     OJO (comprobado en pruebas/resultados/escenario8.txt): el locator los da en\n     orden, pero el cliente elige entre ellos según Ice.Default.EndpointSelection,\n     que por defecto es Random. Así que \"ordered\" con n-replicas=2 reparte al azar\n     entre 1 y 2 (nunca la 3). Con EndpointSelection=Ordered, o con n-replicas=1,\n     siempre atiende la réplica 1. -->\n<load-balancing type=\"ordered\" n-replicas=\"2\"/>\n<!-- El objeto bien conocido se declara en el GRUPO, no en los adaptadores. -->\n<object identity=\"mediaProvider\" type=\"::Spotifice::MediaProvider\"/>"
+ },
+ "d8 20-23": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 20,
+  "l": "xml",
+  "t": "  <load-balancing type=\"ordered\" n-replicas=\"2\"/>\n  <!-- El objeto bien conocido se declara en el GRUPO, no en los adaptadores. -->\n  <object identity=\"mediaProvider\" type=\"::Spotifice::MediaProvider\"/>\n</replica-group>"
+ },
+ "d8 28-29": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 28,
+  "l": "xml",
+  "t": "<server id=\"MediaProvider-${index}\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider.py</option>"
+ },
+ "d8 28-37": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 28,
+  "l": "xml",
+  "t": "<server id=\"MediaProvider-${index}\" exe=\"python3\" pwd=\"${root}\" activation=\"always\">\n  <option>media_provider.py</option>\n  <!-- Misma identidad en todas las réplicas: si no, el proxy replicado solo\n       funcionaría en la que tuviera esa identidad (ObjectNotExistException). -->\n  <property name=\"Spotifice.MediaProvider.Identity\" value=\"mediaProvider\"/>\n  <property name=\"Spotifice.MediaProvider.Content\" value=\"media\"/>\n  <!-- Sin id explícito: IceGrid usa \"<servidor>.<adaptador>\", distinto en cada una. -->\n  <adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n           replica-group=\"Spotifice.MediaProviderGroup\" priority=\"${priority}\"/>\n</server>"
+ },
+ "d8 34-36": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 34,
+  "l": "xml",
+  "t": "<!-- Sin id explícito: IceGrid usa \"<servidor>.<adaptador>\", distinto en cada una. -->\n<adapter name=\"Spotifice.MediaProviderAdapter\" endpoints=\"tcp -h 127.0.0.1\"\n         replica-group=\"Spotifice.MediaProviderGroup\" priority=\"${priority}\"/>"
+ },
+ "d8 40-41": {
+  "f": "escenario8.xml",
+  "w": "IceGrid",
+  "n": 40,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <server-instance template=\"ReplicaTemplate\" index=\"1\" priority=\"1\"/>"
+ },
+ "e1cc 1-2": {
+  "f": "control.config",
+  "w": "Ejercicio 1",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProvider.Proxy=mediaProvider0:tcp -p 10000\nSpotifice.MediaRender.Proxy=mediaRender0:tcp -p 10001"
+ },
+ "e1pc 1-3": {
+  "f": "provider.config",
+  "w": "Ejercicio 1",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProviderAdapter.Endpoints = tcp -p 10000\nSpotifice.MediaProvider.Content = media\nSpotifice.MediaProvider.Identity = mediaProvider0"
+ },
+ "e1r 110-115": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 110,
+  "l": "py",
+  "t": "def start_playback(self, render_id):\n    try:\n        self.provider.open_stream(render_id, self.current_track.id)\n    except Spotifice.BadIdentity as e:\n        logger.error(f\"Error starting stream: {e.reason}\")\n        raise Spotifice.StreamError(reason=\"Stream setup failed\")"
+ },
+ "e1r 110-124": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 110,
+  "l": "py",
+  "t": "def start_playback(self, render_id):\n    try:\n        self.provider.open_stream(render_id, self.current_track.id)\n    except Spotifice.BadIdentity as e:\n        logger.error(f\"Error starting stream: {e.reason}\")\n        raise Spotifice.StreamError(reason=\"Stream setup failed\")\n\n    self.render_id = render_id\n    self.generation += 1\n    self.player.play(partial(self.read_chunk, self.provider, render_id),\n                     on_track_exhausted=partial(self.on_track_end, self.generation))\n    if not self.player.confirm_play_starts():\n        raise Spotifice.PlayerError(reason=\"Failed to confirm playback\")\n\n    self.state = State.PLAYING"
+ },
+ "e1r 117-120": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 117,
+  "l": "py",
+  "t": "self.render_id = render_id\nself.generation += 1\nself.player.play(partial(self.read_chunk, self.provider, render_id),\n                 on_track_exhausted=partial(self.on_track_end, self.generation))"
+ },
+ "e1r 117-124": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 117,
+  "l": "py",
+  "t": "self.render_id = render_id\nself.generation += 1\nself.player.play(partial(self.read_chunk, self.provider, render_id),\n                 on_track_exhausted=partial(self.on_track_end, self.generation))\nif not self.player.confirm_play_starts():\n    raise Spotifice.PlayerError(reason=\"Failed to confirm playback\")\n\nself.state = State.PLAYING"
+ },
+ "e1r 126-131": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 126,
+  "l": "py",
+  "t": "def play(self, current=None):\n    assert current, \"remote invocation required\"\n\n    self.ensure_provider_bound()                                  # BadReference\n    if not self.current_track:\n        raise Spotifice.TrackError(reason=\"No track loaded\")      # TrackError"
+ },
+ "e1r 133-135": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 133,
+  "l": "py",
+  "t": "with self.lock:\n    if self.state == State.PLAYING:\n        raise Spotifice.PlayerError(reason=\"Already playing\")"
+ },
+ "e1r 133-145": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 133,
+  "l": "py",
+  "t": "with self.lock:\n    if self.state == State.PLAYING:\n        raise Spotifice.PlayerError(reason=\"Already playing\")\n\n    if self.state == State.PAUSED and self.player.is_playing():\n        # hay pipeline en pausa: se reanuda en el mismo punto\n        if not self.player.resume():\n            raise Spotifice.PlayerError(reason=\"Failed to resume playback\")\n        self.state = State.PLAYING\n        return\n\n    # STOPPED, o PAUSED tras un cambio de pista (sin pipeline): desde el principio\n    self.start_playback(current.id)"
+ },
+ "e1r 147-157": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 147,
+  "l": "py",
+  "t": "def pause(self, current=None):\n    with self.lock:\n        if self.state == State.STOPPED:\n            raise Spotifice.PlayerError(reason=\"Cannot pause when stopped\")\n        if self.state == State.PAUSED:\n            return                                                # idempotente\n\n        if not self.player.pause():\n            raise Spotifice.PlayerError(reason=\"Failed to pause playback\")\n        self.state = State.PAUSED\n    logger.info(\"Paused\")"
+ },
+ "e1r 159-167": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 159,
+  "l": "py",
+  "t": "def read_chunk(self, provider, render_id, chunk_size):\n    try:\n        return provider.get_chunk(render_id, chunk_size)\n    except Spotifice.IOError as e:\n        logger.error(f\"Playback of track '{e.item}' aborted: {e.reason}\")\n    except Spotifice.StreamError as e:\n        logger.info(f\"Stream closed while reading: {e.reason}\")\n    except Ice.Exception as e:\n        logger.critical(e)"
+ },
+ "e1r 169-178": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 169,
+  "l": "py",
+  "t": "def stop(self, current=None):\n    with self.lock:\n        if self.provider and current:\n            self.provider.close_stream(current.id)\n\n        self.state = State.STOPPED          # stop() conserva la pista actual\n        if not self.player.stop():\n            raise Spotifice.PlayerError(reason=\"Failed to confirm stop\")\n\n    logger.info(\"Stopped\")"
+ },
+ "e1r 180-184": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 180,
+  "l": "py",
+  "t": "def get_status(self, current=None):\n    return Spotifice.PlaybackStatus(\n        state=self.state,\n        current_track=self.current_track,\n        is_repeating=self.repeat)"
+ },
+ "e1r 186-187": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 186,
+  "l": "py",
+  "t": "def set_repeat(self, enabled, current=None):\n    self.repeat = enabled"
+ },
+ "e1r 189-198": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 189,
+  "l": "py",
+  "t": "def previous(self, current=None):\n    with self.lock:\n        if len(self.history) < 2:\n            return                          # sin pista anterior: no hace nada\n\n        self.ensure_provider_bound()\n        previous_id = self.history[-2]\n        track = self.provider.get_track_info(previous_id)   # si falla, histórico intacto\n        self.change_track(track, current)\n        self.history.pop()                  # se descarta la pista abandonada"
+ },
+ "e1r 202-206": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 202,
+  "l": "py",
+  "t": "def on_track_end(self, generation):\n    \"\"\"Lo invoca el GstPlayer (en otro hilo) cuando se agota la pista.\"\"\"\n    with self.lock:\n        if generation != self.generation or self.state != State.PLAYING:\n            return                          # final de una reproducción ya abandonada"
+ },
+ "e1r 202-214": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 202,
+  "l": "py",
+  "t": "def on_track_end(self, generation):\n    \"\"\"Lo invoca el GstPlayer (en otro hilo) cuando se agota la pista.\"\"\"\n    with self.lock:\n        if generation != self.generation or self.state != State.PLAYING:\n            return                          # final de una reproducción ya abandonada\n\n        if self.repeat and self.provider:\n            try:\n                self.start_playback(self.render_id)\n                logger.info(\"Repeating track\")\n                return\n            except (Spotifice.Error, Ice.Exception) as e:\n                logger.error(f\"Repeat failed: {e}\")"
+ },
+ "e1r 202-217": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 202,
+  "l": "py",
+  "t": "def on_track_end(self, generation):\n    \"\"\"Lo invoca el GstPlayer (en otro hilo) cuando se agota la pista.\"\"\"\n    with self.lock:\n        if generation != self.generation or self.state != State.PLAYING:\n            return                          # final de una reproducción ya abandonada\n\n        if self.repeat and self.provider:\n            try:\n                self.start_playback(self.render_id)\n                logger.info(\"Repeating track\")\n                return\n            except (Spotifice.Error, Ice.Exception) as e:\n                logger.error(f\"Repeat failed: {e}\")\n\n        self.state = State.STOPPED          # la pista sigue siendo la actual\n    logger.info(\"Track finished\")"
+ },
+ "e1r 229-243": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 229,
+  "l": "py",
+  "t": "def main(ic, player):\n    shutdown_on_interrupt(ic)\n\n    servant = MediaRenderI(player)\n\n    properties = ic.getProperties()\n    identity = properties.getPropertyWithDefault(\n        'Spotifice.MediaRender.Identity',  str(uuid.uuid1()))\n\n    adapter = ic.createObjectAdapter('Spotifice.MediaRenderAdapter')\n    proxy = adapter.add(servant, ic.stringToIdentity(identity))\n    logger.info(f\"MediaRender: {proxy}\")\n\n    adapter.activate()\n    while not ic.isShutdown():"
+ },
+ "e1r 234-242": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 234,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaRender.Identity',  str(uuid.uuid1()))\n\nadapter = ic.createObjectAdapter('Spotifice.MediaRenderAdapter')\nproxy = adapter.add(servant, ic.stringToIdentity(identity))\nlogger.info(f\"MediaRender: {proxy}\")\n\nadapter.activate()"
+ },
+ "e1r 26-36": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 26,
+  "l": "py",
+  "t": "def __init__(self, player):\n    self.player = player\n    self.provider = None\n    self.current_track = None\n\n    # --- ejercicio 1 ---\n    self.state = State.STOPPED   # PLAYING / PAUSED / STOPPED\n    self.repeat = False          # repetir la pista actual al terminar\n    self.history = []            # ids de las pistas cargadas (la última es la actual)\n    self.render_id = None        # identidad con la que se abrió el flujo (para el hilo del player)\n    self.generation = 0          # distingue cada reproducción para ignorar finales \"viejos\""
+ },
+ "e1r 31-38": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 31,
+  "l": "py",
+  "t": "# --- ejercicio 1 ---\nself.state = State.STOPPED   # PLAYING / PAUSED / STOPPED\nself.repeat = False          # repetir la pista actual al terminar\nself.history = []            # ids de las pistas cargadas (la última es la actual)\nself.render_id = None        # identidad con la que se abrió el flujo (para el hilo del player)\nself.generation = 0          # distingue cada reproducción para ignorar finales \"viejos\"\n# El fin de pista llega desde un hilo del player, en paralelo a las invocaciones remotas\nself.lock = threading.RLock()"
+ },
+ "e1r 40-42": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 40,
+  "l": "py",
+  "t": "def ensure_provider_bound(self):\n    if not self.provider:\n        raise Spotifice.BadReference(reason=\"No MediaProvider bound\")"
+ },
+ "e1r 46-58": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 46,
+  "l": "py",
+  "t": "def bind_media_provider(self, media_provider, current=None):\n    if media_provider is None:\n        raise Spotifice.BadReference(reason=\"Null MediaProvider\")\n    try:\n        proxy = media_provider.ice_timeout(500)\n        proxy.ice_ping()\n    except Ice.ConnectionRefusedException as e:\n        raise Spotifice.BadReference(reason=f\"MediaProvider not reachable: {e}\")\n\n    with self.lock:\n        self.provider = media_provider\n        self.history.clear()        # el histórico se vacía al vincular\n    logger.info(f\"Bound to MediaProvider '{id2str(media_provider.ice_getIdentity())}'\")"
+ },
+ "e1r 55-58": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 55,
+  "l": "py",
+  "t": "with self.lock:\n    self.provider = media_provider\n    self.history.clear()        # el histórico se vacía al vincular\nlogger.info(f\"Bound to MediaProvider '{id2str(media_provider.ice_getIdentity())}'\")"
+ },
+ "e1r 60-69": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 60,
+  "l": "py",
+  "t": "def unbind_media_provider(self, current=None):\n    with self.lock:\n        try:\n            self.stop(current)\n        except Spotifice.PlayerError as e:\n            logger.error(f\"Unbinding despite stop failure: {e.reason}\")\n\n        self.provider = None\n        self.history.clear()        # ... y al desvincular\n    logger.info(\"Unbound MediaProvider\")"
+ },
+ "e1r 73-87": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 73,
+  "l": "py",
+  "t": "def load_track(self, track_id, current=None):\n    self.ensure_provider_bound()\n\n    with self.lock:\n        try:\n            track = self.provider.get_track_info(track_id)\n        except Spotifice.TrackError as e:\n            logger.error(f\"Error setting track: {e.reason}\")\n            raise\n\n        # volver a cargar la pista actual no modifica el histórico\n        reloading = self.current_track is not None and self.current_track.id == track_id\n        self.change_track(track, current)\n        if not reloading:\n            self.history.append(track_id)"
+ },
+ "e1r 83-87": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 83,
+  "l": "py",
+  "t": "# volver a cargar la pista actual no modifica el histórico\nreloading = self.current_track is not None and self.current_track.id == track_id\nself.change_track(track, current)\nif not reloading:\n    self.history.append(track_id)"
+ },
+ "e1r 96-108": {
+  "f": "media_render.py",
+  "w": "Ejercicio 1",
+  "n": 96,
+  "l": "py",
+  "t": "def change_track(self, track, current):\n    \"\"\"Cambia de pista conservando el estado (Cuadro 1). La nueva empieza desde el principio.\"\"\"\n    saved_state = self.state\n    if saved_state != State.STOPPED:\n        self.stop(current)              # cierra flujo y pipeline -> STOPPED\n\n    self.current_track = track\n\n    if saved_state == State.PLAYING:\n        self.start_playback(current.id)\n    elif saved_state == State.PAUSED:\n        # la nueva pista queda \"en pausa\" sin pipeline: play() la empezará desde 0\n        self.state = State.PAUSED"
+ },
+ "e1rc 1-2": {
+  "f": "render.config",
+  "w": "Ejercicio 1",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaRenderAdapter.Endpoints = tcp -p 10001\nSpotifice.MediaRender.Identity = mediaRender0"
+ },
+ "e1s 25-38": {
+  "f": "spotifice_v1.ice",
+  "w": "Ejercicio 1",
+  "n": 25,
+  "l": "ice",
+  "t": "interface MusicLibrary {\n    idempotent TrackInfoSeq get_all_tracks() throws IOError;\n    idempotent TrackInfo get_track_info(string track_id) throws IOError, TrackError;\n};\n\ninterface StreamManager {\n    idempotent void open_stream(Ice::Identity media_render_id, string track_id)\n        throws BadIdentity, IOError, TrackError;\n    idempotent void close_stream(Ice::Identity media_render_id);\n    AudioChunk get_chunk(Ice::Identity media_render_id, int chunk_size)\n        throws IOError, StreamError;\n};\n\ninterface MediaProvider extends MusicLibrary, StreamManager {};"
+ },
+ "e1s 47-52": {
+  "f": "spotifice_v1.ice",
+  "w": "Ejercicio 1",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 1\nclass PlaybackStatus {\n    PlaybackState state;\n    TrackInfo current_track;\n    bool is_repeating;\n};"
+ },
+ "e1s 5-8": {
+  "f": "spotifice_v1.ice",
+  "w": "Ejercicio 1",
+  "n": 5,
+  "l": "ice",
+  "t": "class TrackInfo {\n    string id;\n    string title;\n};"
+ },
+ "e1s 65-74": {
+  "f": "spotifice_v1.ice",
+  "w": "Ejercicio 1",
+  "n": 65,
+  "l": "ice",
+  "t": "interface PlaybackController {\n    void play() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent void stop() throws PlayerError;\n\n    // new in version 1\n    idempotent void pause() throws PlayerError;\n    idempotent PlaybackStatus get_status();\n    void previous() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent void set_repeat(bool enabled);\n};"
+ },
+ "e1t 162-163": {
+  "f": "test_render_v1.py",
+  "w": "Ejercicio 1",
+  "n": 162,
+  "l": "py",
+  "t": "def test_history_2(self):\n    self.assertEqual(self.run_sequence([A, B, C, 'prev', 'prev']), A)"
+ },
+ "e1t 168-169": {
+  "f": "test_render_v1.py",
+  "w": "Ejercicio 1",
+  "n": 168,
+  "l": "py",
+  "t": "def test_history_4(self):\n    self.assertEqual(self.run_sequence([A, B, B, 'prev']), A)"
+ },
+ "e1t 171-172": {
+  "f": "test_render_v1.py",
+  "w": "Ejercicio 1",
+  "n": 171,
+  "l": "py",
+  "t": "def test_history_5(self):\n    self.assertEqual(self.run_sequence([A, B, 'prev', C, 'prev']), A)"
+ },
+ "e1t 186-194": {
+  "f": "test_render_v1.py",
+  "w": "Ejercicio 1",
+  "n": 186,
+  "l": "py",
+  "t": "def test_listing_2(self):\n    self.bind()\n    self.sut.load_track(A); self.sut.play();   self.assertStatus(S.PLAYING, A)\n    self.sut.load_track(B);                    self.assertStatus(S.PLAYING, B)\n    self.sut.pause();                          self.assertStatus(S.PAUSED, B)\n    self.sut.previous();                       self.assertStatus(S.PAUSED, A)\n    self.sut.play();                           self.assertStatus(S.PLAYING, A)\n    self.sut.set_repeat(enabled=True)\n    self.sut.stop();                           self.assertStatus(S.STOPPED, A)"
+ },
+ "e2mk 8-12": {
+  "f": "Makefile",
+  "w": "Ejercicio 2",
+  "n": 8,
+  "l": "conf",
+  "t": "test:\n    clear\n    for t in test/test_*.py; do \\\n        pytest -v $$t || exit 1; \\\n    done"
+ },
+ "e2p 100-105": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 100,
+  "l": "py",
+  "t": "def read_playlist(self, filepath):\n    with open(filepath, encoding='utf-8') as f:\n        data = json.load(f)\n\n    created_at = datetime.strptime(data['created_at'], '%d-%m-%Y')\n    created_at = int(created_at.replace(tzinfo=timezone.utc).timestamp())"
+ },
+ "e2p 100-108": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 100,
+  "l": "py",
+  "t": "def read_playlist(self, filepath):\n    with open(filepath, encoding='utf-8') as f:\n        data = json.load(f)\n\n    created_at = datetime.strptime(data['created_at'], '%d-%m-%Y')\n    created_at = int(created_at.replace(tzinfo=timezone.utc).timestamp())\n\n    # se descartan las pistas que este provider no tiene\n    track_ids = [tid for tid in data['track_ids'] if tid in self.tracks]"
+ },
+ "e2p 100-116": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 100,
+  "l": "py",
+  "t": "def read_playlist(self, filepath):\n    with open(filepath, encoding='utf-8') as f:\n        data = json.load(f)\n\n    created_at = datetime.strptime(data['created_at'], '%d-%m-%Y')\n    created_at = int(created_at.replace(tzinfo=timezone.utc).timestamp())\n\n    # se descartan las pistas que este provider no tiene\n    track_ids = [tid for tid in data['track_ids'] if tid in self.tracks]\n\n    return Spotifice.Playlist(\n        id=str(data['id']),\n        name=str(data.get('name', '')),\n        description=str(data.get('description', '')),\n        owner=str(data.get('owner', '')),\n        created_at=created_at,\n        track_ids=track_ids)"
+ },
+ "e2p 110-116": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 110,
+  "l": "py",
+  "t": "return Spotifice.Playlist(\n    id=str(data['id']),\n    name=str(data.get('name', '')),\n    description=str(data.get('description', '')),\n    owner=str(data.get('owner', '')),\n    created_at=created_at,\n    track_ids=track_ids)"
+ },
+ "e2p 132-133": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 132,
+  "l": "py",
+  "t": "def get_all_playlists(self, current=None):\n    return list(self.playlists.values())"
+ },
+ "e2p 135-139": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 135,
+  "l": "py",
+  "t": "def get_playlist(self, playlist_id, current=None):\n    try:\n        return self.playlists[playlist_id]\n    except KeyError:\n        raise Spotifice.PlaylistError(playlist_id, \"Playlist not found\")"
+ },
+ "e2p 189-199": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 189,
+  "l": "py",
+  "t": "def main(ic):\n    shutdown_on_interrupt(ic)\n\n    properties = ic.getProperties()\n    identity = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))\n    media_dir = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Content', 'media')\n    playlists_dir = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Playlists', 'playlists')\n    servant = MediaProviderI(Path(media_dir), Path(playlists_dir))"
+ },
+ "e2p 52-59": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 52,
+  "l": "py",
+  "t": "def __init__(self, media_dir, playlists_dir='playlists'):\n    self.media_dir = Path(media_dir)\n    self.playlists_dir = Path(playlists_dir)\n    self.tracks = {}  # track_id -> LocalTrack\n    self.active_streams = {}  # media_render_id -> StreamedFile\n    self.playlists = {}  # playlist_id -> Spotifice.Playlist\n    self.load_media()\n    self.load_playlists()"
+ },
+ "e2p 67-70": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 67,
+  "l": "py",
+  "t": "def load_media(self):\n    for filepath in sorted(Path(self.media_dir).iterdir()):\n        if not filepath.is_file() or filepath.suffix.lower() != \".mp3\":\n            continue"
+ },
+ "e2p 83-86": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 83,
+  "l": "py",
+  "t": "def load_playlists(self):\n    if not self.playlists_dir.is_dir():\n        logger.warning(f\"Playlists directory '{self.playlists_dir}' not found: no playlists\")\n        return"
+ },
+ "e2p 83-96": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 83,
+  "l": "py",
+  "t": "def load_playlists(self):\n    if not self.playlists_dir.is_dir():\n        logger.warning(f\"Playlists directory '{self.playlists_dir}' not found: no playlists\")\n        return\n\n    for filepath in sorted(self.playlists_dir.glob('*.playlist')):\n        try:\n            playlist = self.read_playlist(filepath)\n        except (OSError, ValueError, KeyError, TypeError) as e:\n            # json.JSONDecodeError es subclase de ValueError; strptime lanza ValueError\n            logger.warning(f\"Skipping playlist '{filepath.name}': {e!r}\")\n            continue\n\n        self.playlists[playlist.id] = playlist"
+ },
+ "e2p 88-96": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 2",
+  "n": 88,
+  "l": "py",
+  "t": "for filepath in sorted(self.playlists_dir.glob('*.playlist')):\n    try:\n        playlist = self.read_playlist(filepath)\n    except (OSError, ValueError, KeyError, TypeError) as e:\n        # json.JSONDecodeError es subclase de ValueError; strptime lanza ValueError\n        logger.warning(f\"Skipping playlist '{filepath.name}': {e!r}\")\n        continue\n\n    self.playlists[playlist.id] = playlist"
+ },
+ "e2pc 1-4": {
+  "f": "provider.config",
+  "w": "Ejercicio 2",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProviderAdapter.Endpoints = tcp -p 10000\nSpotifice.MediaProvider.Content = media\nSpotifice.MediaProvider.Identity = mediaProvider0\nSpotifice.MediaProvider.Playlists = playlists"
+ },
+ "e2pl 1-8": {
+  "f": "portal2-vol1.playlist",
+  "w": "Ejercicio 2",
+  "n": 1,
+  "l": "json",
+  "t": "{\n    \"id\": \"Portal2-vol1\",\n    \"name\": \"Portal 2 Soundtrack Volume 1\",\n    \"description\": \"\",\n    \"owner\": \"Valve Inc\",\n    \"created_at\": \"25-05-2011\",\n    \"track_ids\": [\n        \"31dea92aa14e4ccd\","
+ },
+ "e2r 108-117": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 108,
+  "l": "py",
+  "t": "@contextmanager\ndef keep_playing_state(self, current):\n    playing = self.player.is_playing()\n    if playing:\n        self.stop(current)\n    try:\n        yield\n    finally:\n        if playing:\n            self.play(current)"
+ },
+ "e2r 119-126": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 119,
+  "l": "py",
+  "t": "def goto(self, playlist, index, current):\n    \"\"\"Carga la pista 'index' de la playlist manteniendo el estado del reproductor.\"\"\"\n    track = self.provider.get_track_info(playlist.track_ids[index])\n    with self.keep_playing_state(current):\n        self.current_track = track\n        self.playlist = playlist\n        self.index = index\n    logger.info(f\"Playlist track {index + 1}/{len(playlist.track_ids)}: {track.title}\")"
+ },
+ "e2r 128-138": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 128,
+  "l": "py",
+  "t": "def play(self, current=None):\n    assert current, \"remote invocation required\"\n\n    self.ensure_provider_bound()\n\n    if not self.current_track:\n        raise Spotifice.TrackError(reason=\"No track loaded\")\n\n    with self.lock:\n        self.ensure_player_stopped()\n        self.start_playback(current.id)"
+ },
+ "e2r 140-152": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 140,
+  "l": "py",
+  "t": "def start_playback(self, render_id):\n    try:\n        self.provider.open_stream(render_id, self.current_track.id)\n    except Spotifice.BadIdentity as e:\n        logger.error(f\"Error starting stream: {e.reason}\")\n        raise Spotifice.StreamError(reason=\"Stream setup failed\")\n\n    self.render_id = render_id\n    self.generation += 1\n    self.player.play(partial(self.read_chunk, self.provider, render_id),\n                     on_track_exhausted=partial(self.on_track_end, self.generation))\n    if not self.player.confirm_play_starts():\n        raise Spotifice.PlayerError(reason=\"Failed to confirm playback\")"
+ },
+ "e2r 164-172": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 164,
+  "l": "py",
+  "t": "def stop(self, current=None):\n    with self.lock:\n        if self.provider and current:\n            self.provider.close_stream(current.id)\n\n        if not self.player.stop():\n            raise Spotifice.PlayerError(reason=\"Failed to confirm stop\")\n\n    logger.info(\"Stopped\")"
+ },
+ "e2r 174-182": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 174,
+  "l": "py",
+  "t": "def next_index(self):\n    \"\"\"Índice de la pista siguiente, o None si no hay que moverse.\"\"\"\n    if self.playlist is None:\n        return None\n    if self.index + 1 < len(self.playlist.track_ids):\n        return self.index + 1\n    if self.repeat:\n        return 0\n    return None"
+ },
+ "e2r 184-190": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 184,
+  "l": "py",
+  "t": "def next(self, current=None):\n    with self.lock:\n        index = self.next_index()\n        if index is None:\n            return                          # sin playlist o en la última sin repetición\n        self.ensure_provider_bound()\n        self.goto(self.playlist, index, current)"
+ },
+ "e2r 192-197": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 192,
+  "l": "py",
+  "t": "def previous(self, current=None):\n    with self.lock:\n        if self.playlist is None or self.index == 0:\n            return                          # en la primera no hace nada (aunque haya repeat)\n        self.ensure_provider_bound()\n        self.goto(self.playlist, self.index - 1, current)"
+ },
+ "e2r 199-200": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 199,
+  "l": "py",
+  "t": "def set_repeat(self, enabled, current=None):\n    self.repeat = enabled"
+ },
+ "e2r 202-210": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 202,
+  "l": "py",
+  "t": "def on_track_end(self, generation):\n    \"\"\"Lo invoca el GstPlayer (en otro hilo) cuando la pista se agota.\"\"\"\n    with self.lock:\n        if generation != self.generation or self.provider is None:\n            return\n        index = self.next_index()\n        if index is None:\n            logger.info(\"Track finished\")   # se para; la pista sigue siendo la actual\n            return"
+ },
+ "e2r 202-217": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 202,
+  "l": "py",
+  "t": "def on_track_end(self, generation):\n    \"\"\"Lo invoca el GstPlayer (en otro hilo) cuando la pista se agota.\"\"\"\n    with self.lock:\n        if generation != self.generation or self.provider is None:\n            return\n        index = self.next_index()\n        if index is None:\n            logger.info(\"Track finished\")   # se para; la pista sigue siendo la actual\n            return\n        try:\n            self.current_track = self.provider.get_track_info(self.playlist.track_ids[index])\n            self.index = index\n            self.start_playback(self.render_id)\n            logger.info(f\"Auto-advance to: {self.current_track.title}\")\n        except (Spotifice.Error, Ice.Exception) as e:\n            logger.error(f\"Could not advance to the next track: {e}\")"
+ },
+ "e2r 30-36": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 30,
+  "l": "py",
+  "t": "# --- ejercicio 2 ---\nself.playlist = None        # Spotifice.Playlist cargada (o None)\nself.index = 0              # posición de la pista actual dentro de la playlist\nself.repeat = False         # repetir la playlist\nself.render_id = None       # identidad usada al abrir el flujo (para el hilo del player)\nself.generation = 0         # identifica cada reproducción (ignora finales viejos)\nself.lock = threading.RLock()"
+ },
+ "e2r 38-40": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 38,
+  "l": "py",
+  "t": "def ensure_player_stopped(self):\n    if self.player.is_playing():\n        raise Spotifice.PlayerError(reason=\"Already playing\")"
+ },
+ "e2r 42-44": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 42,
+  "l": "py",
+  "t": "def ensure_provider_bound(self):\n    if not self.provider:\n        raise Spotifice.BadReference(reason=\"No MediaProvider bound\")"
+ },
+ "e2r 48-60": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 48,
+  "l": "py",
+  "t": "def bind_media_provider(self, media_provider, current=None):\n    if media_provider is None:\n        raise Spotifice.BadReference(reason=\"Null MediaProvider\")\n    try:\n        proxy = media_provider.ice_timeout(500)\n        proxy.ice_ping()\n    except Ice.ConnectionRefusedException as e:\n        raise Spotifice.BadReference(reason=f\"MediaProvider not reachable: {e}\")\n\n    with self.lock:\n        self.provider = media_provider\n        self.playlist = None                    # descarta la playlist\n    logger.info(f\"Bound to MediaProvider '{id2str(media_provider.ice_getIdentity())}'\")"
+ },
+ "e2r 57-59": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 57,
+  "l": "py",
+  "t": "with self.lock:\n    self.provider = media_provider\n    self.playlist = None                    # descarta la playlist"
+ },
+ "e2r 62-71": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 62,
+  "l": "py",
+  "t": "def unbind_media_provider(self, current=None):\n    with self.lock:\n        try:\n            self.stop(current)\n        except Spotifice.PlayerError as e:\n            logger.error(f\"Unbinding despite stop failure: {e.reason}\")\n\n        self.provider = None\n        self.playlist = None                    # descarta la playlist\n    logger.info(\"Unbound MediaProvider\")"
+ },
+ "e2r 69-70": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 69,
+  "l": "py",
+  "t": "self.provider = None\nself.playlist = None                    # descarta la playlist"
+ },
+ "e2r 75-86": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 75,
+  "l": "py",
+  "t": "def load_track(self, track_id, current=None):\n    self.ensure_provider_bound()\n\n    with self.lock:\n        try:\n            with self.keep_playing_state(current):\n                self.current_track = self.provider.get_track_info(track_id)\n        except Spotifice.TrackError as e:\n            logger.error(f\"Error setting track: {e.reason}\")\n            raise\n\n        self.playlist = None                    # load_track() descarta la playlist"
+ },
+ "e2r 90-91": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 90,
+  "l": "py",
+  "t": "def get_current_track(self, current=None):\n    return self.current_track"
+ },
+ "e2r 93-102": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 93,
+  "l": "py",
+  "t": "def load_playlist(self, playlist_id, current=None):\n    self.ensure_provider_bound()\n\n    with self.lock:\n        # Primero se valida todo: si algo falla, el reproductor no cambia\n        playlist = self.provider.get_playlist(playlist_id)       # PlaylistError\n        if not playlist.track_ids:\n            raise Spotifice.PlaylistError(playlist_id, \"Empty playlist\")\n\n        self.goto(playlist, 0, current)"
+ },
+ "e2r 96-102": {
+  "f": "media_render.py",
+  "w": "Ejercicio 2",
+  "n": 96,
+  "l": "py",
+  "t": "with self.lock:\n    # Primero se valida todo: si algo falla, el reproductor no cambia\n    playlist = self.provider.get_playlist(playlist_id)       # PlaylistError\n    if not playlist.track_ids:\n        raise Spotifice.PlaylistError(playlist_id, \"Empty playlist\")\n\n    self.goto(playlist, 0, current)"
+ },
+ "e2s 18-29": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 18,
+  "l": "ice",
+  "t": "exception IOError extends Error{};\nexception BadIdentity extends Error{};\nexception BadReference extends Error{};\nexception PlayerError extends Error{};\nexception StreamError extends Error{};\nexception TrackError extends Error{};\nexception PlaylistError extends Error{};  // new in version 2\n\ninterface MusicLibrary {\n    idempotent TrackInfoSeq get_all_tracks() throws IOError;\n    idempotent TrackInfo get_track_info(string track_id) throws IOError, TrackError;\n};"
+ },
+ "e2s 39-50": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 39,
+  "l": "ice",
+  "t": "// new in version 2\nsequence<string> TrackIdSeq;\n\n// new in version 2\nclass Playlist {\n    string id;\n    string name;\n    string description;\n    string owner;\n    long created_at;\n    TrackIdSeq track_ids;\n};"
+ },
+ "e2s 42-50": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 42,
+  "l": "ice",
+  "t": "// new in version 2\nclass Playlist {\n    string id;\n    string name;\n    string description;\n    string owner;\n    long created_at;\n    TrackIdSeq track_ids;\n};"
+ },
+ "e2s 55-62": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 55,
+  "l": "ice",
+  "t": "// new in version 2\ninterface PlaylistManager {\n    idempotent PlaylistSeq get_all_playlists();\n    idempotent Playlist get_playlist(string playlist_id) throws PlaylistError;\n};\n\n// changed in version 2\ninterface MediaProvider extends MusicLibrary, PlaylistManager, StreamManager {};"
+ },
+ "e2s 69-77": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 69,
+  "l": "ice",
+  "t": "interface ContentManager {\n    idempotent void load_track(string track_id)\n        throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent TrackInfo get_current_track();\n\n    // new in version 2\n    idempotent void load_playlist(string playlist_id)\n        throws BadReference, IOError, PlayerError, PlaylistError, StreamError, TrackError;\n};"
+ },
+ "e2s 79-87": {
+  "f": "spotifice_v2.ice",
+  "w": "Ejercicio 2",
+  "n": 79,
+  "l": "ice",
+  "t": "interface PlaybackController {\n    void play() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent void stop() throws PlayerError;\n\n    // new in version 2\n    void next() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    void previous() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent void set_repeat(bool enabled);\n};"
+ },
+ "e2t 104-108": {
+  "f": "test_playlists.py",
+  "w": "Ejercicio 2",
+  "n": 104,
+  "l": "py",
+  "t": "def test_load_playlist_not_found_keeps_player(self):\n    self.sut.load_track(T2)\n    with self.assertRaises(Spotifice.PlaylistError):\n        self.sut.load_playlist('nope')\n    self.assertEqual(self.current(), T2)"
+ },
+ "e2t 182-190": {
+  "f": "test_playlists.py",
+  "w": "Ejercicio 2",
+  "n": 182,
+  "l": "py",
+  "t": "def test_listing_2(self):\n    playlists = {p.id: p for p in self.provider.get_all_playlists()}\n    self.sut.load_playlist(playlists['three'].id);  self.assertEqual(self.current(), T4)\n    self.sut.play()\n    self.sut.next();                                self.assertEqual(self.current(), T2)\n    self.sut.stop()\n    self.sut.previous();                            self.assertEqual(self.current(), T4)\n    self.sut.play()\n    self.sut.set_repeat(enabled=True)"
+ },
+ "e2t 79-83": {
+  "f": "test_playlists.py",
+  "w": "Ejercicio 2",
+  "n": 79,
+  "l": "py",
+  "t": "class MissingPlaylistsDirTests(PlaylistTestCase):\n    playlists_dir = Path('test/does-not-exist')\n\n    def test_no_playlists(self):\n        self.assertEqual(self.provider.get_all_playlists(), [])"
+ },
+ "e3c 45-54": {
+  "f": "media_control.py",
+  "w": "Ejercicio 3",
+  "n": 45,
+  "l": "py",
+  "t": "# Listado 2 del enunciado del ejercicio 3: autenticar y vincular con la sesión\nprops = ic.getProperties()\nusername = props.getPropertyWithDefault('Spotifice.User.Name', 'user')\npassword = props.getPropertyWithDefault('Spotifice.User.Password', 'secret')\n\ntry:\n    stream_mng = provider.authenticate(render, username, password)\nexcept Spotifice.AuthError as e:\n    print(f\"Authentication failed for '{e.item}': {e.reason}\")\n    return"
+ },
+ "e3c 59-75": {
+  "f": "media_control.py",
+  "w": "Ejercicio 3",
+  "n": 59,
+  "l": "py",
+  "t": "try:\n    render.bind_media_provider(provider, stream_mng)\n    render.stop()\n\n    print(\"Loading track into MediaRender...\")\n    render.load_track(tracks[0].id)\n    render.play()\n    sleep(5)\n\n    render.stop()\n    render.load_track(tracks[1].id)\n    render.play()\n    sleep(5)\n    render.unbind_media_provider()\nfinally:\n    stream_mng.close()      # destruye la sesión en el provider\n    print(\"Session closed\")"
+ },
+ "e3cc 1-4": {
+  "f": "control.config",
+  "w": "Ejercicio 3",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProvider.Proxy=mediaProvider0:tcp -p 10000\nSpotifice.MediaRender.Proxy=mediaRender0:tcp -p 10001\nSpotifice.User.Name = user\nSpotifice.User.Password = secret"
+ },
+ "e3p 107-113": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 107,
+  "l": "py",
+  "t": "def close(self, current=None):\n    self.close_stream()\n    try:\n        current.adapter.remove(current.id)   # el objeto deja de existir\n    except Ice.NotRegisteredException:\n        pass\n    logger.info(f\"Session closed for user '{self.user.username}'\")"
+ },
+ "e3p 116-122": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 116,
+  "l": "py",
+  "t": "def open_stream(self, track_id, current=None):\n    track = self.provider.get_track(track_id)               # TrackError\n    with self.lock:\n        self.close_stream()\n        self.stream = StreamedFile(track.info, track.path)  # IOError\n    logger.info(f\"Open stream for track '{track.info.title}' \"\n                f\"(user '{self.user.username}', render '{self.render_name}')\")"
+ },
+ "e3p 124-129": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 124,
+  "l": "py",
+  "t": "def close_stream(self, current=None):\n    with self.lock:\n        if self.stream:\n            self.stream.close()\n            self.stream = None\n            logger.info(f\"Closed stream for user '{self.user.username}'\")"
+ },
+ "e3p 131-145": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 131,
+  "l": "py",
+  "t": "def get_chunk(self, chunk_size, current=None):\n    with self.lock:\n        if self.stream is None:\n            raise Spotifice.StreamError(self.user.username, \"No open stream for session\")\n        streamed_file = self.stream\n\n    try:\n        data = streamed_file.read(chunk_size)\n    except Exception as e:\n        raise Spotifice.IOError(streamed_file.track.id, f\"Error reading file: {e}\")\n\n    if not data:\n        logger.info(f\"Track exhausted: '{streamed_file.track.title}'\")\n        self.close_stream()\n    return data"
+ },
+ "e3p 155-159": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 155,
+  "l": "py",
+  "t": "def get_track(self, track_id):\n    try:\n        return self.tracks[track_id]\n    except KeyError:\n        raise Spotifice.TrackError(track_id, \"Track not found\")"
+ },
+ "e3p 190-195": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 190,
+  "l": "py",
+  "t": "def check_credentials(self, username, password):\n    user = self.users.get(username)\n    # mismo mensaje para usuario inexistente y contraseña mala: no se da pistas al atacante\n    if user is None or not verify_password(password, user.salt, user.digest):\n        raise Spotifice.AuthError(username, \"Invalid credentials\")\n    return user"
+ },
+ "e3p 197-208": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 197,
+  "l": "py",
+  "t": "def authenticate(self, media_render, username, password, current=None):\n    if media_render is None:\n        raise Spotifice.BadReference(reason=\"Invalid MediaRender reference\")\n\n    user = self.check_credentials(username, password)\n\n    render_name = id2str(media_render.ice_getIdentity())\n    servant = SecureStreamManagerI(self, user.info, render_name)\n    # factoría: un objeto remoto nuevo por sesión, con identidad aleatoria (UUID)\n    proxy = current.adapter.addWithUUID(servant)\n    logger.info(f\"User '{username}' authenticated for render '{render_name}'\")\n    return Spotifice.SecureStreamManagerPrx.uncheckedCast(proxy)"
+ },
+ "e3p 201-208": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 201,
+  "l": "py",
+  "t": "user = self.check_credentials(username, password)\n\nrender_name = id2str(media_render.ice_getIdentity())\nservant = SecureStreamManagerI(self, user.info, render_name)\n# factoría: un objeto remoto nuevo por sesión, con identidad aleatoria (UUID)\nproxy = current.adapter.addWithUUID(servant)\nlogger.info(f\"User '{username}' authenticated for render '{render_name}'\")\nreturn Spotifice.SecureStreamManagerPrx.uncheckedCast(proxy)"
+ },
+ "e3p 220-230": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 220,
+  "l": "py",
+  "t": "def main(ic):\n    shutdown_on_interrupt(ic)\n\n    properties = ic.getProperties()\n    identity = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))\n    media_dir = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Content', 'media')\n    users_file = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.UsersFile', 'users.json')\n    servant = MediaProviderI(Path(media_dir), Path(users_file))"
+ },
+ "e3p 223-230": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 223,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))\nmedia_dir = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.Content', 'media')\nusers_file = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.UsersFile', 'users.json')\nservant = MediaProviderI(Path(media_dir), Path(users_file))"
+ },
+ "e3p 32-34": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 32,
+  "l": "py",
+  "t": "def verify_password(password: str, salt: str, digest: str) -> bool:\n    calc = hashlib.md5((password + salt).encode('utf-8')).hexdigest()\n    return secrets.compare_digest(calc, digest)"
+ },
+ "e3p 37-39": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 37,
+  "l": "py",
+  "t": "def iso_to_epoch(text):\n    # \"2025-01-01T00:00:00Z\" -> segundos desde epoch (\"Z\" no lo acepta fromisoformat en Python < 3.11)\n    return int(datetime.fromisoformat(text.replace('Z', '+00:00')).timestamp())"
+ },
+ "e3p 42-50": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 42,
+  "l": "py",
+  "t": "def load_users(users_file):\n    \"\"\"Lee el JSON de usuarios: {username: {fullname, email, created_at, salt, digest, ...}}.\"\"\"\n    users = {}\n    try:\n        with open(users_file, encoding='utf-8') as f:\n            data = json.load(f)\n    except (OSError, ValueError) as e:\n        logger.error(f\"Cannot load users file '{users_file}': {e}\")\n        return users"
+ },
+ "e3p 52-64": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 52,
+  "l": "py",
+  "t": "for username, entry in data.items():\n    try:\n        info = Spotifice.UserInfo(\n            username=username,\n            fullname=entry['fullname'],\n            email=entry['email'],\n            created_at=iso_to_epoch(entry['created_at']))\n        users[username] = User(info, entry['salt'], entry['digest'])\n    except (KeyError, ValueError, TypeError, AttributeError) as e:\n        logger.warning(f\"Skipping user '{username}': {e!r}\")\n\nlogger.info(f\"Load users: {len(users)} users\")\nreturn users"
+ },
+ "e3p 96-101": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 3",
+  "n": 96,
+  "l": "py",
+  "t": "def __init__(self, provider, user_info, render_name):\n    self.provider = provider          # sirviente MediaProviderI (acceso a las pistas)\n    self.user = user_info\n    self.render_name = render_name\n    self.stream = None\n    self.lock = threading.RLock()"
+ },
+ "e3pc 1-1": {
+  "f": "provider.config",
+  "w": "Ejercicio 3",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProviderAdapter.Endpoints = tcp -p 10000"
+ },
+ "e3r 102-110": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 102,
+  "l": "py",
+  "t": "def play(self, current=None):\n    assert current, \"remote invocation required\"\n\n    self.ensure_provider_bound()\n\n    if not self.current_track:\n        raise Spotifice.TrackError(reason=\"No track loaded\")\n\n    self.ensure_player_stopped()"
+ },
+ "e3r 102-115": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 102,
+  "l": "py",
+  "t": "def play(self, current=None):\n    assert current, \"remote invocation required\"\n\n    self.ensure_provider_bound()\n\n    if not self.current_track:\n        raise Spotifice.TrackError(reason=\"No track loaded\")\n\n    self.ensure_player_stopped()\n\n    try:\n        self.session.open_stream(self.current_track.id)\n    except Ice.ObjectNotExistException:\n        raise Spotifice.BadReference(reason=\"Session closed or expired\")"
+ },
+ "e3r 112-119": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 112,
+  "l": "py",
+  "t": "try:\n    self.session.open_stream(self.current_track.id)\nexcept Ice.ObjectNotExistException:\n    raise Spotifice.BadReference(reason=\"Session closed or expired\")\n\nself.player.play(partial(self.read_chunk, self.session))\nif not self.player.confirm_play_starts():\n    raise Spotifice.PlayerError(reason=\"Failed to confirm playback\")"
+ },
+ "e3r 121-129": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 121,
+  "l": "py",
+  "t": "def read_chunk(self, session, chunk_size):\n    try:\n        return session.get_chunk(chunk_size)\n    except Spotifice.IOError as e:\n        logger.error(f\"Playback of track '{e.item}' aborted: {e.reason}\")\n    except Spotifice.StreamError as e:\n        logger.info(f\"Stream closed while reading: {e.reason}\")\n    except Ice.Exception as e:\n        logger.critical(e)"
+ },
+ "e3r 131-143": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 131,
+  "l": "py",
+  "t": "def stop(self, current=None):\n    if self.session:\n        try:\n            self.session.close_stream()\n        except Ice.ObjectNotExistException:\n            logger.warning(\"Session no longer exists\")\n        except Ice.LocalException as e:\n            logger.warning(f\"Could not close stream: {e}\")\n\n    if not self.player.stop():\n        raise Spotifice.PlayerError(reason=\"Failed to confirm stop\")\n\n    logger.info(\"Stopped\")"
+ },
+ "e3r 25-29": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 25,
+  "l": "py",
+  "t": "def __init__(self, player):\n    self.player = player\n    self.provider = None\n    self.session = None          # SecureStreamManager* obtenido con authenticate()\n    self.current_track = None"
+ },
+ "e3r 41-43": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 41,
+  "l": "py",
+  "t": "def bind_media_provider(self, provider, secure_stream_manager, current=None):\n    if provider is None or secure_stream_manager is None:\n        raise Spotifice.BadReference(reason=\"Null MediaProvider or SecureStreamManager\")"
+ },
+ "e3r 45-51": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 45,
+  "l": "py",
+  "t": "for proxy, name in ((provider, \"MediaProvider\"), (secure_stream_manager, \"Session\")):\n    try:\n        proxy.ice_timeout(500).ice_ping()\n    except Ice.ObjectNotExistException:\n        raise Spotifice.BadReference(reason=f\"{name} does not exist\")\n    except Ice.LocalException as e:\n        raise Spotifice.BadReference(reason=f\"{name} not reachable: {e}\")"
+ },
+ "e3r 45-59": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 45,
+  "l": "py",
+  "t": "for proxy, name in ((provider, \"MediaProvider\"), (secure_stream_manager, \"Session\")):\n    try:\n        proxy.ice_timeout(500).ice_ping()\n    except Ice.ObjectNotExistException:\n        raise Spotifice.BadReference(reason=f\"{name} does not exist\")\n    except Ice.LocalException as e:\n        raise Spotifice.BadReference(reason=f\"{name} not reachable: {e}\")\n\nif self.player.is_playing():\n    self.stop(current)              # no mezclar el flujo de la sesión anterior\n\nself.provider = provider\nself.session = secure_stream_manager\nlogger.info(f\"Bound to MediaProvider '{id2str(provider.ice_getIdentity())}' \"\n            f\"with session '{id2str(secure_stream_manager.ice_getIdentity())}'\")"
+ },
+ "e3r 53-59": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 53,
+  "l": "py",
+  "t": "if self.player.is_playing():\n    self.stop(current)              # no mezclar el flujo de la sesión anterior\n\nself.provider = provider\nself.session = secure_stream_manager\nlogger.info(f\"Bound to MediaProvider '{id2str(provider.ice_getIdentity())}' \"\n            f\"with session '{id2str(secure_stream_manager.ice_getIdentity())}'\")"
+ },
+ "e3r 61-69": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 61,
+  "l": "py",
+  "t": "def unbind_media_provider(self, current=None):\n    try:\n        self.stop(current)\n    except Spotifice.PlayerError as e:\n        logger.error(f\"Unbinding despite stop failure: {e.reason}\")\n\n    self.provider = None\n    self.session = None\n    logger.info(\"Unbound MediaProvider\")"
+ },
+ "e3r 73-84": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 73,
+  "l": "py",
+  "t": "def load_track(self, track_id, current=None):\n    self.ensure_provider_bound()\n\n    try:\n        with self.keep_playing_state(current):\n            self.current_track = self.provider.get_track_info(track_id)\n\n        logger.info(f\"Current track set to: {self.current_track.title}\")\n\n    except Spotifice.TrackError as e:\n        logger.error(f\"Error setting track: {e.reason}\")\n        raise"
+ },
+ "e3r 91-100": {
+  "f": "media_render.py",
+  "w": "Ejercicio 3",
+  "n": 91,
+  "l": "py",
+  "t": "@contextmanager\ndef keep_playing_state(self, current):\n    playing = self.player.is_playing()\n    if playing:\n        self.stop(current)\n    try:\n        yield\n    finally:\n        if playing:\n            self.play(current)"
+ },
+ "e3s 24-30": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 24,
+  "l": "ice",
+  "t": "// new in version 3\nstruct UserInfo {\n    string username;\n    string fullname;\n    string email;\n    long created_at;\n}"
+ },
+ "e3s 24-36": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 24,
+  "l": "ice",
+  "t": "// new in version 3\nstruct UserInfo {\n    string username;\n    string fullname;\n    string email;\n    long created_at;\n}\n\n// new in version 3\ninterface Session {\n    idempotent UserInfo get_user_info();\n    idempotent void close();\n}"
+ },
+ "e3s 32-36": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 32,
+  "l": "ice",
+  "t": "// new in version 3\ninterface Session {\n    idempotent UserInfo get_user_info();\n    idempotent void close();\n}"
+ },
+ "e3s 38-41": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 38,
+  "l": "ice",
+  "t": "interface MusicLibrary {\n    idempotent TrackInfoSeq get_all_tracks() throws IOError;\n    idempotent TrackInfo get_track_info(string track_id) throws IOError, TrackError;\n};"
+ },
+ "e3s 43-45": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 43,
+  "l": "ice",
+  "t": "// new in version 3\n[\"deprecate:StreamManager is deprecated, use authenticate()\"]\ninterface StreamManager {};"
+ },
+ "e3s 43-52": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 43,
+  "l": "ice",
+  "t": "// new in version 3\n[\"deprecate:StreamManager is deprecated, use authenticate()\"]\ninterface StreamManager {};\n\n// new in version 3\ninterface SecureStreamManager extends Session {\n    idempotent void open_stream(string track_id) throws IOError, TrackError;\n    idempotent void close_stream();\n    AudioChunk get_chunk(int chunk_size) throws IOError, StreamError;\n};"
+ },
+ "e3s 47-52": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 3\ninterface SecureStreamManager extends Session {\n    idempotent void open_stream(string track_id) throws IOError, TrackError;\n    idempotent void close_stream();\n    AudioChunk get_chunk(int chunk_size) throws IOError, StreamError;\n};"
+ },
+ "e3s 47-62": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 3\ninterface SecureStreamManager extends Session {\n    idempotent void open_stream(string track_id) throws IOError, TrackError;\n    idempotent void close_stream();\n    AudioChunk get_chunk(int chunk_size) throws IOError, StreamError;\n};\n\n// new in version 3\n// foreward declaration\ninterface MediaRender;\n\n// new in version 3\ninterface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n};"
+ },
+ "e3s 54-62": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 54,
+  "l": "ice",
+  "t": "// new in version 3\n// foreward declaration\ninterface MediaRender;\n\n// new in version 3\ninterface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n};"
+ },
+ "e3s 58-62": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 58,
+  "l": "ice",
+  "t": "// new in version 3\ninterface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n};"
+ },
+ "e3s 58-64": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 58,
+  "l": "ice",
+  "t": "// new in version 3\ninterface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n};\n\ninterface MediaProvider extends MusicLibrary, AuthManager {};"
+ },
+ "e3s 66-70": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 66,
+  "l": "ice",
+  "t": "interface RenderConnectivity {\n    idempotent void bind_media_provider(MediaProvider* provider, SecureStreamManager* secure_stream_manager)\n        throws BadReference;\n    idempotent void unbind_media_provider();\n};"
+ },
+ "e3s 78-83": {
+  "f": "spotifice_v3.ice",
+  "w": "Ejercicio 3",
+  "n": 78,
+  "l": "ice",
+  "t": "interface PlaybackController {\n    void play() throws BadReference, IOError, PlayerError, StreamError, TrackError;\n    idempotent void stop() throws PlayerError;\n};\n\ninterface MediaRender extends RenderConnectivity, ContentManager, PlaybackController {};"
+ },
+ "e3t 43-46": {
+  "f": "test_auth.py",
+  "w": "Ejercicio 3",
+  "n": 43,
+  "l": "py",
+  "t": "def test_each_authentication_is_a_different_session(self):\n    s1 = self.sut.authenticate(self.render, 'user', 'secret')\n    s2 = self.sut.authenticate(self.render, 'user', 'secret')\n    self.assertNotEqual(s1.ice_getIdentity(), s2.ice_getIdentity())"
+ },
+ "e3t 57-61": {
+  "f": "test_auth.py",
+  "w": "Ejercicio 3",
+  "n": 57,
+  "l": "py",
+  "t": "def test_closed_session_does_not_exist(self):\n    session = self.sut.authenticate(self.render, 'user', 'secret')\n    session.close()\n    with self.assertRaises(Ice.ObjectNotExistException):\n        session.get_user_info()"
+ },
+ "e3t 63-64": {
+  "f": "test_auth.py",
+  "w": "Ejercicio 3",
+  "n": 63,
+  "l": "py",
+  "t": "def test_music_library_is_public(self):\n    self.assertEqual(len(self.sut.get_all_tracks()), 4)"
+ },
+ "e3tp 15-24": {
+  "f": "test_provider.py",
+  "w": "Ejercicio 3",
+  "n": 15,
+  "l": "py",
+  "t": "def setUp(self):\n    provider_props = {\n        'Spotifice.MediaProviderAdapter.Endpoints': f'tcp -p {self.provider_port}',\n        'Spotifice.MediaProvider.Content': str(MEDIA),\n        'Spotifice.MediaProvider.UsersFile': 'test/users-fixture.json',\n        'Spotifice.MediaProvider.Identity': self.provider_identity\n    }\n    provider_strprx = f'{self.provider_identity}:tcp -p {self.provider_port} -t 500'\n    self.create_server(main, provider_props)\n    self.sut = self.create_proxy(provider_strprx, Spotifice.MediaProviderPrx)"
+ },
+ "e3u 1-19": {
+  "f": "users.json",
+  "w": "Ejercicio 3",
+  "n": 1,
+  "l": "json",
+  "t": "{\n  \"user\": {\n    \"comment\": \"password 'secret'\",\n    \"fullname\": \"Testing User\",\n    \"email\": \"test.user@example.com\",\n    \"is_premium\": false,\n    \"created_at\": \"2025-01-01T00:00:00Z\",\n    \"salt\": \"1239459d33341643\",\n    \"digest\": \"e749c418e1ccbf65c090c5c7859647b8\"\n  },\n  \"jdoe\": {\n    \"comment\": \"password 'jdoe123'\",\n    \"fullname\": \"John Doe\",\n    \"email\": \"jdoe@example.com\",\n    \"is_premium\": false,\n    \"created_at\": \"2024-12-23T00:00:00Z\",\n    \"salt\": \"7638e527d9c9d67a\",\n    \"digest\": \"1763b227199003fcfba7b1c9dace6614\"\n  }"
+ },
+ "e3u 2-10": {
+  "f": "users.json",
+  "w": "Ejercicio 3",
+  "n": 2,
+  "l": "json",
+  "t": "\"user\": {\n  \"comment\": \"password 'secret'\",\n  \"fullname\": \"Testing User\",\n  \"email\": \"test.user@example.com\",\n  \"is_premium\": false,\n  \"created_at\": \"2025-01-01T00:00:00Z\",\n  \"salt\": \"1239459d33341643\",\n  \"digest\": \"e749c418e1ccbf65c090c5c7859647b8\"\n},"
+ },
+ "e3u 2-18": {
+  "f": "users.json",
+  "w": "Ejercicio 3",
+  "n": 2,
+  "l": "json",
+  "t": "\"user\": {\n  \"comment\": \"password 'secret'\",\n  \"fullname\": \"Testing User\",\n  \"email\": \"test.user@example.com\",\n  \"is_premium\": false,\n  \"created_at\": \"2025-01-01T00:00:00Z\",\n  \"salt\": \"1239459d33341643\",\n  \"digest\": \"e749c418e1ccbf65c090c5c7859647b8\"\n},\n\"jdoe\": {\n  \"comment\": \"password 'jdoe123'\",\n  \"fullname\": \"John Doe\",\n  \"email\": \"jdoe@example.com\",\n  \"is_premium\": false,\n  \"created_at\": \"2024-12-23T00:00:00Z\",\n  \"salt\": \"7638e527d9c9d67a\",\n  \"digest\": \"1763b227199003fcfba7b1c9dace6614\""
+ },
+ "e4c 50-54": {
+  "f": "media_control.py",
+  "w": "Ejercicio 4",
+  "n": 50,
+  "l": "py",
+  "t": "try:\n    stream_mng = provider.authenticate(render, username, password)\nexcept Spotifice.AuthError as e:\n    print(f\"Authentication failed for '{e.item}': {e.reason}\")\n    return"
+ },
+ "e4c 56-59": {
+  "f": "media_control.py",
+  "w": "Ejercicio 4",
+  "n": 56,
+  "l": "py",
+  "t": "info = stream_mng.get_user_info()\nprint(f\"Authenticated as {info.fullname} <{info.email}>\")\nprint(f\"Session alive: {stream_mng.is_alive()}, \"\n      f\"valid for provider: {provider.is_valid_session(stream_mng)}\")"
+ },
+ "e4p 110-118": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 110,
+  "l": "py",
+  "t": "def expired(self):\n    return self.closed or monotonic() - self.last_renewal > self.timeout\n\ndef touch(self):\n    \"\"\"Renueva el alquiler; si ya había caducado, la sesión se destruye.\"\"\"\n    if self.expired():\n        self.destroy()\n        raise Ice.ObjectNotExistException()\n    self.last_renewal = monotonic()"
+ },
+ "e4p 113-118": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 113,
+  "l": "py",
+  "t": "def touch(self):\n    \"\"\"Renueva el alquiler; si ya había caducado, la sesión se destruye.\"\"\"\n    if self.expired():\n        self.destroy()\n        raise Ice.ObjectNotExistException()\n    self.last_renewal = monotonic()"
+ },
+ "e4p 120-132": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 120,
+  "l": "py",
+  "t": "def destroy(self):\n    \"\"\"Mismo efecto que close(): cierra el flujo y el objeto deja de existir.\"\"\"\n    with self.lock:\n        if self.closed and self.identity is None:\n            return\n        self.closed = True\n        self.close_stream()\n        self.provider.forget_session(self.identity)\n        try:\n            self.adapter.remove(self.identity)\n        except (Ice.NotRegisteredException, Ice.ObjectAdapterDeactivatedException):\n            pass\n        self.identity = None"
+ },
+ "e4p 135-146": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 135,
+  "l": "py",
+  "t": "def get_user_info(self, current=None):\n    return self.user\n\ndef close(self, current=None):\n    self.destroy()\n    logger.info(f\"Session closed for user '{self.user.username}'\")\n\ndef is_alive(self, current=None):\n    return not self.expired()\n\ndef renew(self, current=None):\n    self.touch()"
+ },
+ "e4p 138-140": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 138,
+  "l": "py",
+  "t": "def close(self, current=None):\n    self.destroy()\n    logger.info(f\"Session closed for user '{self.user.username}'\")"
+ },
+ "e4p 142-143": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 142,
+  "l": "py",
+  "t": "def is_alive(self, current=None):\n    return not self.expired()"
+ },
+ "e4p 142-146": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 142,
+  "l": "py",
+  "t": "def is_alive(self, current=None):\n    return not self.expired()\n\ndef renew(self, current=None):\n    self.touch()"
+ },
+ "e4p 145-150": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 145,
+  "l": "py",
+  "t": "def renew(self, current=None):\n    self.touch()\n\n# ---- SecureStreamManager ----\ndef open_stream(self, track_id, current=None):\n    self.touch()"
+ },
+ "e4p 149-156": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 149,
+  "l": "py",
+  "t": "def open_stream(self, track_id, current=None):\n    self.touch()\n    track = self.provider.get_track(track_id)               # TrackError\n    with self.lock:\n        self.close_stream()\n        self.stream = StreamedFile(track.info, track.path)  # IOError\n    logger.info(f\"Open stream for track '{track.info.title}' \"\n                f\"(user '{self.user.username}', render '{self.render_name}')\")"
+ },
+ "e4p 158-170": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 158,
+  "l": "py",
+  "t": "def close_stream(self, current=None):\n    with self.lock:\n        if self.stream:\n            self.stream.close()\n            self.stream = None\n            logger.info(f\"Closed stream for user '{self.user.username}'\")\n\ndef get_chunk(self, chunk_size, current=None):\n    self.touch()\n    with self.lock:\n        if self.stream is None:\n            raise Spotifice.StreamError(self.user.username, \"No open stream for session\")\n        streamed_file = self.stream"
+ },
+ "e4p 165-170": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 165,
+  "l": "py",
+  "t": "def get_chunk(self, chunk_size, current=None):\n    self.touch()\n    with self.lock:\n        if self.stream is None:\n            raise Spotifice.StreamError(self.user.username, \"No open stream for session\")\n        streamed_file = self.stream"
+ },
+ "e4p 190-196": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 190,
+  "l": "py",
+  "t": "# --- ejercicio 4: registro de sesiones y revisión periódica ---\nself.session_timeout = session_timeout\nself.sessions = {}  # str(identity) -> SecureStreamManagerI\nself.sessions_lock = threading.Lock()\nself.reaper_stop = threading.Event()\nself.reaper = threading.Thread(target=self.reap_sessions, daemon=True)\nself.reaper.start()"
+ },
+ "e4p 198-202": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 198,
+  "l": "py",
+  "t": "def forget_session(self, identity):\n    if identity is None:\n        return\n    with self.sessions_lock:\n        self.sessions.pop(id2str(identity), None)"
+ },
+ "e4p 204-212": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 204,
+  "l": "py",
+  "t": "def reap_sessions(self):\n    \"\"\"Hilo propio: el provider revisa las sesiones aunque no reciba invocaciones.\"\"\"\n    period = max(0.05, min(self.session_timeout / 4, 5.0))\n    while not self.reaper_stop.wait(period):\n        with self.sessions_lock:\n            expired = [s for s in self.sessions.values() if s.expired()]\n        for session in expired:\n            logger.info(f\"Session expired for user '{session.user.username}'\")\n            session.destroy()"
+ },
+ "e4p 214-216": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 214,
+  "l": "py",
+  "t": "def shutdown(self):\n    self.reaper_stop.set()\n    self.reaper.join(2)"
+ },
+ "e4p 266-275": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 266,
+  "l": "py",
+  "t": "render_name = id2str(media_render.ice_getIdentity())\nservant = SecureStreamManagerI(self, user.info, render_name, self.session_timeout)\n# factoría: un objeto remoto nuevo por sesión, con identidad aleatoria (UUID)\nproxy = current.adapter.addWithUUID(servant)\nservant.adapter = current.adapter\nservant.identity = proxy.ice_getIdentity()\nwith self.sessions_lock:\n    self.sessions[id2str(servant.identity)] = servant\nlogger.info(f\"User '{username}' authenticated for render '{render_name}'\")\nreturn Spotifice.SecureStreamManagerPrx.uncheckedCast(proxy)"
+ },
+ "e4p 277-283": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 277,
+  "l": "py",
+  "t": "def is_valid_session(self, session, current=None):\n    \"\"\"Como Session.is_alive(), pero sin que el cliente tenga que capturar ObjectNotExist.\"\"\"\n    if session is None:\n        raise Spotifice.BadReference(reason=\"Null session\")\n    with self.sessions_lock:\n        servant = self.sessions.get(id2str(session.ice_getIdentity()))\n    return servant is not None and not servant.expired()"
+ },
+ "e4p 298-307": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 298,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))\nmedia_dir = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.Content', 'media')\nusers_file = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.UsersFile', 'users.json')\nsession_timeout = float(properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.SessionTimeoutSecs', '300'))\nservant = MediaProviderI(Path(media_dir), Path(users_file), session_timeout)"
+ },
+ "e4p 315-319": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 315,
+  "l": "py",
+  "t": "while not ic.isShutdown():\n    sleep(0.5)\n\nservant.shutdown()\nlogger.info(\"Server shutdown\")"
+ },
+ "e4p 89-95": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 4",
+  "n": 89,
+  "l": "py",
+  "t": "class SecureStreamManagerI(Spotifice.SecureStreamManager):\n    \"\"\"Sesión de un usuario autenticado, con alquiler (lease) renovable.\n\n    Cada authenticate() crea una. El flujo abierto es estado de la sesión.\n    El alquiler se renueva con renew(), open_stream() y get_chunk();\n    get_user_info() e is_alive() no lo renuevan.\n    \"\"\""
+ },
+ "e4pc 1-5": {
+  "f": "provider.config",
+  "w": "Ejercicio 4",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaProviderAdapter.Endpoints = tcp -p 10000\nSpotifice.MediaProvider.Content = media\nSpotifice.MediaProvider.Identity = mediaProvider0\nSpotifice.MediaProvider.UsersFile = users.json\nSpotifice.MediaProvider.SessionTimeoutSecs = 300"
+ },
+ "e4r 122-123": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 122,
+  "l": "py",
+  "t": "def get_current_track(self, current=None):\n    return self.current_track"
+ },
+ "e4r 148-157": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 148,
+  "l": "py",
+  "t": "session = self.session\ntry:\n    session.open_stream(self.current_track.id)\nexcept Ice.ObjectNotExistException:\n    self.on_session_lost(session)\n    raise Spotifice.BadReference(reason=\"Session closed or expired\")\n\nself.player.play(partial(self.read_chunk, self.session))\nif not self.player.confirm_play_starts():\n    raise Spotifice.PlayerError(reason=\"Failed to confirm playback\")"
+ },
+ "e4r 159-167": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 159,
+  "l": "py",
+  "t": "def read_chunk(self, session, chunk_size):\n    try:\n        return session.get_chunk(chunk_size)\n    except Spotifice.IOError as e:\n        logger.error(f\"Playback of track '{e.item}' aborted: {e.reason}\")\n    except Spotifice.StreamError as e:\n        logger.info(f\"Stream closed while reading: {e.reason}\")\n    except Ice.Exception as e:\n        logger.critical(e)"
+ },
+ "e4r 169-181": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 169,
+  "l": "py",
+  "t": "def stop(self, current=None):\n    if self.session:\n        try:\n            self.session.close_stream()\n        except Ice.ObjectNotExistException:\n            logger.warning(\"Session no longer exists\")\n        except Ice.LocalException as e:\n            logger.warning(f\"Could not close stream: {e}\")\n\n    if not self.player.stop():\n        raise Spotifice.PlayerError(reason=\"Failed to confirm stop\")\n\n    logger.info(\"Stopped\")"
+ },
+ "e4r 196-198": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 196,
+  "l": "py",
+  "t": "renew_secs = float(ic.getProperties().getPropertyWithDefault(\n    'Spotifice.MediaRender.SessionRenewSecs', '60'))\nservant = MediaRenderI(player, renew_secs)"
+ },
+ "e4r 31-37": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 31,
+  "l": "py",
+  "t": "# --- ejercicio 4: renovación periódica del alquiler de la sesión ---\n# La invocación bind_media_provider() termina enseguida, así que la renovación\n# tiene que hacerla un hilo propio mientras el render siga vinculado.\nself.renew_secs = renew_secs\nself.renew_stop = threading.Event()\nself.renewer = threading.Thread(target=self.renew_session_loop, daemon=True)\nself.renewer.start()"
+ },
+ "e4r 31-43": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 31,
+  "l": "py",
+  "t": "    # --- ejercicio 4: renovación periódica del alquiler de la sesión ---\n    # La invocación bind_media_provider() termina enseguida, así que la renovación\n    # tiene que hacerla un hilo propio mientras el render siga vinculado.\n    self.renew_secs = renew_secs\n    self.renew_stop = threading.Event()\n    self.renewer = threading.Thread(target=self.renew_session_loop, daemon=True)\n    self.renewer.start()\n\ndef renew_session_loop(self):\n    while not self.renew_stop.wait(self.renew_secs):\n        session = self.session\n        if session is None:\n            continue"
+ },
+ "e4r 39-49": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 39,
+  "l": "py",
+  "t": "def renew_session_loop(self):\n    while not self.renew_stop.wait(self.renew_secs):\n        session = self.session\n        if session is None:\n            continue\n        try:\n            session.renew()\n        except Ice.ObjectNotExistException:\n            self.on_session_lost(session)\n        except Ice.LocalException as e:\n            logger.warning(f\"Could not renew session: {e}\")"
+ },
+ "e4r 51-61": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 51,
+  "l": "py",
+  "t": "def on_session_lost(self, session):\n    \"\"\"La sesión ha caducado (o la han cerrado): el render se desvincula solo.\"\"\"\n    if session is not self.session:\n        return\n    logger.warning(\"Session expired: unbinding MediaProvider\")\n    self.session = None             # stop() ya no intentará cerrar el flujo remoto\n    self.provider = None\n    try:\n        self.player.stop()\n    except Exception as e:\n        logger.error(f\"Error stopping player: {e}\")"
+ },
+ "e4r 71-73": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 71,
+  "l": "py",
+  "t": "def ensure_provider_bound(self):\n    if not self.provider:\n        raise Spotifice.BadReference(reason=\"No MediaProvider bound\")"
+ },
+ "e4r 89-95": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 89,
+  "l": "py",
+  "t": "if self.player.is_playing():\n    self.stop(current)              # no mezclar el flujo de la sesión anterior\n\nself.provider = provider\nself.session = secure_stream_manager\nlogger.info(f\"Bound to MediaProvider '{id2str(provider.ice_getIdentity())}' \"\n            f\"with session '{id2str(secure_stream_manager.ice_getIdentity())}'\")"
+ },
+ "e4r 97-105": {
+  "f": "media_render.py",
+  "w": "Ejercicio 4",
+  "n": 97,
+  "l": "py",
+  "t": "def unbind_media_provider(self, current=None):\n    try:\n        self.stop(current)\n    except Spotifice.PlayerError as e:\n        logger.error(f\"Unbinding despite stop failure: {e.reason}\")\n\n    self.provider = None\n    self.session = None\n    logger.info(\"Unbound MediaProvider\")"
+ },
+ "e4rc 1-3": {
+  "f": "render.config",
+  "w": "Ejercicio 4",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaRenderAdapter.Endpoints = tcp -p 10001\nSpotifice.MediaRender.Identity = mediaRender0\nSpotifice.MediaRender.SessionRenewSecs = 60"
+ },
+ "e4s 31-38": {
+  "f": "spotifice_v4.ice",
+  "w": "Ejercicio 4",
+  "n": 31,
+  "l": "ice",
+  "t": "interface Session {\n    idempotent UserInfo get_user_info();\n    idempotent void close();\n\n    // new in version 4\n    idempotent bool is_alive();\n    idempotent void renew();\n}"
+ },
+ "e4s 48-62": {
+  "f": "spotifice_v4.ice",
+  "w": "Ejercicio 4",
+  "n": 48,
+  "l": "ice",
+  "t": "interface SecureStreamManager extends Session {\n    idempotent void open_stream(string track_id) throws IOError, TrackError;\n    idempotent void close_stream();\n    AudioChunk get_chunk(int chunk_size) throws IOError, StreamError;\n};\n\n// forward declaration\ninterface MediaRender;\n\ninterface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n    // new in version 4\n    idempotent bool is_valid_session(SecureStreamManager* session) throws BadReference;\n};"
+ },
+ "e4s 57-62": {
+  "f": "spotifice_v4.ice",
+  "w": "Ejercicio 4",
+  "n": 57,
+  "l": "ice",
+  "t": "interface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n    // new in version 4\n    idempotent bool is_valid_session(SecureStreamManager* session) throws BadReference;\n};"
+ },
+ "e4s 57-64": {
+  "f": "spotifice_v4.ice",
+  "w": "Ejercicio 4",
+  "n": 57,
+  "l": "ice",
+  "t": "interface AuthManager {\n    SecureStreamManager* authenticate(MediaRender* media_render, string username, string password)\n        throws AuthError, BadReference;\n    // new in version 4\n    idempotent bool is_valid_session(SecureStreamManager* session) throws BadReference;\n};\n\ninterface MediaProvider extends MusicLibrary, AuthManager {};"
+ },
+ "e4t 112-117": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 112,
+  "l": "py",
+  "t": "self.create_server(render_main, {\n    'Spotifice.MediaRenderAdapter.Endpoints': 'tcp -p 10001',\n    'Spotifice.MediaRender.Identity': 'mediaRender0',\n    'Spotifice.MediaRender.SessionRenewSecs': str(RENEW)}, player)\nself.render = self.create_proxy('mediaRender0:tcp -p 10001 -t 500',\n                                Spotifice.MediaRenderPrx)"
+ },
+ "e4t 119-130": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 119,
+  "l": "py",
+  "t": "def test_bound_stopped_render_keeps_session_alive(self):\n    session = self.provider.authenticate(self.render, 'user', 'secret')\n    self.render.bind_media_provider(self.provider, session)\n    time.sleep(TIMEOUT * 2.5)\n    self.assertTrue(self.provider.is_valid_session(session))\n\ndef test_unbound_render_lets_session_expire(self):\n    session = self.provider.authenticate(self.render, 'user', 'secret')\n    self.render.bind_media_provider(self.provider, session)\n    self.render.unbind_media_provider()\n    self.assertTrue(wait_for(lambda: not self.provider.is_valid_session(session),\n                             TIMEOUT * 3))"
+ },
+ "e4t 13-15": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 13,
+  "l": "py",
+  "t": "MEDIA = Path('test/media')\nTIMEOUT = 1.0          # Spotifice.MediaProvider.SessionTimeoutSecs\nRENEW = 0.3            # Spotifice.MediaRender.SessionRenewSecs"
+ },
+ "e4t 13-24": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 13,
+  "l": "py",
+  "t": "MEDIA = Path('test/media')\nTIMEOUT = 1.0          # Spotifice.MediaProvider.SessionTimeoutSecs\nRENEW = 0.3            # Spotifice.MediaRender.SessionRenewSecs\n\n\ndef wait_for(condition, timeout, interval=0.1):\n    deadline = time.monotonic() + timeout\n    while time.monotonic() < deadline:\n        if condition():\n            return True\n        time.sleep(interval)\n    return condition()"
+ },
+ "e4t 18-24": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 18,
+  "l": "py",
+  "t": "def wait_for(condition, timeout, interval=0.1):\n    deadline = time.monotonic() + timeout\n    while time.monotonic() < deadline:\n        if condition():\n            return True\n        time.sleep(interval)\n    return condition()"
+ },
+ "e4t 27-32": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 27,
+  "l": "py",
+  "t": "def session_exists(session):\n    try:\n        session.ice_ping()\n        return True\n    except Ice.ObjectNotExistException:\n        return False"
+ },
+ "e4t 58-61": {
+  "f": "test_lease.py",
+  "w": "Ejercicio 4",
+  "n": 58,
+  "l": "py",
+  "t": "def test_idle_session_expires(self):\n    session = self.new_session()\n    self.assertTrue(wait_for(lambda: not session_exists(session), TIMEOUT * 3))\n    self.assertFalse(self.provider.is_valid_session(session))"
+ },
+ "e5c 13-13": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 13,
+  "l": "py",
+  "t": "SEARCH_TIMEOUT_SECS = 3"
+ },
+ "e5c 33-49": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 33,
+  "l": "py",
+  "t": "class MediaFinderListenerI(Spotifice.MediaFinderListener):\n    \"\"\"Recibe las respuestas de la búsqueda (callback).\n\n    track_found() se ejecuta en un hilo del adaptador, no en el principal, y puede\n    llegar varias veces (una por provider que tenga la pista).\n    \"\"\"\n\n    def __init__(self):\n        self.results = []                 # [(TrackInfo, MediaProviderPrx)]\n        self.lock = threading.Lock()\n        self.found = threading.Event()\n\n    def track_found(self, track_info, provider, current=None):\n        with self.lock:\n            self.results.append((track_info, provider))\n        print(f\"  found '{track_info.title}' in {provider}\")\n        self.found.set()"
+ },
+ "e5c 40-49": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 40,
+  "l": "py",
+  "t": "def __init__(self):\n    self.results = []                 # [(TrackInfo, MediaProviderPrx)]\n    self.lock = threading.Lock()\n    self.found = threading.Event()\n\ndef track_found(self, track_info, provider, current=None):\n    with self.lock:\n        self.results.append((track_info, provider))\n    print(f\"  found '{track_info.title}' in {provider}\")\n    self.found.set()"
+ },
+ "e5c 45-49": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 45,
+  "l": "py",
+  "t": "def track_found(self, track_info, provider, current=None):\n    with self.lock:\n        self.results.append((track_info, provider))\n    print(f\"  found '{track_info.title}' in {provider}\")\n    self.found.set()"
+ },
+ "e5c 52-63": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 52,
+  "l": "py",
+  "t": "def get_finder(ic):\n    properties = ic.getProperties()\n    topic_manager = IceStorm.TopicManagerPrx.checkedCast(\n        ic.propertyToProxy('IceStorm.TopicManager.Proxy'))\n    topic_name = properties.getPropertyWithDefault('Spotifice.Finder.TopicName', 'FinderTopic')\n    try:\n        topic = topic_manager.retrieve(topic_name)\n    except IceStorm.NoSuchTopic:\n        topic = topic_manager.create(topic_name)\n\n    # el publicador del topic se usa como si fuera un MediaFinder más\n    return Spotifice.MediaFinderPrx.uncheckedCast(topic.getPublisher())"
+ },
+ "e5c 66-75": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 66,
+  "l": "py",
+  "t": "def find_track(ic, track_id, timeout=SEARCH_TIMEOUT_SECS):\n    # MediaControl ahora también es servidor: necesita un adaptador para el listener\n    adapter = ic.createObjectAdapter('Spotifice.MediaControlAdapter')\n    servant = MediaFinderListenerI()\n    listener = Spotifice.MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant))\n    adapter.activate()                    # antes de publicar: la respuesta puede ser inmediata\n\n    finder = get_finder(ic)\n    print(f\"Searching track {track_id}...\")\n    finder.find_track(track_id, listener)"
+ },
+ "e5c 66-82": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 66,
+  "l": "py",
+  "t": "def find_track(ic, track_id, timeout=SEARCH_TIMEOUT_SECS):\n    # MediaControl ahora también es servidor: necesita un adaptador para el listener\n    adapter = ic.createObjectAdapter('Spotifice.MediaControlAdapter')\n    servant = MediaFinderListenerI()\n    listener = Spotifice.MediaFinderListenerPrx.uncheckedCast(adapter.addWithUUID(servant))\n    adapter.activate()                    # antes de publicar: la respuesta puede ser inmediata\n\n    finder = get_finder(ic)\n    print(f\"Searching track {track_id}...\")\n    finder.find_track(track_id, listener)\n\n    # criterio de fin: la primera respuesta, con un plazo máximo\n    if not servant.found.wait(timeout):\n        return None\n    sleep(0.2)                            # margen para recoger respuestas casi simultáneas\n    with servant.lock:\n        return list(servant.results)"
+ },
+ "e5c 77-82": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 77,
+  "l": "py",
+  "t": "# criterio de fin: la primera respuesta, con un plazo máximo\nif not servant.found.wait(timeout):\n    return None\nsleep(0.2)                            # margen para recoger respuestas casi simultáneas\nwith servant.lock:\n    return list(servant.results)"
+ },
+ "e5c 85-98": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 85,
+  "l": "py",
+  "t": "def main(ic):\n    render = get_proxy(ic, 'Spotifice.MediaRender.Proxy', Spotifice.MediaRenderPrx)\n\n    if len(sys.argv) > 1 and not sys.argv[1].startswith('--'):\n        track_id = sys.argv[1]\n    else:\n        # Sin id en la línea de órdenes, se toma uno de un provider conocido (solo para la demo)\n        provider = get_proxy(ic, 'Spotifice.MediaProvider.Proxy', Spotifice.MediaProviderPrx)\n        track_id = provider.get_all_tracks()[0].id\n\n    results = find_track(ic, track_id)\n    if not results:\n        print(f\"Track {track_id} not found (no answer in {SEARCH_TIMEOUT_SECS} s)\")\n        return"
+ },
+ "e5c 95-104": {
+  "f": "media_control.py",
+  "w": "Ejercicio 5",
+  "n": 95,
+  "l": "py",
+  "t": "results = find_track(ic, track_id)\nif not results:\n    print(f\"Track {track_id} not found (no answer in {SEARCH_TIMEOUT_SECS} s)\")\n    return\n\ntrack, provider = results[0]\nprint(f\"Using provider {provider} for '{track.title}'\")\nrender.bind_media_provider(provider)      # el provider que tiene la pista\nrender.load_track(track.id)\nrender.play()"
+ },
+ "e5cc 4-6": {
+  "f": "control.config",
+  "w": "Ejercicio 5",
+  "n": 4,
+  "l": "conf",
+  "t": "Spotifice.MediaControlAdapter.Endpoints = tcp\nIceStorm.TopicManager.Proxy = IceStorm/TopicManager:tcp -p 5000\nSpotifice.Finder.TopicName = FinderTopic"
+ },
+ "e5ib 1-1": {
+  "f": "icebox.config",
+  "w": "Ejercicio 5",
+  "n": 1,
+  "l": "conf",
+  "t": "IceBox.Service.IceStorm=IceStormService,37:createIceStorm --Ice.Config=icestorm.config"
+ },
+ "e5is 1-3": {
+  "f": "icestorm.config",
+  "w": "Ejercicio 5",
+  "n": 1,
+  "l": "conf",
+  "t": "IceStorm.TopicManager.Endpoints = tcp -p 5000\nIceStorm.Publish.Endpoints = tcp\nIceStorm.LMDB.Path = db"
+ },
+ "e5is 1-5": {
+  "f": "icestorm.config",
+  "w": "Ejercicio 5",
+  "n": 1,
+  "l": "conf",
+  "t": "IceStorm.TopicManager.Endpoints = tcp -p 5000\nIceStorm.Publish.Endpoints = tcp\nIceStorm.LMDB.Path = db\n\nIceStormAdmin.TopicManager.Default = IceStorm/TopicManager:tcp -p 5000"
+ },
+ "e5mk 24-26": {
+  "f": "Makefile",
+  "w": "Ejercicio 5",
+  "n": 24,
+  "l": "conf",
+  "t": "run-icestorm: icebox.config icestorm.config\n    mkdir -p db\n    icebox --Ice.Config=$<"
+ },
+ "e5p 131-139": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 131,
+  "l": "py",
+  "t": "def find_track(self, track_id, listener, current=None):\n    \"\"\"Llega a través del topic: se responde solo si se tiene la pista (callback).\"\"\"\n    track = self.tracks.get(track_id)\n    if track is None:\n        return                              # no tener la pista = no responder\n\n    if listener is None:\n        logger.warning(f\"find_track('{track_id}') with a null listener: ignored\")\n        return"
+ },
+ "e5p 131-150": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 131,
+  "l": "py",
+  "t": "def find_track(self, track_id, listener, current=None):\n    \"\"\"Llega a través del topic: se responde solo si se tiene la pista (callback).\"\"\"\n    track = self.tracks.get(track_id)\n    if track is None:\n        return                              # no tener la pista = no responder\n\n    if listener is None:\n        logger.warning(f\"find_track('{track_id}') with a null listener: ignored\")\n        return\n\n    try:\n        listener = listener.ice_timeout(1000)\n        if not listener.ice_isA('::Spotifice::MediaFinderListener'):\n            logger.warning(f\"find_track('{track_id}'): listener is not a MediaFinderListener\")\n            return\n\n        # el proxy propio sale de la invocación en curso, no de la configuración\n        myself = Spotifice.MediaProviderPrx.uncheckedCast(\n            current.adapter.createProxy(current.id))\n        listener.track_found(track.info, myself)"
+ },
+ "e5p 137-145": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 137,
+  "l": "py",
+  "t": "if listener is None:\n    logger.warning(f\"find_track('{track_id}') with a null listener: ignored\")\n    return\n\ntry:\n    listener = listener.ice_timeout(1000)\n    if not listener.ice_isA('::Spotifice::MediaFinderListener'):\n        logger.warning(f\"find_track('{track_id}'): listener is not a MediaFinderListener\")\n        return"
+ },
+ "e5p 141-151": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 141,
+  "l": "py",
+  "t": "try:\n    listener = listener.ice_timeout(1000)\n    if not listener.ice_isA('::Spotifice::MediaFinderListener'):\n        logger.warning(f\"find_track('{track_id}'): listener is not a MediaFinderListener\")\n        return\n\n    # el proxy propio sale de la invocación en curso, no de la configuración\n    myself = Spotifice.MediaProviderPrx.uncheckedCast(\n        current.adapter.createProxy(current.id))\n    listener.track_found(track.info, myself)\n    logger.info(f\"Track '{track.info.title}' found: answered to {listener}\")"
+ },
+ "e5p 141-154": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 141,
+  "l": "py",
+  "t": "try:\n    listener = listener.ice_timeout(1000)\n    if not listener.ice_isA('::Spotifice::MediaFinderListener'):\n        logger.warning(f\"find_track('{track_id}'): listener is not a MediaFinderListener\")\n        return\n\n    # el proxy propio sale de la invocación en curso, no de la configuración\n    myself = Spotifice.MediaProviderPrx.uncheckedCast(\n        current.adapter.createProxy(current.id))\n    listener.track_found(track.info, myself)\n    logger.info(f\"Track '{track.info.title}' found: answered to {listener}\")\nexcept Ice.Exception as e:\n    # un listener roto no debe impedir atender las búsquedas siguientes\n    logger.warning(f\"Could not answer find_track('{track_id}'): {e}\")"
+ },
+ "e5p 157-162": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 157,
+  "l": "py",
+  "t": "def get_topic(ic, topic_name_property, default_topic_name):\n    \"\"\"Obtiene (o crea) el topic indicado. Devuelve None si IceStorm no está configurado.\"\"\"\n    properties = ic.getProperties()\n    if not properties.getProperty('IceStorm.TopicManager.Proxy'):\n        logger.warning(\"IceStorm.TopicManager.Proxy not set: track search disabled\")\n        return None"
+ },
+ "e5p 165-177": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 165,
+  "l": "py",
+  "t": "try:\n    topic_manager = IceStorm.TopicManagerPrx.checkedCast(\n        ic.propertyToProxy('IceStorm.TopicManager.Proxy'))\n    try:\n        return topic_manager.retrieve(topic_name)\n    except IceStorm.NoSuchTopic:\n        try:\n            return topic_manager.create(topic_name)\n        except IceStorm.TopicExists:           # otro lo creó a la vez\n            return topic_manager.retrieve(topic_name)\nexcept Ice.Exception as e:\n    logger.warning(f\"IceStorm not available ({e}): track search disabled\")\n    return None"
+ },
+ "e5p 199-201": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 199,
+  "l": "py",
+  "t": "adapter = ic.createObjectAdapter(\"Spotifice.MediaProviderAdapter\")\nproxy = adapter.add(servant, ic.stringToIdentity(identity))\nlogger.info(f\"MediaProvider: {proxy}\")"
+ },
+ "e5p 203-211": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 203,
+  "l": "py",
+  "t": "adapter.activate()\n\ntopic = get_topic(ic, 'Spotifice.Finder.TopicName', 'FinderTopic')\nif topic:\n    try:\n        topic.subscribeAndGetPublisher({}, proxy)\n    except IceStorm.AlreadySubscribed:\n        pass\n    logger.info(f\"Subscribed to topic '{topic.getName()}'\")"
+ },
+ "e5p 203-221": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 203,
+  "l": "py",
+  "t": "adapter.activate()\n\ntopic = get_topic(ic, 'Spotifice.Finder.TopicName', 'FinderTopic')\nif topic:\n    try:\n        topic.subscribeAndGetPublisher({}, proxy)\n    except IceStorm.AlreadySubscribed:\n        pass\n    logger.info(f\"Subscribed to topic '{topic.getName()}'\")\n\nwhile not ic.isShutdown():\n    sleep(0.5)\n\nif topic:\n    try:\n        topic.unsubscribe(proxy)\n        logger.info(f\"Unsubscribed from topic '{topic.getName()}'\")\n    except Ice.Exception as e:\n        logger.warning(f\"Could not unsubscribe: {e}\")"
+ },
+ "e5p 213-223": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 5",
+  "n": 213,
+  "l": "py",
+  "t": "while not ic.isShutdown():\n    sleep(0.5)\n\nif topic:\n    try:\n        topic.unsubscribe(proxy)\n        logger.info(f\"Unsubscribed from topic '{topic.getName()}'\")\n    except Ice.Exception as e:\n        logger.warning(f\"Could not unsubscribe: {e}\")\n\nlogger.info(\"Server shutdown\")"
+ },
+ "e5pc 5-6": {
+  "f": "provider.config",
+  "w": "Ejercicio 5",
+  "n": 5,
+  "l": "conf",
+  "t": "IceStorm.TopicManager.Proxy = IceStorm/TopicManager:tcp -p 5000\nSpotifice.Finder.TopicName = FinderTopic"
+ },
+ "e5r 17-18": {
+  "f": "media_render.py",
+  "w": "Ejercicio 5",
+  "n": 17,
+  "l": "py",
+  "t": "Ice.loadSlice(f'-I{Ice.getSliceDir()} spotifice_v5.ice')\nimport Spotifice  # type: ignore # noqa: E402"
+ },
+ "e5s 25-36": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 25,
+  "l": "ice",
+  "t": "interface MusicLibrary {\n    idempotent TrackInfoSeq get_all_tracks() throws IOError;\n    idempotent TrackInfo get_track_info(string track_id) throws IOError, TrackError;\n};\n\ninterface StreamManager {\n    idempotent void open_stream(Ice::Identity media_render_id, string track_id)\n        throws BadIdentity, IOError, TrackError;\n    idempotent void close_stream(Ice::Identity media_render_id);\n    AudioChunk get_chunk(Ice::Identity media_render_id, int chunk_size)\n        throws IOError, StreamError;\n};"
+ },
+ "e5s 38-45": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 38,
+  "l": "ice",
+  "t": "// new in version 5\n// forward declaration\ninterface MediaProvider;\n\n// new in version 5\ninterface MediaFinderListener {\n    void track_found(TrackInfo track_info, MediaProvider* provider);\n};"
+ },
+ "e5s 42-45": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 42,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinderListener {\n    void track_found(TrackInfo track_info, MediaProvider* provider);\n};"
+ },
+ "e5s 42-50": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 42,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinderListener {\n    void track_found(TrackInfo track_info, MediaProvider* provider);\n};\n\n// new in version 5\ninterface MediaFinder {\n    void find_track(string track_id, MediaFinderListener* listener);\n};"
+ },
+ "e5s 42-57": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 42,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinderListener {\n    void track_found(TrackInfo track_info, MediaProvider* provider);\n};\n\n// new in version 5\ninterface MediaFinder {\n    void find_track(string track_id, MediaFinderListener* listener);\n};\n\ninterface MediaProvider extends MusicLibrary, StreamManager, MediaFinder {};\n\ninterface RenderConnectivity {\n    idempotent void bind_media_provider(MediaProvider* media_provider) throws BadReference;\n    idempotent void unbind_media_provider();\n};"
+ },
+ "e5s 47-50": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinder {\n    void find_track(string track_id, MediaFinderListener* listener);\n};"
+ },
+ "e5s 47-52": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinder {\n    void find_track(string track_id, MediaFinderListener* listener);\n};\n\ninterface MediaProvider extends MusicLibrary, StreamManager, MediaFinder {};"
+ },
+ "e5s 47-57": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 47,
+  "l": "ice",
+  "t": "// new in version 5\ninterface MediaFinder {\n    void find_track(string track_id, MediaFinderListener* listener);\n};\n\ninterface MediaProvider extends MusicLibrary, StreamManager, MediaFinder {};\n\ninterface RenderConnectivity {\n    idempotent void bind_media_provider(MediaProvider* media_provider) throws BadReference;\n    idempotent void unbind_media_provider();\n};"
+ },
+ "e5s 52-52": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 52,
+  "l": "ice",
+  "t": "interface MediaProvider extends MusicLibrary, StreamManager, MediaFinder {};"
+ },
+ "e5s 54-57": {
+  "f": "spotifice_v5.ice",
+  "w": "Ejercicio 5",
+  "n": 54,
+  "l": "ice",
+  "t": "interface RenderConnectivity {\n    idempotent void bind_media_provider(MediaProvider* media_provider) throws BadReference;\n    idempotent void unbind_media_provider();\n};"
+ },
+ "e5srv 1-5": {
+  "f": "icestorm_server.py",
+  "w": "Ejercicio 5",
+  "n": 1,
+  "l": "py",
+  "t": "\"\"\"Lanza un IceStorm (dentro de icebox) privado para cada prueba.\n\nCada prueba obtiene una base de datos temporal y un puerto libre, así empieza\nsin topics ni suscripciones heredadas de la anterior.\n\"\"\""
+ },
+ "e5srv 18-32": {
+  "f": "icestorm_server.py",
+  "w": "Ejercicio 5",
+  "n": 18,
+  "l": "py",
+  "t": "class IceStormServer:\n    def __init__(self):\n        self.port = free_port()\n        self.dbdir = tempfile.TemporaryDirectory(prefix='icestorm-')\n        self.proxy = f'IceStorm/TopicManager:tcp -h 127.0.0.1 -p {self.port}'\n        self.process = subprocess.Popen([\n            'icebox',\n            '--IceBox.Service.IceStorm=IceStormService,37:createIceStorm',\n            '--IceBox.InheritProperties=1',\n            f'--IceStorm.TopicManager.Endpoints=tcp -h 127.0.0.1 -p {self.port}',\n            '--IceStorm.Publish.Endpoints=tcp -h 127.0.0.1',\n            f'--IceStorm.LMDB.Path={self.dbdir.name}',\n            '--IceStorm.LMDB.MapSize=16',\n        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n        self.wait_ready()"
+ },
+ "e5srv 52-59": {
+  "f": "icestorm_server.py",
+  "w": "Ejercicio 5",
+  "n": 52,
+  "l": "py",
+  "t": "def wait_for(condition, timeout=3, interval=0.05):\n    \"\"\"Espera activa acotada: termina en cuanto se cumple la condición.\"\"\"\n    deadline = time.monotonic() + timeout\n    while time.monotonic() < deadline:\n        if condition():\n            return True\n        time.sleep(interval)\n    return condition()"
+ },
+ "e5t 114-125": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 114,
+  "l": "py",
+  "t": "def test_bad_listener_does_not_break_provider(self):\n    self.start_provider('provider1', 10100)\n    wait_for(lambda: 'provider1' in self.subscribers())\n    finder = Spotifice.MediaFinderPrx.uncheckedCast(self.topic.getPublisher())\n\n    finder.find_track(T1, None)                                         # nulo\n    unreachable = Spotifice.MediaFinderListenerPrx.uncheckedCast(\n        self.client_ic.stringToProxy('ghost:tcp -h 127.0.0.1 -p 1'))\n    finder.find_track(T1, unreachable)                                  # inalcanzable\n\n    servant = self.search(T1)\n    self.assertTrue(wait_for(lambda: servant.results, timeout=5))"
+ },
+ "e5t 128-136": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 128,
+  "l": "py",
+  "t": "class NoIceStormTests(IceTestCase):\n    def test_provider_works_without_icestorm(self):\n        self.create_server(provider_main, {\n            'Spotifice.MediaProviderAdapter.Endpoints': 'tcp -p 10000',\n            'Spotifice.MediaProvider.Content': str(MEDIA),\n            'Spotifice.MediaProvider.Identity': 'mediaProvider0'})\n        provider = self.create_proxy('mediaProvider0:tcp -p 10000 -t 500',\n                                     Spotifice.MediaProviderPrx)\n        self.assertEqual(len(provider.get_all_tracks()), 4)"
+ },
+ "e5t 57-58": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 57,
+  "l": "py",
+  "t": "def subscribers(self):\n    return {self.client_ic.identityToString(i) for i in self.topic.getSubscribers()}"
+ },
+ "e5t 70-74": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 70,
+  "l": "py",
+  "t": "def test_provider_subscribes_and_unsubscribes(self):\n    server = self.start_provider('provider1', 10100)\n    self.assertTrue(wait_for(lambda: 'provider1' in self.subscribers()))\n    server.shutdown()\n    self.assertTrue(wait_for(lambda: 'provider1' not in self.subscribers()))"
+ },
+ "e5t 76-86": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 76,
+  "l": "py",
+  "t": "def test_found_track_answers_with_info_and_usable_proxy(self):\n    self.start_provider('provider1', 10100)\n    wait_for(lambda: 'provider1' in self.subscribers())\n\n    servant = self.search(T1)\n    self.assertTrue(wait_for(lambda: servant.results))\n    track, provider = servant.results[0]\n    self.assertEqual(track.id, T1)\n    self.assertEqual(track.title, '1s')\n    self.assertEqual(provider.ice_getIdentity().name, 'provider1')\n    self.assertEqual(provider.get_track_info(T1).title, '1s')   # el proxy sirve"
+ },
+ "e5t 95-107": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 95,
+  "l": "py",
+  "t": "def test_two_providers_only_owners_answer(self):\n    only_1s = Path(tempfile.mkdtemp(prefix='media-'))\n    self.addCleanup(shutil.rmtree, only_1s)\n    shutil.copy(MEDIA / '1s.mp3', only_1s)\n\n    self.start_provider('provider1', 10100)             # tiene 1s, 2s, 4s\n    self.start_provider('provider2', 10101, only_1s)    # solo 1s\n    wait_for(lambda: {'provider1', 'provider2'} <= self.subscribers())\n\n    both = self.search(T1)\n    self.assertTrue(wait_for(lambda: len(both.results) == 2))\n    names = {p.ice_getIdentity().name for _, p in both.results}\n    self.assertEqual(names, {'provider1', 'provider2'})"
+ },
+ "e5t 95-112": {
+  "f": "test_finder.py",
+  "w": "Ejercicio 5",
+  "n": 95,
+  "l": "py",
+  "t": "def test_two_providers_only_owners_answer(self):\n    only_1s = Path(tempfile.mkdtemp(prefix='media-'))\n    self.addCleanup(shutil.rmtree, only_1s)\n    shutil.copy(MEDIA / '1s.mp3', only_1s)\n\n    self.start_provider('provider1', 10100)             # tiene 1s, 2s, 4s\n    self.start_provider('provider2', 10101, only_1s)    # solo 1s\n    wait_for(lambda: {'provider1', 'provider2'} <= self.subscribers())\n\n    both = self.search(T1)\n    self.assertTrue(wait_for(lambda: len(both.results) == 2))\n    names = {p.ice_getIdentity().name for _, p in both.results}\n    self.assertEqual(names, {'provider1', 'provider2'})\n\n    one = self.search(T4)\n    self.assertTrue(wait_for(lambda: one.results))\n    wait_for(lambda: len(one.results) > 1, timeout=0.5)\n    self.assertEqual([p.ice_getIdentity().name for _, p in one.results], ['provider1'])"
+ },
+ "e6c 12-26": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 12,
+  "l": "py",
+  "t": "def get_proxy(ic, property, cls):\n    proxy = ic.propertyToProxy(property)\n\n    for _ in range(5):\n        try:\n            proxy.ice_ping()\n            break\n        except Ice.ConnectionRefusedException:\n            sleep(0.5)\n\n    object = cls.checkedCast(proxy)\n    if object is None:\n        raise RuntimeError(f'Invalid proxy for {property}')\n\n    return object"
+ },
+ "e6c 29-40": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 29,
+  "l": "py",
+  "t": "RETRY_SECS = 20\n\n\ndef wait_for_servers(query, what, timeout=RETRY_SECS, interval=1):\n    \"\"\"Los servidores se anuncian periódicamente: reintenta mientras la lista esté vacía.\"\"\"\n    deadline = monotonic() + timeout\n    while True:\n        servers = query()\n        if servers or monotonic() > deadline:\n            return servers\n        print(f\"No {what} yet, retrying...\")\n        sleep(interval)"
+ },
+ "e6c 32-40": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 32,
+  "l": "py",
+  "t": "def wait_for_servers(query, what, timeout=RETRY_SECS, interval=1):\n    \"\"\"Los servidores se anuncian periódicamente: reintenta mientras la lista esté vacía.\"\"\"\n    deadline = monotonic() + timeout\n    while True:\n        servers = query()\n        if servers or monotonic() > deadline:\n            return servers\n        print(f\"No {what} yet, retrying...\")\n        sleep(interval)"
+ },
+ "e6c 43-47": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 43,
+  "l": "py",
+  "t": "def main(ic):\n    directory = get_proxy(ic, 'Spotifice.MediaDirectory.Proxy', Spotifice.DirectoryPrx)\n\n    providers = wait_for_servers(directory.get_media_providers, \"providers\")\n    renders = wait_for_servers(directory.get_media_renders, \"renders\")"
+ },
+ "e6c 43-54": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 43,
+  "l": "py",
+  "t": "def main(ic):\n    directory = get_proxy(ic, 'Spotifice.MediaDirectory.Proxy', Spotifice.DirectoryPrx)\n\n    providers = wait_for_servers(directory.get_media_providers, \"providers\")\n    renders = wait_for_servers(directory.get_media_renders, \"renders\")\n    print(f\"Providers: {providers}\")\n    print(f\"Renders: {renders}\")\n    if not providers or not renders:\n        print(\"Giving up: no provider or render available\")\n        return\n\n    provider, render = providers[0], renders[0]"
+ },
+ "e6c 54-67": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 54,
+  "l": "py",
+  "t": "provider, render = providers[0], renders[0]\n\nprint(\"Fetching all tracks...\")\ntracks = provider.get_all_tracks()\nfor t in tracks:\n    print(f\"- {t.title}\")\nif not tracks:\n    print(\"No tracks found.\")\n    return\n\nrender.bind_media_provider(provider)\nrender.stop()\nrender.load_track(tracks[0].id)\nrender.play()"
+ },
+ "e6c 64-69": {
+  "f": "media_control.py",
+  "w": "Ejercicio 6",
+  "n": 64,
+  "l": "py",
+  "t": "render.bind_media_provider(provider)\nrender.stop()\nrender.load_track(tracks[0].id)\nrender.play()\nsleep(5)\nrender.stop()"
+ },
+ "e6cc 1-2": {
+  "f": "control.config",
+  "w": "Ejercicio 6",
+  "n": 1,
+  "l": "conf",
+  "t": "# Solo hace falta conocer el directorio\nSpotifice.MediaDirectory.Proxy = directory:tcp -p 10002"
+ },
+ "e6d 1-5": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 1,
+  "l": "py",
+  "t": "\"\"\"Código común de descubrimiento (ejercicio 6), usado por media_provider y media_render.\n\nCada servidor publica server_up(su_proxy) periódicamente en el topic de descubrimiento\nmientras está en marcha, y server_down(su_proxy) una vez al terminar.\n\"\"\""
+ },
+ "e6d 17-22": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 17,
+  "l": "py",
+  "t": "def get_topic(ic, topic_name_property, default_topic_name):\n    \"\"\"Obtiene (o crea) un topic de IceStorm. None si IceStorm no está configurado o no responde.\"\"\"\n    properties = ic.getProperties()\n    if not properties.getProperty('IceStorm.TopicManager.Proxy'):\n        logger.warning(\"IceStorm.TopicManager.Proxy not set: discovery disabled\")\n        return None"
+ },
+ "e6d 17-29": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 17,
+  "l": "py",
+  "t": "def get_topic(ic, topic_name_property, default_topic_name):\n    \"\"\"Obtiene (o crea) un topic de IceStorm. None si IceStorm no está configurado o no responde.\"\"\"\n    properties = ic.getProperties()\n    if not properties.getProperty('IceStorm.TopicManager.Proxy'):\n        logger.warning(\"IceStorm.TopicManager.Proxy not set: discovery disabled\")\n        return None\n\n    topic_name = properties.getPropertyWithDefault(topic_name_property, default_topic_name)\n    try:\n        topic_manager = IceStorm.TopicManagerPrx.checkedCast(\n            ic.propertyToProxy('IceStorm.TopicManager.Proxy'))\n        try:\n            return topic_manager.retrieve(topic_name)"
+ },
+ "e6d 40-41": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 40,
+  "l": "py",
+  "t": "def get_discovery_topic(ic):\n    return get_topic(ic, 'Spotifice.Discovery.TopicName', 'DiscoveryTopic')"
+ },
+ "e6d 44-51": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 44,
+  "l": "py",
+  "t": "class Announcer:\n    \"\"\"Anuncia periódicamente un proxy en el topic de descubrimiento (hilo propio).\"\"\"\n\n    def __init__(self, ic, proxy):\n        self.proxy = proxy\n        self.interval = float(ic.getProperties().getPropertyWithDefault(\n            'Spotifice.Discovery.AnnounceIntervalSecs', '15'))\n        self.stopped = threading.Event()"
+ },
+ "e6d 47-51": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 47,
+  "l": "py",
+  "t": "def __init__(self, ic, proxy):\n    self.proxy = proxy\n    self.interval = float(ic.getProperties().getPropertyWithDefault(\n        'Spotifice.Discovery.AnnounceIntervalSecs', '15'))\n    self.stopped = threading.Event()"
+ },
+ "e6d 54-57": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 54,
+  "l": "py",
+  "t": "topic = get_discovery_topic(ic)\nself.publisher = None\nif topic:\n    self.publisher = Spotifice.AnnounceListenerPrx.uncheckedCast(topic.getPublisher())"
+ },
+ "e6d 59-63": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 59,
+  "l": "py",
+  "t": "def start(self):\n    if self.publisher is None:\n        return\n    self.thread = threading.Thread(target=self.run, daemon=True)\n    self.thread.start()"
+ },
+ "e6d 65-72": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 65,
+  "l": "py",
+  "t": "def run(self):\n    while True:\n        try:\n            self.publisher.server_up(self.proxy)\n        except Ice.Exception as e:\n            logger.warning(f\"Could not announce server_up: {e}\")\n        if self.stopped.wait(self.interval):\n            break"
+ },
+ "e6d 74-84": {
+  "f": "discovery.py",
+  "w": "Ejercicio 6",
+  "n": 74,
+  "l": "py",
+  "t": "def stop(self):\n    if self.publisher is None:\n        return\n    self.stopped.set()\n    if self.thread:\n        self.thread.join(2)\n    try:\n        self.publisher.server_down(self.proxy)\n        logger.info(\"Announced server_down\")\n    except Ice.Exception as e:\n        logger.warning(f\"Could not announce server_down: {e}\")"
+ },
+ "e6dc 1-2": {
+  "f": "directory.config",
+  "w": "Ejercicio 6",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaDirectoryAdapter.Endpoints = tcp -p 10002\nSpotifice.MediaDirectory.Identity = directory"
+ },
+ "e6m 105-111": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 105,
+  "l": "py",
+  "t": "topic = get_discovery_topic(ic)\nif topic:\n    try:\n        topic.subscribeAndGetPublisher({}, proxy)\n    except Exception as e:      # IceStorm.AlreadySubscribed\n        logger.warning(f\"Subscription: {e}\")\n    logger.info(f\"Subscribed to topic '{topic.getName()}'\")"
+ },
+ "e6m 105-121": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 105,
+  "l": "py",
+  "t": "topic = get_discovery_topic(ic)\nif topic:\n    try:\n        topic.subscribeAndGetPublisher({}, proxy)\n    except Exception as e:      # IceStorm.AlreadySubscribed\n        logger.warning(f\"Subscription: {e}\")\n    logger.info(f\"Subscribed to topic '{topic.getName()}'\")\n\nwhile not ic.isShutdown():\n    sleep(0.5)\n\nif topic:\n    try:\n        topic.unsubscribe(proxy)\n        logger.info(f\"Unsubscribed from topic '{topic.getName()}'\")\n    except Ice.Exception as e:\n        logger.warning(f\"Could not unsubscribe: {e}\")"
+ },
+ "e6m 113-123": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 113,
+  "l": "py",
+  "t": "while not ic.isShutdown():\n    sleep(0.5)\n\nif topic:\n    try:\n        topic.unsubscribe(proxy)\n        logger.info(f\"Unsubscribed from topic '{topic.getName()}'\")\n    except Ice.Exception as e:\n        logger.warning(f\"Could not unsubscribe: {e}\")\n\nlogger.info(\"Server shutdown\")"
+ },
+ "e6m 24-25": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 24,
+  "l": "py",
+  "t": "PROVIDER_ID = '::Spotifice::MediaProvider'\nRENDER_ID = '::Spotifice::MediaRender'"
+ },
+ "e6m 28-33": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 28,
+  "l": "py",
+  "t": "class MediaDirectoryI(Spotifice.MediaDirectory):\n    def __init__(self):\n        # indexados por identidad: los anuncios repetidos no crean duplicados\n        self.providers = {}   # str(identity) -> MediaProviderPrx\n        self.renders = {}     # str(identity) -> MediaRenderPrx\n        self.lock = threading.Lock()"
+ },
+ "e6m 36-39": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 36,
+  "l": "py",
+  "t": "def server_up(self, proxy, current=None):\n    if proxy is None:\n        logger.warning(\"server_up() with a null proxy: ignored\")\n        return"
+ },
+ "e6m 36-41": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 36,
+  "l": "py",
+  "t": "def server_up(self, proxy, current=None):\n    if proxy is None:\n        logger.warning(\"server_up() with a null proxy: ignored\")\n        return\n\n    key = id2str(proxy.ice_getIdentity())"
+ },
+ "e6m 42-54": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 42,
+  "l": "py",
+  "t": "try:\n    # el anuncio trae un Object*: el directorio averigua el tipo\n    probe = proxy.ice_timeout(1000)\n    if probe.ice_isA(PROVIDER_ID):\n        table, typed = self.providers, Spotifice.MediaProviderPrx.uncheckedCast(proxy)\n    elif probe.ice_isA(RENDER_ID):\n        table, typed = self.renders, Spotifice.MediaRenderPrx.uncheckedCast(proxy)\n    else:\n        logger.warning(f\"server_up() of '{key}': not a MediaProvider nor a MediaRender\")\n        return\nexcept Ice.Exception as e:\n    logger.warning(f\"server_up() of '{key}': unreachable ({e.__class__.__name__})\")\n    return"
+ },
+ "e6m 42-60": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 42,
+  "l": "py",
+  "t": "try:\n    # el anuncio trae un Object*: el directorio averigua el tipo\n    probe = proxy.ice_timeout(1000)\n    if probe.ice_isA(PROVIDER_ID):\n        table, typed = self.providers, Spotifice.MediaProviderPrx.uncheckedCast(proxy)\n    elif probe.ice_isA(RENDER_ID):\n        table, typed = self.renders, Spotifice.MediaRenderPrx.uncheckedCast(proxy)\n    else:\n        logger.warning(f\"server_up() of '{key}': not a MediaProvider nor a MediaRender\")\n        return\nexcept Ice.Exception as e:\n    logger.warning(f\"server_up() of '{key}': unreachable ({e.__class__.__name__})\")\n    return\n\nwith self.lock:\n    is_new = key not in table\n    table[key] = typed\nif is_new:\n    logger.info(f\"Server up: {key}\")"
+ },
+ "e6m 56-60": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 56,
+  "l": "py",
+  "t": "with self.lock:\n    is_new = key not in table\n    table[key] = typed\nif is_new:\n    logger.info(f\"Server up: {key}\")"
+ },
+ "e6m 62-70": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 62,
+  "l": "py",
+  "t": "def server_down(self, proxy, current=None):\n    if proxy is None:\n        return\n    key = id2str(proxy.ice_getIdentity())\n    with self.lock:\n        removed = self.providers.pop(key, None) or self.renders.pop(key, None)\n    if removed:\n        logger.info(f\"Server down: {key}\")\n    # un server_down() de un servidor desconocido se ignora"
+ },
+ "e6m 73-79": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 73,
+  "l": "py",
+  "t": "def get_media_providers(self, current=None):\n    with self.lock:\n        return list(self.providers.values())\n\ndef get_media_renders(self, current=None):\n    with self.lock:\n        return list(self.renders.values())"
+ },
+ "e6m 94-103": {
+  "f": "media_directory.py",
+  "w": "Ejercicio 6",
+  "n": 94,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault('Spotifice.MediaDirectory.Identity', 'directory')\nif not properties.getProperty('Spotifice.MediaDirectoryAdapter.Endpoints'):\n    properties.setProperty('Spotifice.MediaDirectoryAdapter.Endpoints', 'tcp -p 10002')\n\nservant = MediaDirectoryI()\nadapter = ic.createObjectAdapter('Spotifice.MediaDirectoryAdapter')\nproxy = adapter.add(servant, ic.stringToIdentity(identity))\nlogger.info(f\"MediaDirectory: {proxy}\")\nadapter.activate()"
+ },
+ "e6p 142-144": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 6",
+  "n": 142,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))"
+ },
+ "e6p 149-161": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 6",
+  "n": 149,
+  "l": "py",
+  "t": "adapter = ic.createObjectAdapter(\"Spotifice.MediaProviderAdapter\")\nproxy = adapter.add(servant, ic.stringToIdentity(identity))\nlogger.info(f\"MediaProvider: {proxy}\")\n\nadapter.activate()\n\nannouncer = Announcer(ic, proxy)        # ejercicio 6: anuncios periódicos\nannouncer.start()\n\nwhile not ic.isShutdown():\n    sleep(0.5)\n\nannouncer.stop()                        # server_down() al terminar"
+ },
+ "e6p 155-156": {
+  "f": "media_provider.py",
+  "w": "Ejercicio 6",
+  "n": 155,
+  "l": "py",
+  "t": "announcer = Announcer(ic, proxy)        # ejercicio 6: anuncios periódicos\nannouncer.start()"
+ },
+ "e6pc 5-7": {
+  "f": "provider.config",
+  "w": "Ejercicio 6",
+  "n": 5,
+  "l": "conf",
+  "t": "IceStorm.TopicManager.Proxy = IceStorm/TopicManager:tcp -p 5000\nSpotifice.Discovery.TopicName = DiscoveryTopic\nSpotifice.Discovery.AnnounceIntervalSecs = 15"
+ },
+ "e6r 145-147": {
+  "f": "media_render.py",
+  "w": "Ejercicio 6",
+  "n": 145,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaRender.Identity',  str(uuid.uuid1()))"
+ },
+ "e6r 145-156": {
+  "f": "media_render.py",
+  "w": "Ejercicio 6",
+  "n": 145,
+  "l": "py",
+  "t": "properties = ic.getProperties()\nidentity = properties.getPropertyWithDefault(\n    'Spotifice.MediaRender.Identity',  str(uuid.uuid1()))\n\nadapter = ic.createObjectAdapter('Spotifice.MediaRenderAdapter')\nproxy = adapter.add(servant, ic.stringToIdentity(identity))\nlogger.info(f\"MediaRender: {proxy}\")\n\nadapter.activate()\n\nannouncer = Announcer(ic, proxy)        # ejercicio 6: anuncios periódicos\nannouncer.start()"
+ },
+ "e6r 155-156": {
+  "f": "media_render.py",
+  "w": "Ejercicio 6",
+  "n": 155,
+  "l": "py",
+  "t": "announcer = Announcer(ic, proxy)        # ejercicio 6: anuncios periódicos\nannouncer.start()"
+ },
+ "e6rc 1-2": {
+  "f": "render.config",
+  "w": "Ejercicio 6",
+  "n": 1,
+  "l": "conf",
+  "t": "Spotifice.MediaRenderAdapter.Endpoints = tcp -p 10001\nSpotifice.MediaRender.Identity = mediaRender0"
+ },
+ "e6s 38-38": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 38,
+  "l": "ice",
+  "t": "interface MediaProvider extends MusicLibrary, StreamManager {};"
+ },
+ "e6s 38-43": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 38,
+  "l": "ice",
+  "t": "interface MediaProvider extends MusicLibrary, StreamManager {};\n\ninterface RenderConnectivity {\n    idempotent void bind_media_provider(MediaProvider* media_provider) throws BadReference;\n    idempotent void unbind_media_provider();\n};"
+ },
+ "e6s 56-56": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 56,
+  "l": "ice",
+  "t": "interface MediaRender extends RenderConnectivity, ContentManager, PlaybackController {};"
+ },
+ "e6s 56-62": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 56,
+  "l": "ice",
+  "t": "interface MediaRender extends RenderConnectivity, ContentManager, PlaybackController {};\n\n// new in version 6\ninterface AnnounceListener {\n    void server_up(Object* proxy);\n    void server_down(Object* proxy);\n};"
+ },
+ "e6s 58-62": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 58,
+  "l": "ice",
+  "t": "// new in version 6\ninterface AnnounceListener {\n    void server_up(Object* proxy);\n    void server_down(Object* proxy);\n};"
+ },
+ "e6s 58-75": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 58,
+  "l": "ice",
+  "t": "// new in version 6\ninterface AnnounceListener {\n    void server_up(Object* proxy);\n    void server_down(Object* proxy);\n};\n\n// new in version 6\nsequence<MediaProvider*> MediaProviderPrxSeq;\nsequence<MediaRender*> MediaRenderPrxSeq;\n\n// new in version 6\ninterface Directory {\n    idempotent MediaProviderPrxSeq get_media_providers();\n    idempotent MediaRenderPrxSeq get_media_renders();\n};\n\n// new in version 6\ninterface MediaDirectory extends AnnounceListener, Directory {};"
+ },
+ "e6s 64-72": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 64,
+  "l": "ice",
+  "t": "// new in version 6\nsequence<MediaProvider*> MediaProviderPrxSeq;\nsequence<MediaRender*> MediaRenderPrxSeq;\n\n// new in version 6\ninterface Directory {\n    idempotent MediaProviderPrxSeq get_media_providers();\n    idempotent MediaRenderPrxSeq get_media_renders();\n};"
+ },
+ "e6s 68-72": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 68,
+  "l": "ice",
+  "t": "// new in version 6\ninterface Directory {\n    idempotent MediaProviderPrxSeq get_media_providers();\n    idempotent MediaRenderPrxSeq get_media_renders();\n};"
+ },
+ "e6s 74-75": {
+  "f": "spotifice_v6.ice",
+  "w": "Ejercicio 6",
+  "n": 74,
+  "l": "ice",
+  "t": "// new in version 6\ninterface MediaDirectory extends AnnounceListener, Directory {};"
+ },
+ "e6t 109-113": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 109,
+  "l": "py",
+  "t": "def test_directory_subscribes_and_unsubscribes(self):\n    server = self.start_directory()\n    self.assertTrue(wait_for(lambda: 'directory' in self.subscribers()))\n    server.shutdown()\n    self.assertTrue(wait_for(lambda: 'directory' not in self.subscribers()))"
+ },
+ "e6t 125-129": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 125,
+  "l": "py",
+  "t": "def test_render_goes_to_its_list(self):\n    self.start_directory()\n    self.start_render('render1', 10110)\n    self.assertTrue(wait_for(lambda: self.render_names() == ['render1']))\n    self.assertEqual(self.provider_names(), [])"
+ },
+ "e6t 136-143": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 136,
+  "l": "py",
+  "t": "def test_two_providers_and_one_goes_down(self):\n    self.start_directory()\n    p1 = self.start_provider('provider1', 10100)\n    self.start_provider('provider2', 10101)\n    self.assertTrue(wait_for(lambda: sorted(self.provider_names()) ==\n                             ['provider1', 'provider2']))\n    p1.shutdown()\n    self.assertTrue(wait_for(lambda: self.provider_names() == ['provider2']))"
+ },
+ "e6t 15-16": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 15,
+  "l": "py",
+  "t": "MEDIA = Path('test/media')\nINTERVAL = 0.5          # Spotifice.Discovery.AnnounceIntervalSecs (corto para las pruebas)"
+ },
+ "e6t 19-30": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 19,
+  "l": "py",
+  "t": "class AnnounceListenerI(Spotifice.AnnounceListener):\n    def __init__(self):\n        self.ups, self.downs = [], []\n        self.lock = threading.Lock()\n\n    def server_up(self, proxy, current=None):\n        with self.lock:\n            self.ups.append(proxy.ice_getIdentity().name)\n\n    def server_down(self, proxy, current=None):\n        with self.lock:\n            self.downs.append(proxy.ice_getIdentity().name)"
+ },
+ "e6t 51-52": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 51,
+  "l": "py",
+  "t": "def subscribers(self):\n    return {self.client_ic.identityToString(i) for i in self.topic.getSubscribers()}"
+ },
+ "e6t 80-83": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 80,
+  "l": "py",
+  "t": "def listen(self):\n    servant = AnnounceListenerI()\n    self.topic.subscribeAndGetPublisher({}, self.adapter.addWithUUID(servant))\n    return servant"
+ },
+ "e6t 93-98": {
+  "f": "test_directory.py",
+  "w": "Ejercicio 6",
+  "n": 93,
+  "l": "py",
+  "t": "def test_provider_announces_periodically_and_on_shutdown(self):\n    listener = self.listen()\n    server = self.start_provider('provider1', 10100)\n    self.assertTrue(wait_for(lambda: listener.ups.count('provider1') >= 3, INTERVAL * 6))\n    server.shutdown()\n    self.assertTrue(wait_for(lambda: 'provider1' in listener.downs))"
+ },
+ "ex7 13-20": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 13,
+  "l": "xml",
+  "t": "<server-template id=\"MediaProviderTemplate\">\n  <parameter name=\"index\"/>\n  <server id=\"MediaProvider-${index}\" exe=\"./media_provider.py\" activation=\"always\" pwd=\"/tmp/spotifice\">\n    <property name=\"Spotifice.MediaProvider.Content\" value=\"media\"/>\n    <property name=\"Spotifice.MediaProvider.Identity\" value=\"mediaProvider\"/>\n    <adapter name=\"Spotifice.MediaProviderAdapter\" replica-group=\"Spotifice.MediaProviderGroup\"/>\n  </server>\n</server-template>"
+ },
+ "ex7 21-28": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 21,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <server-instance template=\"MediaProviderTemplate\" index=\"1\"/>\n  <server id=\"MediaRender\" exe=\"./media_render.py\" activation=\"on-demand\" pwd=\"/tmp/spotifice\">\n    <adapter name=\"Spotifice.MediaRenderAdapter\">\n      <object identity=\"mediaRender0\" property=\"Spotifice.MediaRender.Identity\"/>\n    </adapter>\n  </server>\n</node>"
+ },
+ "ex7 21-31": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 21,
+  "l": "xml",
+  "t": "<node name=\"node1\">\n  <server-instance template=\"MediaProviderTemplate\" index=\"1\"/>\n  <server id=\"MediaRender\" exe=\"./media_render.py\" activation=\"on-demand\" pwd=\"/tmp/spotifice\">\n    <adapter name=\"Spotifice.MediaRenderAdapter\">\n      <object identity=\"mediaRender0\" property=\"Spotifice.MediaRender.Identity\"/>\n    </adapter>\n  </server>\n</node>\n<node name=\"node2\">\n  <server-instance template=\"MediaProviderTemplate\" index=\"2\"/>\n</node>"
+ },
+ "ex7 23-27": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 23,
+  "l": "xml",
+  "t": "<server id=\"MediaRender\" exe=\"./media_render.py\" activation=\"on-demand\" pwd=\"/tmp/spotifice\">\n  <adapter name=\"Spotifice.MediaRenderAdapter\">\n    <object identity=\"mediaRender0\" property=\"Spotifice.MediaRender.Identity\"/>\n  </adapter>\n</server>"
+ },
+ "ex7 32-38": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 32,
+  "l": "xml",
+  "t": "<node name=\"node3\">\n  <server-instance template=\"MediaProviderTemplate\" index=\"3\"/>\n  <server id=\"MediaControl\" exe=\"./media_control.py\" pwd=\"/tmp/spotifice\">\n    <property name=\"Spotifice.MediaProvider.Proxy\" value=\"mediaProvider\"/>\n    <property name=\"Spotifice.MediaRender.Proxy\" value=\"mediaRender0\"/>\n  </server>\n</node>"
+ },
+ "ex7 6-7": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 6,
+  "l": "xml",
+  "t": "> [!WARNING]\n> Debes crear un enlace desde `/tmp/spotifice` a `{ruta-a-tu}/ssdd.spotifice`."
+ },
+ "ex7 9-12": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 9,
+  "l": "xml",
+  "t": "<replica-group id=\"Spotifice.MediaProviderGroup\">\n  <load-balancing type=\"round-robin\" n-replicas=\"1\"/>\n  <object identity=\"mediaProvider\" type=\"::Spotifice::MediaProvider\"/>\n</replica-group>"
+ },
+ "ex7 9-19": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 9,
+  "l": "xml",
+  "t": "<replica-group id=\"Spotifice.MediaProviderGroup\">\n  <load-balancing type=\"round-robin\" n-replicas=\"1\"/>\n  <object identity=\"mediaProvider\" type=\"::Spotifice::MediaProvider\"/>\n</replica-group>\n<server-template id=\"MediaProviderTemplate\">\n  <parameter name=\"index\"/>\n  <server id=\"MediaProvider-${index}\" exe=\"./media_provider.py\" activation=\"always\" pwd=\"/tmp/spotifice\">\n    <property name=\"Spotifice.MediaProvider.Content\" value=\"media\"/>\n    <property name=\"Spotifice.MediaProvider.Identity\" value=\"mediaProvider\"/>\n    <adapter name=\"Spotifice.MediaProviderAdapter\" replica-group=\"Spotifice.MediaProviderGroup\"/>\n  </server>"
+ },
+ "ex7 9-20": {
+  "f": "ejercicio7.xml",
+  "w": "IceGrid · ejercicio 7",
+  "n": 9,
+  "l": "xml",
+  "t": "<replica-group id=\"Spotifice.MediaProviderGroup\">\n  <load-balancing type=\"round-robin\" n-replicas=\"1\"/>\n  <object identity=\"mediaProvider\" type=\"::Spotifice::MediaProvider\"/>\n</replica-group>\n<server-template id=\"MediaProviderTemplate\">\n  <parameter name=\"index\"/>\n  <server id=\"MediaProvider-${index}\" exe=\"./media_provider.py\" activation=\"always\" pwd=\"/tmp/spotifice\">\n    <property name=\"Spotifice.MediaProvider.Content\" value=\"media\"/>\n    <property name=\"Spotifice.MediaProvider.Identity\" value=\"mediaProvider\"/>\n    <adapter name=\"Spotifice.MediaProviderAdapter\" replica-group=\"Spotifice.MediaProviderGroup\"/>\n  </server>\n</server-template>"
+ },
+ "gp 100-111": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 100,
+  "l": "py",
+  "t": "def send_command(self, command, *args):\n    future = Future()\n    self.command_queue.put((command, args, future))\n    return future\n\ndef wait_result(self, future, name):\n    try:\n        retval = future.result(self.TIMEOUT_SECS)\n    except FutureTimeoutError:\n        retval = False\n    logger.debug(f\"{name} confirmed: {retval}\")\n    return retval"
+ },
+ "gp 105-111": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 105,
+  "l": "py",
+  "t": "def wait_result(self, future, name):\n    try:\n        retval = future.result(self.TIMEOUT_SECS)\n    except FutureTimeoutError:\n        retval = False\n    logger.debug(f\"{name} confirmed: {retval}\")\n    return retval"
+ },
+ "gp 139-145": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 139,
+  "l": "py",
+  "t": "def set_pipeline_state(self, state):\n    if not self.pipeline:\n        return False\n\n    retval = self.pipeline.set_state(state)\n    logger.info(f\"State set to {state.value_nick}: {retval.value_nick}\")\n    return retval != Gst.StateChangeReturn.FAILURE"
+ },
+ "gp 147-159": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 147,
+  "l": "py",
+  "t": "def on_need_data(self, src, length):\n    assert self.read_chunk\n\n    chunk_size = length if length > 0 else self.CHUNK_SIZE\n    chunk = self.read_chunk(chunk_size)\n    if chunk is None:\n        logger.warning(\"Stream aborted: the chunk could not be read.\")\n        self.end_stream(src, Cmd.ABORTED)\n        return\n    if not chunk:\n        logger.info(\"Stream exhausted.\")\n        self.end_stream(src, Cmd.EXHAUSTED)\n        return"
+ },
+ "gp 203-204": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 203,
+  "l": "py",
+  "t": "def is_playing(self):\n    return self.pipeline is not None"
+ },
+ "gp 40-42": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 40,
+  "l": "py",
+  "t": "CHUNK_SIZE = 4096\nPIPELINE = 'appsrc name=src ! decodebin ! audioconvert ! audioresample ! autoaudiosink'\nTIMEOUT_SECS = 2"
+ },
+ "gp 64-75": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 64,
+  "l": "py",
+  "t": "def run(self):\n    while True:\n        command, args, future = self.command_queue.get()\n        logger.debug(f\"Processing command: {command}\")\n        try:\n            future.set_result(self.dispatch(command, args))\n        except Exception as e:\n            logger.exception(f\"Command {command} failed\")\n            future.set_exception(e)\n\n        if command == Cmd.SHUTDOWN:\n            break"
+ },
+ "gp 85-87": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 85,
+  "l": "py",
+  "t": "case Cmd.STOP | Cmd.SHUTDOWN:\n    self.deactivate_stream()\n    return True"
+ },
+ "gp 85-95": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 85,
+  "l": "py",
+  "t": "case Cmd.STOP | Cmd.SHUTDOWN:\n    self.deactivate_stream()\n    return True\ncase Cmd.EXHAUSTED | Cmd.ABORTED:\n    src, = args\n    if src is not self.appsrc:\n        logger.debug(f\"Ignoring {command.name} from a stale stream\")\n        return False\n    if self.deactivate_stream() and command == Cmd.EXHAUSTED:\n        threading.Thread(target=self.on_track_exhausted).start()\n    return True"
+ },
+ "gp 88-95": {
+  "f": "gst_player.py",
+  "w": "Proyecto base",
+  "n": 88,
+  "l": "py",
+  "t": "case Cmd.EXHAUSTED | Cmd.ABORTED:\n    src, = args\n    if src is not self.appsrc:\n        logger.debug(f\"Ignoring {command.name} from a stale stream\")\n        return False\n    if self.deactivate_stream() and command == Cmd.EXHAUSTED:\n        threading.Thread(target=self.on_track_exhausted).start()\n    return True"
+ },
+ "gt 18-26": {
+  "f": "gst_transcoder.py",
+  "w": "Proyecto base",
+  "n": 18,
+  "l": "py",
+  "t": "class GstTranscoder:\n    \"Serves a track transcoded to Ogg/Opus at a fixed bitrate\"\n\n    BITRATE_KBPS = 64\n    PIPELINE = ('filesrc name=src ! decodebin ! audioconvert ! audioresample ! '\n                'audio/x-raw,rate=48000,channels=2 ! '\n                f'opusenc bitrate={BITRATE_KBPS * 1000} ! oggmux ! '\n                'appsink name=sink sync=false max-buffers=8')\n    PULL_TIMEOUT = 5 * Gst.SECOND"
+ },
+ "gt 56-65": {
+  "f": "gst_transcoder.py",
+  "w": "Proyecto base",
+  "n": 56,
+  "l": "py",
+  "t": "def pull_buffer(self):\n    sample = self.sink.emit('try-pull-sample', self.PULL_TIMEOUT)\n    if sample is not None:\n        return sample.get_buffer()\n\n    if error := self.pop_error():\n        raise TranscodeError(error)\n    if not self.sink.get_property('eos'):\n        raise TranscodeError(\"timed out waiting for transcoded audio\")\n    return None"
+ },
+ "igmk 52-56": {
+  "f": "Makefile",
+  "w": "IceGrid",
+  "n": 52,
+  "l": "conf",
+  "t": "admin:\n    icegridadmin --Ice.Config=config/node1.config -u admin -p admin\n\nestado:\n    @$(LIB); admin \"node list\" \"server list\" \"adapter list\" \"object list\""
+ },
+ "lib 92-94": {
+  "f": "lib.sh",
+  "w": "IceGrid",
+  "n": 92,
+  "l": "conf",
+  "t": "server_err() {  # server_err node servidor: últimas líneas de su salida de error\n  tail -n \"${3:-8}\" \"db/out/$1/$2.err\" 2>/dev/null\n}"
+ },
+ "md 27-32": {
+  "f": "metadata.py",
+  "w": "Proyecto base",
+  "n": 27,
+  "l": "py",
+  "t": "@raising_unreadable_file\ndef identify(filepath):\n    \"\"\"Identifies a track by its audio, so renaming or retagging keeps it stable.\"\"\"\n    with open(filepath, 'rb') as file:\n        file.seek(id3_tags_size(filepath))\n        return sha1(file.read(HASHED_AUDIO_BYTES)).hexdigest()[:ID_HEX_DIGITS]"
+ },
+ "md 35-40": {
+  "f": "metadata.py",
+  "w": "Proyecto base",
+  "n": 35,
+  "l": "py",
+  "t": "@raising_unreadable_file\ndef title(filepath):\n    try:\n        return str(ID3(filepath)['TIT2'])\n    except (ID3NoHeaderError, KeyError):\n        return filepath.stem"
+ },
+ "multi 49-58": {
+  "f": "media_provider_multi.py",
+  "w": "IceGrid",
+  "n": 49,
+  "l": "py",
+  "t": "for identity in identities:\n    content = properties.getPropertyWithDefault(\n        f'Spotifice.MediaProvider.{identity}.Content', default_content)\n    if separate:\n        adapter = ic.createObjectAdapter(f'Spotifice.MediaProviderAdapter.{identity}')\n    else:\n        adapter = shared\n    adapters[id(adapter)] = adapter\n    proxy = adapter.add(MediaProviderI(Path(content)), ic.stringToIdentity(identity))\n    logger.info(f\"MediaProvider '{identity}' ({content}): {proxy}\")"
+ },
+ "n1 11-16": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 11,
+  "l": "conf",
+  "t": "# --- registry (dentro del nodo) ---\nIceGrid.Node.CollocateRegistry = 1\nIceGrid.Registry.Client.Endpoints = tcp -h 127.0.0.1 -p 4061\nIceGrid.Registry.Server.Endpoints = tcp -h 127.0.0.1\nIceGrid.Registry.Internal.Endpoints = tcp -h 127.0.0.1\nIceGrid.Registry.LMDB.Path = db/registry"
+ },
+ "n1 23-27": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 23,
+  "l": "conf",
+  "t": "# --- nodo ---\nIceGrid.Node.Name = node1\nIceGrid.Node.Endpoints = tcp -h 127.0.0.1\nIceGrid.Node.Data = db/node1\n# Salida estándar y de error de cada servidor: db/out/node1/<servidor>.out|.err"
+ },
+ "n1 26-30": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 26,
+  "l": "conf",
+  "t": "IceGrid.Node.Data = db/node1\n# Salida estándar y de error de cada servidor: db/out/node1/<servidor>.out|.err\n# OJO: Ice.StdOut/StdErr de cada servidor se abren desde SU pwd, así que esta ruta\n# debe ser absoluta. El Makefile la pasa así: --IceGrid.Node.Output=$PWD/db/out/node1\nIceGrid.Node.Output = /tmp/icedata/node1"
+ },
+ "n1 32-36": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 32,
+  "l": "conf",
+  "t": "# --- trazas (subir a 2 o 3 cuando algo no funcione) ---\nIceGrid.Node.Trace.Activator = 1\nIceGrid.Node.Trace.Server = 1\nIceGrid.Registry.Trace.Locator = 1\n#Ice.Trace.Network = 2"
+ },
+ "n1 4-9": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 4,
+  "l": "conf",
+  "t": "IceGrid.InstanceName = Spotifice\n\n# Todos (nodos, clientes, admin) llegan al registry por aquí. Con el escenario 8\n# (registry replicado) el locator lista también la réplica: si el master cae, se\n# sigue resolviendo a través de ella.\nIce.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062"
+ },
+ "n1 6-16": {
+  "f": "node1.config",
+  "w": "IceGrid",
+  "n": 6,
+  "l": "conf",
+  "t": "# Todos (nodos, clientes, admin) llegan al registry por aquí. Con el escenario 8\n# (registry replicado) el locator lista también la réplica: si el master cae, se\n# sigue resolviendo a través de ella.\nIce.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\n# --- registry (dentro del nodo) ---\nIceGrid.Node.CollocateRegistry = 1\nIceGrid.Registry.Client.Endpoints = tcp -h 127.0.0.1 -p 4061\nIceGrid.Registry.Server.Endpoints = tcp -h 127.0.0.1\nIceGrid.Registry.Internal.Endpoints = tcp -h 127.0.0.1\nIceGrid.Registry.LMDB.Path = db/registry"
+ },
+ "n2 1-11": {
+  "f": "node2.config",
+  "w": "IceGrid",
+  "n": 1,
+  "l": "conf",
+  "t": "# node2: segundo nodo en la misma máquina (sin registry).\n# Necesita nombre, directorio de datos y endpoints propios, y saber dónde está el registry.\n\nIce.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\nIceGrid.Node.Name = node2\nIceGrid.Node.Endpoints = tcp -h 127.0.0.1\nIceGrid.Node.Data = db/node2\n# OJO: Ice.StdOut/StdErr de cada servidor se abren desde SU pwd, así que esta ruta\n# debe ser absoluta. El Makefile la pasa así: --IceGrid.Node.Output=$PWD/db/out/node2\nIceGrid.Node.Output = /tmp/icedata/node2"
+ },
+ "p0 104-108": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 104,
+  "l": "py",
+  "t": "def close_stream(self, render_id, current=None):\n    str_render_id = id2str(render_id)\n    if stream_state := self.active_streams.pop(str_render_id, None):\n        stream_state.close()\n        logger.info(f\"Closed stream for render '{str_render_id}'\")"
+ },
+ "p0 110-115": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 110,
+  "l": "py",
+  "t": "def get_chunk(self, render_id, chunk_size, current=None):\n    str_render_id = id2str(render_id)\n    try:\n        streamed_file = self.active_streams[str_render_id]\n    except KeyError:\n        raise Spotifice.StreamError(str_render_id, \"No open stream for render\")"
+ },
+ "p0 110-122": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 110,
+  "l": "py",
+  "t": "def get_chunk(self, render_id, chunk_size, current=None):\n    str_render_id = id2str(render_id)\n    try:\n        streamed_file = self.active_streams[str_render_id]\n    except KeyError:\n        raise Spotifice.StreamError(str_render_id, \"No open stream for render\")\n\n    try:\n        data = streamed_file.read(chunk_size)\n        if not data:\n            logger.info(f\"Track exhausted: '{streamed_file.track.title}'\")\n            self.close_stream(render_id, current)\n        return data"
+ },
+ "p0 129-135": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 129,
+  "l": "py",
+  "t": "def shutdown_on_interrupt(ic):\n    def shutdown(*_):\n        ic.shutdown()\n\n    if threading.current_thread() is threading.main_thread():\n        signal.signal(signal.SIGINT,  shutdown)\n        signal.signal(signal.SIGTERM, shutdown)"
+ },
+ "p0 138-150": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 138,
+  "l": "py",
+  "t": "def main(ic):\n    shutdown_on_interrupt(ic)\n\n    properties = ic.getProperties()\n    identity = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Identity',  str(uuid.uuid1()))\n    media_dir = properties.getPropertyWithDefault(\n        'Spotifice.MediaProvider.Content', 'media')\n    servant = MediaProviderI(Path(media_dir))\n\n    adapter = ic.createObjectAdapter(\"Spotifice.MediaProviderAdapter\")\n    proxy = adapter.add(servant, ic.stringToIdentity(identity))\n    logger.info(f\"MediaProvider: {proxy}\")"
+ },
+ "p0 152-157": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 152,
+  "l": "py",
+  "t": "adapter.activate()\n\nwhile not ic.isShutdown():\n    sleep(0.5)\n\nlogger.info(\"Server shutdown\")"
+ },
+ "p0 160-165": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 160,
+  "l": "py",
+  "t": "if __name__ == \"__main__\":\n    if len(sys.argv) < 2:\n        sys.exit(\"Usage: media_provider.py --Ice.Config=<config-file>\")\n\n    with Ice.initialize(sys.argv) as communicator:\n        main(communicator)"
+ },
+ "p0 28-34": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 28,
+  "l": "py",
+  "t": "def __init__(self, track_info, filepath):\n    self.track = track_info\n\n    try:\n        self.transcoder = GstTranscoder(filepath)\n    except Exception as e:\n        raise Spotifice.IOError(track_info.id, f\"Error opening media file: {e}\")"
+ },
+ "p0 56-60": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 56,
+  "l": "py",
+  "t": "def get_track(self, track_id):\n    try:\n        return self.tracks[track_id]\n    except KeyError:\n        raise Spotifice.TrackError(track_id, \"Track not found\")"
+ },
+ "p0 62-75": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 62,
+  "l": "py",
+  "t": "def load_media(self):\n    for filepath in sorted(Path(self.media_dir).iterdir()):\n        if not filepath.is_file() or filepath.suffix.lower() != \".mp3\":\n            continue\n\n        try:\n            info = self.track_info(filepath)\n        except metadata.UnreadableFile as e:\n            logger.warning(f\"Skipping '{filepath.name}': {e}\")\n            continue\n\n        self.tracks[info.id] = LocalTrack(info, filepath)\n\n    logger.info(f\"Load media:  {len(self.tracks)} tracks\")"
+ },
+ "p0 91-102": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 91,
+  "l": "py",
+  "t": "def open_stream(self, render_id, track_id, current=None):\n    str_render_id = id2str(render_id)\n    track = self.get_track(track_id)\n\n    if not render_id.name:\n        raise Spotifice.BadIdentity(str_render_id, \"Invalid render identity\")\n\n    self.close_stream(render_id, current)\n    self.active_streams[str_render_id] = StreamedFile(track.info, track.path)\n\n    logger.info(\"Open stream for track '{}' on render '{}'\".format(\n        track.info.title, str_render_id))"
+ },
+ "p0 91-99": {
+  "f": "media_provider.py",
+  "w": "Proyecto base",
+  "n": 91,
+  "l": "py",
+  "t": "def open_stream(self, render_id, track_id, current=None):\n    str_render_id = id2str(render_id)\n    track = self.get_track(track_id)\n\n    if not render_id.name:\n        raise Spotifice.BadIdentity(str_render_id, \"Invalid render identity\")\n\n    self.close_stream(render_id, current)\n    self.active_streams[str_render_id] = StreamedFile(track.info, track.path)"
+ },
+ "probar 121-126": {
+  "f": "probar.sh",
+  "w": "IceGrid",
+  "n": 121,
+  "l": "conf",
+  "t": "say \"7c. application update cambiando el contenido: se reinician los que cambian\"\nadmin \"server pid always1\"\nadmin \"application update descriptores/escenario7.xml root=$ROOT content=media-a\"\nsleep 4\nadmin \"server state always1\" \"server pid always1\" \"server state render1\"\nsay \"render1 no cambia en el descriptor: no se reinicia\""
+ },
+ "probar 136-138": {
+  "f": "probar.sh",
+  "w": "IceGrid",
+  "n": 136,
+  "l": "conf",
+  "t": "admin \"registry list\" \"adapter list\" \"adapter endpoints Spotifice.MediaProviderGroup\" \\\n      \"object find ::Spotifice::MediaProvider\"\nsay \"ordered + n-replicas=2: el locator da los endpoints de las réplicas 1 y 2 (en ese orden)\""
+ },
+ "probar 145-149": {
+  "f": "probar.sh",
+  "w": "IceGrid",
+  "n": 145,
+  "l": "conf",
+  "t": "say \"Paramos MediaProvider-1: ahora el locator da las réplicas 2 y 3\"\nadmin \"server disable MediaProvider-1\" \"server stop MediaProvider-1\"\nsleep 2\nadmin \"adapter endpoints Spotifice.MediaProviderGroup\"\npython3 pruebas/quien_atiende.py mediaProvider 6 Ordered"
+ },
+ "probar 221-228": {
+  "f": "probar.sh",
+  "w": "IceGrid",
+  "n": 221,
+  "l": "conf",
+  "t": "say \"Experimento 6: el control sin caché del locator ni de conexión\"\ne7_descriptor '\\n        <property name=\"Spotifice.MediaProvider.Proxy.LocatorCacheTimeout\" value=\"0\"/>\\n        <property name=\"Spotifice.MediaProvider.Proxy.ConnectionCached\" value=\"0\"/>'\nadmin \"application update db/ejercicio7-trazas.xml\"\nsleep 4\necho \"--- antes:\"; reparto\nadmin \"server start MediaControl\"\nsleep 8\necho \"--- después:\"; reparto"
+ },
+ "r0 109-120": {
+  "f": "media_render.py",
+  "w": "Proyecto base",
+  "n": 109,
+  "l": "py",
+  "t": "def chunk_reader(self, render_id):\n    provider = self.provider\n\n    def read_chunk(chunk_size):\n        try:\n            return provider.get_chunk(render_id, chunk_size)\n        except Spotifice.IOError as e:\n            logger.error(f\"Playback of track '{e.item}' aborted: {e.reason}\")\n        except Ice.Exception as e:\n            logger.critical(e)\n\n    return read_chunk"
+ },
+ "r0 23-27": {
+  "f": "media_render.py",
+  "w": "Proyecto base",
+  "n": 23,
+  "l": "py",
+  "t": "class MediaRenderI(Spotifice.MediaRender):\n    def __init__(self, player):\n        self.player = player\n        self.provider = None\n        self.current_track = None"
+ },
+ "r0 39-47": {
+  "f": "media_render.py",
+  "w": "Proyecto base",
+  "n": 39,
+  "l": "py",
+  "t": "def bind_media_provider(self, media_provider, current=None):\n    try:\n        proxy = media_provider.ice_timeout(500)\n        proxy.ice_ping()\n    except Ice.ConnectionRefusedException as e:\n        raise Spotifice.BadReference(reason=f\"MediaProvider not reachable: {e}\")\n\n    self.provider = media_provider\n    logger.info(f\"Bound to MediaProvider '{id2str(media_provider.ice_getIdentity())}'\")"
+ },
+ "r0 60-71": {
+  "f": "media_render.py",
+  "w": "Proyecto base",
+  "n": 60,
+  "l": "py",
+  "t": "def load_track(self, track_id, current=None):\n    self.ensure_provider_bound()\n\n    try:\n        with self.keep_playing_state(current):\n            self.current_track = self.provider.get_track_info(track_id)\n\n        logger.info(f\"Current track set to: {self.current_track.title}\")\n\n    except Spotifice.TrackError as e:\n        logger.error(f\"Error setting track: {e.reason}\")\n        raise"
+ },
+ "rep 7-11": {
+  "f": "replica1.config",
+  "w": "IceGrid",
+  "n": 7,
+  "l": "conf",
+  "t": "IceGrid.InstanceName = Spotifice\nIce.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061:tcp -h 127.0.0.1 -p 4062\n\nIceGrid.Registry.ReplicaName = Replica1\nIceGrid.Registry.Client.Endpoints = tcp -h 127.0.0.1 -p 4062"
+ },
+ "res1 35-38": {
+  "f": "escenario1.txt",
+  "w": "Salida real de la prueba",
+  "n": 35,
+  "l": "out",
+  "t": ">>> server state render1\n>>> adapter endpoints provider1.Adapter\n>>> object find ::Spotifice::MediaRender\nactive (pid = 12388, enabled)"
+ },
+ "res1 44-44": {
+  "f": "escenario1.txt",
+  "w": "Salida real de la prueba",
+  "n": 44,
+  "l": "out",
+  "t": "INFO:MediaProvider:MediaProvider: provider1 -t -e 1.1 @ provider1.Adapter"
+ },
+ "res3 52-57": {
+  "f": "escenario3.txt",
+  "w": "Salida real de la prueba",
+  "n": 52,
+  "l": "out",
+  "t": ">>> server state render1\n>>> server state render2\n>>> server state render3\nactive (pid = 12776, enabled)\ninactive (enabled)\nactive (pid = 12746, enabled)"
+ },
+ "res4 46-55": {
+  "f": "escenario4.txt",
+  "w": "Salida real de la prueba",
+  "n": 46,
+  "l": "out",
+  "t": ">>> server pid multi1\n12917\n>>> server state multi1\nactive (pid = 12979, enabled)\n\n### always: el nodo lo reactiva, y vuelven los dos objetos (con otro puerto)\n>>> server state multi1\n>>> adapter endpoints multi1.Adapter\nactive (pid = 12979, enabled)\ndummy -t -e 1.1:tcp -h 127.0.0.1 -p 42433 -t 60000"
+ },
+ "res7 13-14": {
+  "f": "escenario7.txt",
+  "w": "Salida real de la prueba",
+  "n": 13,
+  "l": "out",
+  "t": ">>> server state always1\nactive (pid = 13282, enabled)"
+ },
+ "res7 29-34": {
+  "f": "escenario7.txt",
+  "w": "Salida real de la prueba",
+  "n": 29,
+  "l": "out",
+  "t": "{\n    proxy = manual1 -t -e 1.1\n}\n>>> server start manual1\n>>> server state manual1\nactive (pid = 13348, enabled)"
+ },
+ "res7 39-47": {
+  "f": "escenario7.txt",
+  "w": "Salida real de la prueba",
+  "n": 39,
+  "l": "out",
+  "t": "[node1 en marcha, pid 13378]\n>>> application list\n>>> server state always1\n>>> server state ondemand1\n>>> server state manual1\nSpotifice\nactive (pid = 13409, enabled)\ninactive (enabled)\ninactive (enabled)"
+ },
+ "res7 53-58": {
+  "f": "escenario7.txt",
+  "w": "Salida real de la prueba",
+  "n": 53,
+  "l": "out",
+  "t": ">>> server state always1\n>>> server pid always1\n>>> server state render1\nactive (pid = 13446, enabled)\n13446\ninactive (enabled)"
+ },
+ "res8 14-17": {
+  "f": "escenario8.txt",
+  "w": "Salida real de la prueba",
+  "n": 14,
+  "l": "out",
+  "t": "MediaProvider-1.Spotifice.MediaProviderAdapter\nMediaProvider-2.Spotifice.MediaProviderAdapter\nMediaProvider-3.Spotifice.MediaProviderAdapter\nSpotifice.MediaProviderGroup"
+ },
+ "res8 22-22": {
+  "f": "escenario8.txt",
+  "w": "Salida real de la prueba",
+  "n": 22,
+  "l": "out",
+  "t": "mediaProvider -t -e 1.1 @ Spotifice.MediaProviderGroup"
+ },
+ "res8 27-28": {
+  "f": "escenario8.txt",
+  "w": "Salida real de la prueba",
+  "n": 27,
+  "l": "out",
+  "t": "mediaProvider con EndpointSelection=Random: puertos [37245, 46437, 46437, 37245, 46437, 46437, 37245, 37245]\nmediaProvider con EndpointSelection=Ordered: puertos [46437, 46437, 46437, 46437, 46437, 46437, 46437, 46437]"
+ },
+ "res8 46-49": {
+  "f": "escenario8.txt",
+  "w": "Salida real de la prueba",
+  "n": 46,
+  "l": "out",
+  "t": ">>> adapter endpoints Spotifice.MediaProviderGroup\nMediaProvider-1.Spotifice.MediaProviderAdapter: <inactive>\nMediaProvider-2.Spotifice.MediaProviderAdapter: dummy -t -e 1.1:tcp -h 127.0.0.1 -p 37245 -t 60000\nMediaProvider-3.Spotifice.MediaProviderAdapter: dummy -t -e 1.1:tcp -h 127.0.0.1 -p 40211 -t 60000"
+ },
+ "res8 54-59": {
+  "f": "escenario8.txt",
+  "w": "Salida real de la prueba",
+  "n": 54,
+  "l": "out",
+  "t": ">>> registry list\n>>> object find ::Spotifice::MediaProvider\nicegridadmin: warning: could not contact master, using slave `Replica1'\nReplica1\nmediaProvider -t -e 1.1 @ Spotifice.MediaProviderGroup\nResuelto a través de Replica1: 64 pistas"
+ },
+ "rese7 21-24": {
+  "f": "ejercicio7.txt",
+  "w": "Salida real de la prueba",
+  "n": 21,
+  "l": "out",
+  "t": ">>> server start MediaControl\n  MediaProvider-1: ice_ping=1 ice_isA=1 get_all_tracks=1 get_track_info=0 open_stream=0 get_chunk=0\n  MediaProvider-2: ice_ping=1 ice_isA=0 get_all_tracks=0 get_track_info=2 open_stream=2 get_chunk=18\n  MediaProvider-3: ice_ping=0 ice_isA=0 get_all_tracks=0 get_track_info=0 open_stream=0 get_chunk=0"
+ },
+ "rese7 31-34": {
+  "f": "ejercicio7.txt",
+  "w": "Salida real de la prueba",
+  "n": 31,
+  "l": "out",
+  "t": ">>> server start MediaControl\n  MediaProvider-1: ice_ping=1 ice_isA=1 get_all_tracks=1 get_track_info=0 open_stream=0 get_chunk=0\n  MediaProvider-2: ice_ping=2 ice_isA=0 get_all_tracks=0 get_track_info=4 open_stream=4 get_chunk=38\n  MediaProvider-3: ice_ping=1 ice_isA=1 get_all_tracks=1 get_track_info=0 open_stream=0 get_chunk=0"
+ },
+ "rese7 40-51": {
+  "f": "ejercicio7.txt",
+  "w": "Salida real de la prueba",
+  "n": 40,
+  "l": "out",
+  "t": ">>> server signal MediaProvider-2 SIGKILL\n>>> server state MediaProvider-2\nactive (pid = 14099, enabled)\n--- salida del render tras la caída:\nINFO:MediaRender:Current track set to: Reconstructing More Science\nINFO:MediaRender:Current track set to: Science is Fun\nCRITICAL:MediaRender:exception ::Spotifice::StreamError\n{\n    reason = No open stream for render\n    item = mediaRender0\n}\nWARNING:GstPlayer:Stream aborted: the chunk could not be read."
+ },
+ "rese7 46-51": {
+  "f": "ejercicio7.txt",
+  "w": "Salida real de la prueba",
+  "n": 46,
+  "l": "out",
+  "t": "CRITICAL:MediaRender:exception ::Spotifice::StreamError\n{\n    reason = No open stream for render\n    item = mediaRender0\n}\nWARNING:GstPlayer:Stream aborted: the chunk could not be read."
+ },
+ "rese7 65-73": {
+  "f": "ejercicio7.txt",
+  "w": "Salida real de la prueba",
+  "n": 65,
+  "l": "out",
+  "t": "--- antes:\n  MediaProvider-1: ice_ping=2 ice_isA=1 get_all_tracks=1 get_track_info=2 open_stream=2 get_chunk=28\n  MediaProvider-2: ice_ping=3 ice_isA=1 get_all_tracks=1 get_track_info=4 open_stream=4 get_chunk=38\n  MediaProvider-3: ice_ping=1 ice_isA=1 get_all_tracks=1 get_track_info=0 open_stream=0 get_chunk=0\n>>> server start MediaControl\n--- después:\n  MediaProvider-1: ice_ping=3 ice_isA=2 get_all_tracks=1 get_track_info=4 open_stream=4 get_chunk=47\n  MediaProvider-2: ice_ping=3 ice_isA=1 get_all_tracks=2 get_track_info=4 open_stream=4 get_chunk=38\n  MediaProvider-3: ice_ping=2 ice_isA=1 get_all_tracks=1 get_track_info=0 open_stream=0 get_chunk=0"
+ },
+ "s0 13-16": {
+  "f": "spotifice_v0.ice",
+  "w": "Proyecto base",
+  "n": 13,
+  "l": "ice",
+  "t": "exception Error {\n    optional(1) string item;\n    string reason;\n};"
+ },
+ "s0 13-23": {
+  "f": "spotifice_v0.ice",
+  "w": "Proyecto base",
+  "n": 13,
+  "l": "ice",
+  "t": "exception Error {\n    optional(1) string item;\n    string reason;\n};\n\nexception IOError extends Error{};\nexception BadIdentity extends Error{};\nexception BadReference extends Error{};\nexception PlayerError extends Error{};\nexception StreamError extends Error{};\nexception TrackError extends Error{};"
+ },
+ "s0 25-28": {
+  "f": "spotifice_v0.ice",
+  "w": "Proyecto base",
+  "n": 25,
+  "l": "ice",
+  "t": "interface MusicLibrary {\n    idempotent TrackInfoSeq get_all_tracks() throws IOError;\n    idempotent TrackInfo get_track_info(string track_id) throws IOError, TrackError;\n};"
+ },
+ "s0 30-36": {
+  "f": "spotifice_v0.ice",
+  "w": "Proyecto base",
+  "n": 30,
+  "l": "ice",
+  "t": "interface StreamManager {\n    idempotent void open_stream(Ice::Identity media_render_id, string track_id)\n        throws BadIdentity, IOError, TrackError;\n    idempotent void close_stream(Ice::Identity media_render_id);\n    AudioChunk get_chunk(Ice::Identity media_render_id, int chunk_size)\n        throws IOError, StreamError;\n};"
+ },
+ "s0 56-56": {
+  "f": "spotifice_v0.ice",
+  "w": "Proyecto base",
+  "n": 56,
+  "l": "ice",
+  "t": "interface MediaRender extends RenderConnectivity, ContentManager, PlaybackController {};"
+ }
+}

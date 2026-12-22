@@ -3423,3 +3423,126 @@ a {
     bottom: 72px;
   }
 }
+
+/* --- Código que responde a cada pregunta del laboratorio (js/code.js) --- */
+.code-answer {
+  margin: 0.9rem 0 0.8rem;
+}
+
+.code-answer .code-hint {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.code-snippet {
+  margin: 0 0 0.6rem;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #131a2a;
+  color: #dbe2f0;
+  color-scheme: dark; /* barra de desplazamiento oscura */
+}
+
+.code-snippet figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.8rem;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #28324a;
+  font-size: 0.76rem;
+}
+
+.code-snippet figcaption span {
+  color: #9aa7c0;
+}
+
+.code-snippet pre {
+  margin: 0;
+  padding: 0.5rem 0;
+  overflow-x: auto;
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.code-snippet pre:focus-visible {
+  outline: 2px solid #f5b94a;
+  outline-offset: -2px;
+}
+
+.code-snippet code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font: inherit;
+}
+
+.code-line {
+  display: flex;
+}
+
+/* El número se queda fijo al desplazar el código en horizontal */
+.code-n {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: 3.1rem;
+  padding-right: 0.8rem;
+  border-left: 3px solid transparent;
+  background: #131a2a;
+  color: #7685a3;
+  text-align: right;
+  user-select: none;
+}
+
+.code-t {
+  padding-right: 1rem;
+  white-space: pre;
+}
+
+.code-line.hit {
+  background: #3a3218;
+}
+
+.code-line.hit .code-n {
+  border-left-color: #f5b94a;
+  background: #3a3218;
+  color: #f5d08a;
+}
+
+.code-snippet i {
+  font-style: normal;
+}
+
+.code-snippet .tk-com {
+  color: #93a1bb;
+}
+
+.code-snippet .tk-str {
+  color: #a5d6a0;
+}
+
+.code-snippet .tk-key {
+  color: #8ab8ff;
+}
+
+@media (max-width: 720px) {
+  .code-snippet pre {
+    font-size: 0.72rem;
+  }
+
+  /* En el móvil el código ocupa todo el ancho del recuadro de la explicación */
+  .code-snippet {
+    margin-inline: calc(-0.9rem - 1px);
+    border-radius: 0;
+  }
+
+  .code-n {
+    width: 2.6rem;
+    padding-right: 0.6rem;
+  }
+}
