@@ -2952,6 +2952,11 @@ a {
   border-left: 4px solid var(--line);
 }
 
+/* los enunciados pueden traer fragmentos de código en varias líneas */
+.lab-question .review-question {
+  white-space: pre-wrap;
+}
+
 .lab-question.done {
   border-left-color: var(--blue);
 }

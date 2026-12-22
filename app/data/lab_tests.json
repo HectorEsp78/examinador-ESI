@@ -4,470 +4,481 @@
    "id": "lab-p1",
    "section": "Laboratorio",
    "title": "Laboratorio · Parcial 1",
-   "subtitle": "Proyecto base, ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists)",
+   "subtitle": "Proyecto base, ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists): detalles de implementación y variaciones",
    "perExam": 30,
    "questions": [
     {
      "id": "lab-p1-01",
-     "q": "En media_render (ejercicio 1) se ejecuta: load_track(A), load_track(B), load_track(C), previous(), load_track(D), previous(), previous(). ¿Cuál es la pista actual al final?",
+     "q": "En el MediaProvider base, open_stream(render_id, track_id) hace:\n  track = self.get_track(track_id)\n  if not render_id.name: raise BadIdentity(...)\n¿Qué recibe un cliente que invoca open_stream con una identidad de nombre vacío y un track_id que no existe?",
      "o": [
-      "A",
-      "B",
-      "C",
-      "D"
+      "TrackError(track_id, \"Track not found\")",
+      "BadIdentity(\"\", \"Invalid render identity\"), porque la identidad se valida antes que la pista",
+      "Las dos excepciones encadenadas: Ice entrega la primera y anota la otra en el log",
+      "Ninguna: se ignora la identidad"
      ],
-     "e": "Histórico [A,B,C]; previous() → B y descarta C: [A,B]; load_track(D) → [A,B,D]; previous() → B: [A,B]; previous() → A: [A]. La pista abandonada se descarta, así que nunca se vuelve a C ni a D."
+     "e": "get_track() es la primera línea y lanza TrackError antes de llegar a la comprobación de render_id.name. El orden de las comprobaciones decide qué excepción ve el cliente."
     },
     {
      "id": "lab-p1-02",
-     "q": "Ejercicio 1: load_track(A), load_track(A), load_track(B), previous(), previous(). ¿Qué ocurre?",
+     "q": "Provider base: un render ha leído toda la pista y get_chunk() acaba de devolver un bloque vacío. ¿Qué ocurre si el render vuelve a invocar get_chunk() con la misma identidad?",
      "o": [
-      "Termina con A: el segundo previous() no hace nada porque no hay pista anterior",
-      "Termina con A, pero el segundo previous() lanza TrackError(\"No previous track\")",
-      "Termina con A después de pasar dos veces por A, porque recargar A la añadió dos veces al histórico",
-      "Termina con B: previous() solo retrocede si el reproductor está en PLAYING"
+      "StreamError(render, \"No open stream for render\")",
+      "Devuelve otro bloque vacío, porque el flujo sigue abierto hasta que el render llame a close_stream()",
+      "IOError(\"Error reading file\")",
+      "Vuelve a empezar la pista desde el principio, como hace la repetición del ejercicio 1"
      ],
-     "e": "Recargar la pista actual no cambia el histórico, que queda [A,B]. El primer previous() vuelve a A ([A]); el segundo no tiene pista anterior y, según el enunciado, no hace nada (no lanza excepción)."
+     "e": "Cuando read() devuelve datos vacíos, get_chunk() llama a close_stream(render_id), que hace pop de active_streams. Una invocación posterior no encuentra la clave y lanza StreamError."
     },
     {
      "id": "lab-p1-03",
-     "q": "Estado del render tras: bind_media_provider(p), load_track(A), play(), pause(), load_track(B). ¿Y qué pasa después con play()?",
+     "q": "Dos MediaRender en máquinas distintas se configuran por error con la misma Spotifice.MediaRender.Identity y usan el mismo provider base. Ambos reproducen a la vez. ¿Qué ocurre?",
      "o": [
-      "Queda PAUSED con B; el play() siguiente reproduce B desde el principio",
-      "Queda PAUSED con B; play() reanuda B en el punto donde estaba A",
-      "Queda PLAYING con B, porque cambiar de pista reanuda la reproducción",
-      "Queda STOPPED con B, porque cambiar de pista en pausa detiene el reproductor"
+      "Comparten un único flujo y cada uno recibe bloques alternos de la misma pista",
+      "El segundo open_stream lanza BadIdentity",
+      "Cada render recibe su propio flujo, porque el provider distingue la conexión de origen",
+      "El segundo open_stream falla con StreamError hasta que el primero cierre su flujo"
      ],
-     "e": "Cuadro 1: load_track() en PAUSED cambia de pista y la nueva queda en pausa. Al cambiar de pista siempre se empieza desde el comienzo, así que el play() posterior abre un flujo nuevo y B empieza en 0."
+     "e": "active_streams está indexado por id2str(render_id). Con identidades iguales, open_stream cierra el flujo anterior y guarda el nuevo bajo la misma clave; los get_chunk de ambos renders consumen ese mismo flujo."
     },
     {
      "id": "lab-p1-04",
-     "q": "Con el render en STOPPED se invoca pause(). Según el ejercicio 1, ¿qué debe ocurrir?",
+     "q": "load_media() del provider recorre sorted(media_dir.iterdir()). ¿Qué ficheros acaban en self.tracks?",
      "o": [
-      "PlayerError con reason exactamente \"Cannot pause when stopped\"",
-      "Nada: pause() es idempotente y en STOPPED no tiene efecto",
-      "PlayerError con reason \"Not playing\", igual que en PAUSED",
-      "TrackError(\"No track loaded\") si no hay pista; si la hay, nada"
+      "Los ficheros regulares .mp3 (también .MP3) con metadatos legibles",
+      "Todos los ficheros de audio que GStreamer sabe decodificar, sea cual sea su extensión",
+      "Solo los .mp3 en minúsculas",
+      "Los .mp3 de media_dir y de todos sus subdirectorios, recorridos de forma recursiva con glob"
      ],
-     "e": "Que pause() sea idempotente no significa que no pueda fallar: repetirla deja el mismo estado. En STOPPED el Cuadro 2 exige PlayerError con ese texto exacto (las pruebas comparan la cadena). En PAUSED sí es la que no hace nada."
+     "e": "Se filtra con filepath.is_file() y filepath.suffix.lower() != '.mp3'. Los ficheros que lanzan metadata.UnreadableFile se saltan con un aviso. iterdir() no es recursivo."
     },
     {
      "id": "lab-p1-05",
-     "q": "Un render recién arrancado, sin provider vinculado y sin pista, recibe play(). ¿Qué excepción debe lanzar?",
+     "q": "En main() del provider: identity = getPropertyWithDefault('Spotifice.MediaProvider.Identity', str(uuid.uuid1())). Si se quita esa propiedad de provider.config, ¿qué pasa con un control que usa «mediaProvider0:tcp -p 10000»?",
      "o": [
-      "BadReference(\"No MediaProvider bound\")",
-      "TrackError(\"No track loaded\")",
-      "PlayerError(\"Already playing\")",
-      "StreamError, porque open_stream() falla sin provider"
+      "ObjectNotExistException: hay conexión, pero no existe ese sirviente",
+      "Funciona igual, porque Ice busca el sirviente por el puerto y no por la identidad",
+      "Falla con ConnectionRefusedException, porque sin identidad el adaptador no se activa",
+      "El provider no arranca"
      ],
-     "e": "El orden de las comprobaciones importa: primero el provider (BadReference), luego la pista (TrackError) y luego el estado (PlayerError). Sin ninguna de las dos cosas gana la primera comprobación."
+     "e": "Sin la propiedad, cada arranque usa un UUID distinto. El endpoint sigue siendo válido (hay conexión), pero no existe ningún sirviente con identidad mediaProvider0."
     },
     {
      "id": "lab-p1-06",
-     "q": "¿Por qué en el ejercicio 1 no basta con preguntar a GstPlayer.is_playing() para saber si el render está en pausa?",
+     "q": "bind_media_provider() del ejercicio 1 hace proxy.ice_timeout(500).ice_ping() y solo captura Ice.ConnectionRefusedException. ¿Qué recibe el control si el proxy apunta a una máquina que no contesta y vence el plazo?",
      "o": [
-      "Porque is_playing() devuelve True también en pausa: solo mira si existe el pipeline",
-      "Porque is_playing() hace una invocación remota y no puede usarse con el cerrojo tomado",
-      "Porque is_playing() devuelve False en pausa y se confundiría con STOPPED",
-      "Porque is_playing() solo es fiable desde el hilo del player, no desde el del adaptador"
+      "Una UnknownLocalException: el timeout no se convierte en BadReference",
+      "BadReference(\"MediaProvider not reachable\"), porque cualquier fallo del ping se convierte",
+      "Nada: el bind queda hecho y el fallo aparecerá en el primer load_track()",
+      "BadReference(\"Null MediaProvider\")"
      ],
-     "e": "is_playing() es simplemente 'pipeline is not None', que sigue siendo cierto en pausa. Por eso la solución guarda un estado propio (PLAYING/PAUSED/STOPPED) en el sirviente."
+     "e": "Solo ConnectionRefusedException se traduce a BadReference. Un TimeoutException escapa del sirviente, y Ice lo envía al cliente como UnknownLocalException. Es una variación típica: ¿qué excepción no está capturada?"
     },
     {
      "id": "lab-p1-07",
-     "q": "La solución del ejercicio 1 guarda en el sirviente un atributo render_id. ¿Para qué?",
+     "q": "Ejercicio 1 (con pausa): bind, load_track(A), play(), pause(), load_track(B). ¿Cuál es el estado final?",
      "o": [
-      "Para reabrir el flujo desde el callback de fin de pista, que no tiene current",
-      "Para que get_status() pueda devolver la identidad del render dentro de PlaybackStatus",
-      "Para comprobar en bind_media_provider() que el provider pertenece a ese render",
-      "Para cerrar el flujo en unbind_media_provider(), que no recibe parámetros"
+      "PAUSED con B y sin pipeline",
+      "PAUSED con B, reutilizando el pipeline de A en pausa, listo para reanudar",
+      "STOPPED con B, porque load_track() siempre detiene la reproducción",
+      "PLAYING con B"
      ],
-     "e": "open_stream() necesita la identidad del render, que normalmente se saca de current.id. El fin de pista llega desde el hilo del GstPlayer, fuera de cualquier invocación remota, así que no hay current: hay que haberla guardado antes."
+     "e": "change_track() guarda PAUSED, llama a stop() (cierra flujo y pipeline), cambia la pista y vuelve a poner state = PAUSED sin pipeline. En play(), player.is_playing() es False y se ejecuta start_playback desde 0."
     },
     {
      "id": "lab-p1-08",
-     "q": "La solución del ejercicio 1 usa un contador generation que pasa al callback on_track_exhausted. ¿Qué problema evita?",
+     "q": "Ejercicio 1: ¿qué excepción da play() en un render sin provider vinculado y sin pista cargada?",
      "o": [
-      "Que un aviso tardío de fin de pista de una reproducción abandonada altere la nueva",
-      "Que dos renders distintos lean chunks del mismo flujo abierto en el provider",
-      "Que el histórico crezca indefinidamente al repetir la misma pista muchas veces",
-      "Que se llame dos veces seguidas a open_stream() para la misma pista y el mismo render"
+      "BadReference(\"No MediaProvider bound\")",
+      "TrackError(\"No track loaded\"), porque la pista se comprueba antes que el provider",
+      "PlayerError(\"Already playing\")",
+      "StreamError(\"Stream setup failed\"), porque open_stream falla sin provider"
      ],
-     "e": "El fin de pista llega por otro hilo y puede llegar tarde: si mientras tanto se cambió de pista o se hizo stop()+play(), ese aviso pertenece a una reproducción vieja. Comparando la generación se ignora."
+     "e": "play() comprueba en este orden: provider vinculado (BadReference), pista cargada (TrackError) y, ya con el cerrojo, el estado PLAYING (PlayerError)."
     },
     {
      "id": "lab-p1-09",
-     "q": "El adaptador del render tiene un pool de un solo hilo (Ice.ThreadPool.Server.Size=1). ¿Hace falta un cerrojo en MediaRenderI del ejercicio 1?",
+     "q": "Ejercicio 1: pause() con el render en PAUSED y pause() con el render en STOPPED. ¿Qué ocurre en cada caso?",
      "o": [
-      "Sí: el fin de pista llega desde el hilo del GstPlayer, en paralelo con las invocaciones",
-      "No: con un solo hilo en el pool, nunca se ejecutan dos métodos del sirviente a la vez",
-      "Solo si se sube Ice.ThreadPool.Server.Size, porque entonces sí habría dos invocaciones a la vez",
-      "Solo en get_status(), que es la única operación que lee varios atributos a la vez"
+      "PAUSED: no hace nada. STOPPED: PlayerError",
+      "Las dos lanzan PlayerError, porque solo se puede pausar en PLAYING",
+      "PAUSED: reanuda. STOPPED: nada",
+      "Las dos retornan sin hacer nada, porque pause() es idempotent en el Slice"
      ],
-     "e": "El pool serializa las invocaciones remotas entre sí, pero el GstPlayer es un threading.Thread propio que invoca on_track_exhausted en otro hilo. Esa ejecución puede solaparse con un stop() o un load_track() remotos."
+     "e": "La solución hace pause() idempotente en PAUSED (return) y lanza PlayerError en STOPPED. No alterna: para reanudar hay que llamar a play()."
     },
     {
      "id": "lab-p1-10",
-     "q": "Repetición activada (set_repeat(True)) y el render en PLAYING. Se invoca stop() y después play(). ¿Qué ocurre?",
+     "q": "Ejercicio 1: load_track(A), load_track(B), load_track(A), previous(). ¿Cuál es la pista actual y cómo queda el histórico?",
      "o": [
-      "Empieza desde el principio; la repetición sigue activa para cuando termine sola",
-      "La pista se reanuda donde se paró, porque con repetición stop() se comporta como pause()",
-      "stop() desactiva la repetición; hay que volver a invocar set_repeat(True)",
-      "play() lanza PlayerError, porque con repetición la pista nunca llega a STOPPED"
+      "B, con histórico [A, B]",
+      "A, con histórico [A]",
+      "B, con histórico [A, B, A]",
+      "No cambia: A se repite en el histórico y previous() no hace nada"
      ],
-     "e": "stop() conserva la pista y pasa a STOPPED; un play() posterior empieza desde 0. La repetición solo actúa cuando la pista termina por sí misma, y no se desactiva al parar."
+     "e": "reloading solo compara con la pista actual, así que el tercer load añade A: [A, B, A]. previous() carga history[-2] = B y hace pop: [A, B]."
     },
     {
      "id": "lab-p1-11",
-     "q": "La pista actual termina sola, sin repetición. ¿En qué estado queda el render del ejercicio 1?",
+     "q": "Ejercicio 1: load_track(A), load_track(A), load_track(B), previous(), previous(). ¿Cuál es la pista final?",
      "o": [
-      "STOPPED, y la pista que terminó sigue siendo la pista actual",
-      "STOPPED y sin pista actual: get_status() devuelve current_track nulo",
-      "PLAYING con la pista anterior del histórico, como si se invocara previous()",
-      "PAUSED al final de la pista, para que play() no tenga que reabrir el flujo"
+      "A, y el segundo previous() no hace nada",
+      "Ninguna: el segundo previous deja el render sin pista",
+      "B, la pista abandonada",
+      "A, pero el segundo previous lanza TrackError(\"No previous track\")"
      ],
-     "e": "Según el enunciado, sin repetición el reproductor pasa a STOPPED y la pista sigue siendo la actual. El histórico tampoco cambia cuando una pista termina."
+     "e": "Volver a cargar la pista actual no modifica el histórico: [A, B]. previous() → A y queda [A]. Con len(history) < 2 retorna sin hacer nada ni lanzar excepciones."
     },
     {
      "id": "lab-p1-12",
-     "q": "En previous() del ejercicio 1, ¿por qué se hace history.pop() después de cargar la pista anterior y no antes?",
+     "q": "En previous() del ejercicio 1 se hace:\n  track = self.provider.get_track_info(self.history[-2])\n  self.change_track(track, current)\n  self.history.pop()\n¿Por qué el pop() va al final y no al principio?",
      "o": [
-      "Porque si get_track_info() falla, el histórico no debe cambiar",
-      "Porque pop() antes de cargar dejaría la pista actual en el histórico dos veces",
-      "Porque pop() lanza IndexError si el render está en PAUSED",
-      "Porque el GstPlayer necesita leer el histórico para reabrir el flujo"
+      "Para que, si get_track_info lanza TrackError, el histórico quede intacto",
+      "Porque change_track() necesita leer history[-1] para saber la pista nueva",
+      "Porque pop() libera el cerrojo y debe ejecutarse después de cambiar de pista",
+      "Por estilo; el comportamiento sería idéntico con el pop() al principio"
      ],
-     "e": "El enunciado exige que, si previous() falla, el histórico no cambie. Primero se obtiene la pista anterior (y puede fallar con TrackError o un problema remoto) y solo si todo va bien se descarta la abandonada."
+     "e": "Si se hiciera pop() primero y la consulta al provider fallara, se perdería la pista actual del histórico sin haber cambiado de pista."
     },
     {
      "id": "lab-p1-13",
-     "q": "¿Cuándo se vacía el histórico de pistas del render (ejercicio 1)?",
+     "q": "Ejercicio 1: load_track(A), load_track(B), bind_media_provider(otro_provider), load_track(C), previous(). ¿Qué hace previous()?",
      "o": [
-      "Al vincular o desvincular un MediaProvider, y en ningún otro caso",
-      "Al invocar stop(), porque la reproducción vuelve al estado inicial",
-      "Cuando una pista termina sin repetición y el render pasa a STOPPED",
-      "Al cargar con load_track() la misma pista que ya era la actual"
+      "Nada: el bind vació el histórico",
+      "Vuelve a B",
+      "Lanza BadReference, porque B pertenece al provider anterior",
+      "Vuelve a A, porque el bind descarta solo la última pista cargada del histórico"
      ],
-     "e": "El histórico se vacía en bind_media_provider() y unbind_media_provider(). No cambia al reproducir, pausar o detener, ni cuando una pista termina; y recargar la actual tampoco lo toca."
+     "e": "bind_media_provider() y unbind_media_provider() hacen history.clear(). Tras el nuevo bind solo se ha cargado C."
     },
     {
      "id": "lab-p1-14",
-     "q": "¿Por qué previous() no se declara idempotent en Slice y pause() sí?",
+     "q": "MediaRenderI del ejercicio 1 usa threading.RLock(). ¿Qué pasaría con un Lock normal al hacer load_track(B) mientras suena A?",
      "o": [
-      "Repetir previous() retrocede otra pista; repetir pause() deja el render en el mismo estado",
-      "Porque previous() puede lanzar excepciones y una operación idempotent no puede declarar ninguna",
-      "Porque previous() devuelve la pista cargada y las idempotent tienen que ser void",
-      "Porque pause() no hace nada en PAUSED y las operaciones que no hacen nada son siempre idempotent"
+      "Interbloqueo: stop() intenta tomar un cerrojo que el mismo hilo ya tiene",
+      "Nada: el pool del adaptador tiene un solo hilo y el cerrojo no se usa nunca dos veces",
+      "El GstPlayer lanzaría RuntimeError al detectar el cerrojo ocupado",
+      "Funcionaría, pero on_track_end podría ejecutarse a la vez que load_track"
      ],
-     "e": "Idempotente significa que ejecutarla varias veces tiene el mismo efecto que una, y entonces Ice puede reintentarla sola. Un reintento de previous() retrocedería dos pistas en vez de una. Las idempotent sí pueden lanzar excepciones (stop() declara PlayerError)."
+     "e": "Las operaciones se llaman entre sí con el cerrojo tomado: load_track → change_track → stop → with self.lock. Con RLock el mismo hilo puede volver a adquirirlo; con Lock se bloquearía a sí mismo."
     },
     {
      "id": "lab-p1-15",
-     "q": "¿Qué ficheros hay que tocar en el ejercicio 1?",
+     "q": "Si el adaptador del render tiene Ice.ThreadPool.Server.Size=1, ¿por qué hace falta aun así un cerrojo en MediaRenderI?",
      "o": [
-      "Los tres cargan spotifice_v1.ice; la lógica va en media_render.py y no se tocan los main()",
-      "Solo media_render.py: el provider y el control siguen funcionando con spotifice_v0.ice",
-      "media_render.py y el main() de media_provider.py, que debe leer la propiedad de repetición",
-      "media_render.py y gst_player.py, que debe añadir el estado PAUSED a su cola de comandos"
+      "Porque on_track_exhausted llega desde otro hilo (el del player)",
+      "Porque Ice crea un hilo por conexión aunque el pool tenga tamaño 1",
+      "Porque cada invocación idempotent puede reintentarse en otro hilo",
+      "No hace falta: con un único hilo de despacho la solución solo lo usa para el futuro ejercicio 4"
      ],
-     "e": "Los tres componentes deben cargar la nueva versión de las interfaces. La lógica nueva está en media_render.py, y los main() y nombres de propiedades no cambian porque las pruebas automáticas los usan así."
+     "e": "En el GstPlayer, el comando EXHAUSTED lanza threading.Thread(target=self.on_track_exhausted).start(). Ese hilo modifica state y current_track a la vez que el hilo de Ice."
     },
     {
      "id": "lab-p1-16",
-     "q": "Ejercicio 2. Playlist [t1, t2, t3] cargada; la pista actual es t3 y la repetición está desactivada. ¿Qué hace next()?",
+     "q": "Ejercicio 1: start_playback() hace self.generation += 1 y pasa on_track_exhausted=partial(self.on_track_end, self.generation). ¿Qué problema evita?",
      "o": [
-      "Nada: en la última pista sin repetición, next() no tiene efecto",
-      "Carga t1, porque next() siempre da la vuelta al llegar al final",
-      "Lanza PlaylistError(\"End of playlist\") y el reproductor no cambia",
-      "Para la reproducción y deja el render en STOPPED con t3"
+      "Que el fin tardío de una reproducción abandonada afecte a la actual",
+      "Que dos renders compartan flujo",
+      "Que el provider cierre el flujo antes de que el player lea el último bloque",
+      "Que la repetición se ejecute más de una vez cuando el usuario pulsa play() dos veces"
      ],
-     "e": "next() en la última pista no hace nada salvo que la repetición esté activada, en cuyo caso carga la primera. No lanza ninguna excepción."
+     "e": "on_track_end(generation) retorna si generation != self.generation o si state != PLAYING. Así un aviso tardío de la reproducción anterior no afecta a la actual."
     },
     {
      "id": "lab-p1-17",
-     "q": "Ejercicio 2. Playlist [t1, t2, t3], pista actual t1 y repetición activada. ¿Qué hace previous()?",
+     "q": "En on_track_end del ejercicio 1, la repetición llama a self.start_playback(self.render_id) y no a start_playback(current.id). ¿Por qué?",
      "o": [
-      "Nada: en la primera pista previous() no hace nada, aunque haya repetición",
-      "Carga t3, porque con repetición la playlist es circular en los dos sentidos",
-      "Vuelve a cargar t1 desde el principio, como un reinicio de pista",
-      "Recupera la pista cargada antes de la playlist, como en el histórico del ejercicio 1"
+      "Porque fuera de una invocación remota no hay current",
+      "Porque current.id cambia en cada invocación y el provider no reconocería el flujo",
+      "Porque render_id es la identidad del provider, que es quien abre el flujo",
+      "Porque current.id es la del control"
      ],
-     "e": "La repetición solo da la vuelta hacia delante (next() en la última y el fin de la última pista). previous() en la primera no hace nada aunque esté activada."
+     "e": "current solo existe durante el despacho de una invocación de Ice. start_playback guarda la identidad usada (self.render_id) para que el hilo del player pueda reabrir el flujo."
     },
     {
      "id": "lab-p1-18",
-     "q": "Ejercicio 2. Termina la última pista de la playlist y la repetición está desactivada. ¿Qué ocurre?",
+     "q": "Variación: en GstPlayer se sustituye\n  threading.Thread(target=self.on_track_exhausted).start()\npor\n  self.on_track_exhausted()\n¿Qué le pasa al render del ejercicio 1 con la repetición activada al terminar la pista?",
      "o": [
-      "El reproductor se para y la última pista sigue siendo la pista actual",
-      "El reproductor se para y la pista actual pasa a ser la primera de la playlist",
-      "La playlist se descarta y el render vuelve al estado inicial, sin pista",
-      "Se lanza PlaylistError en el hilo del player, que se registra en el log"
+      "Falla a los 2 s: el hilo del player espera un comando que él mismo debe procesar",
+      "Funciona igual, solo que la nueva reproducción empieza un poco más tarde",
+      "El render entra en un bucle infinito repitiendo la pista sin reproducir audio",
+      "El player ignora el PLAY, porque llega desde un appsrc antiguo"
      ],
-     "e": "Al terminar una pista se carga la siguiente; si era la última, con repetición vuelve a la primera y sin repetición se para, dejando la última como pista actual."
+     "e": "Desde el hilo del player, start_playback encola PLAY y espera su Future en confirm_play_starts. Ese hilo está ocupado y no lo procesa: wait_result vence (TIMEOUT_SECS = 2), devuelve False y se lanza PlayerError, que se registra como \"Repeat failed\"."
     },
     {
      "id": "lab-p1-19",
-     "q": "load_playlist(\"vacia\") sobre una playlist que existe pero no tiene pistas, con el render reproduciendo otra pista. ¿Qué ocurre?",
+     "q": "En el GstPlayer, ¿qué diferencia hay entre que read_chunk devuelva None y que devuelva b'' (bloque vacío)?",
      "o": [
-      "PlaylistError, y el reproductor sigue exactamente como estaba",
-      "PlaylistError, pero la reproducción en curso se detiene por seguridad",
-      "No pasa nada: se carga la playlist vacía y next() deja de tener efecto",
-      "TrackError(\"No track loaded\"), porque no hay primera pista que cargar"
+      "None → ABORTED, sin callback; b'' → EXHAUSTED, con callback",
+      "Las dos terminan con EXHAUSTED; None además anota un aviso en el log",
+      "None hace que el player vuelva a pedir el mismo bloque al provider; b'' termina la pista",
+      "b'' se trata como error (ABORTED) y None como fin normal de la pista"
      ],
-     "e": "Si la playlist no existe o está vacía, load_playlist() lanza PlaylistError y el reproductor no cambia. Por eso hay que validarla antes de tocar la pista o el estado."
+     "e": "on_need_data: chunk is None → end_stream(ABORTED); not chunk → end_stream(EXHAUSTED). En el dispatch, solo EXHAUSTED lanza el hilo de on_track_exhausted."
     },
     {
      "id": "lab-p1-20",
-     "q": "Tras load_playlist(P) se invoca load_track(X), con X perteneciente a P. ¿Qué hace después next()?",
+     "q": "Ejercicio 1: mientras A suena, el provider lanza StreamError en get_chunk (alguien cerró el flujo). read_chunk captura la excepción y devuelve None. ¿En qué estado queda el render?",
      "o": [
-      "Nada: load_track() descarta la playlist cargada",
-      "Carga la pista de P que sigue a X, porque X pertenece a P",
-      "Carga la segunda pista de P, porque el índice no se ha movido",
-      "Lanza PlaylistError(\"No playlist loaded\")"
+      "En PLAYING, aunque no suena nada",
+      "STOPPED",
+      "Pasa a PAUSED, porque el player detiene el pipeline sin destruirlo",
+      "Repite la pista si la repetición está activa, igual que al terminar"
      ],
-     "e": "load_track(), bind_media_provider() y unbind_media_provider() descartan la playlist. Sin playlist, next() y previous() no hacen nada, aunque la pista pertenezca a alguna."
+     "e": "Un bloque None provoca ABORTED: el pipeline se destruye, pero no se invoca on_track_end. state no se actualiza. Es un detalle fino de la implementación."
     },
     {
      "id": "lab-p1-21",
-     "q": "Un fichero playlists/rota.playlist contiene JSON mal formado. ¿Qué debe hacer el media_provider del ejercicio 2?",
+     "q": "En el ejercicio 1, ¿qué hace stop() con la pista actual y con el flujo del provider?",
      "o": [
-      "Descartarla, avisar en el log y arrancar con el resto de playlists",
-      "No arrancar: un fichero de configuración corrupto es un error fatal",
-      "Crear una Playlist vacía con el nombre del fichero para no perderla",
-      "Arrancar, pero lanzar PlaylistError en get_all_playlists() hasta que se corrija"
+      "Conserva la pista, cierra el flujo remoto y pasa a STOPPED",
+      "Pone current_track a None, vacía el histórico y cierra el flujo en el provider",
+      "Solo detiene el pipeline; el flujo se cierra cuando el provider detecta la inactividad",
+      "Conserva la pista, pero desvincula el provider para liberar el flujo"
      ],
-     "e": "Se descartan los ficheros que no se pueden leer o interpretar, sin impedir el arranque. Si el directorio no existe, simplemente no hay playlists."
+     "e": "stop() cierra el flujo remoto si tiene provider y current, fija state = STOPPED y para el player. La pista sigue cargada: un play() posterior la empieza desde el principio."
     },
     {
      "id": "lab-p1-22",
-     "q": "Una playlist incluye identificadores de pista que el provider no tiene. ¿Quién los elimina y por qué?",
+     "q": "Ejercicio 1 con la repetición activada: set_repeat(True), play(), stop(), play(). ¿Qué ocurre?",
      "o": [
-      "El provider, al cargar cada playlist: solo él sabe qué pistas tiene de verdad",
-      "El render al recorrerla, saltando las pistas que dan TrackError en get_track_info()",
-      "Nadie: get_playlist() devuelve los ids tal cual y el control debe filtrarlos",
-      "El provider, pero solo cuando el render invoca load_playlist() sobre esa playlist"
+      "Empieza desde el principio y la repetición sigue activa",
+      "stop() desactiva la repetición y la pista se reproduce una sola vez",
+      "La pista continúa desde donde se paró, porque la repetición guarda la posición",
+      "play() lanza PlayerError, porque con la repetición hay que usar previous()"
      ],
-     "e": "MediaProviderI descarta los ids que no existen en el provider al crear cada objeto Playlist. Así todas las playlists que se sirven son reproducibles, sea cual sea el cliente."
+     "e": "stop() no toca self.repeat. play() en STOPPED llama a start_playback (desde 0) y, al terminar, on_track_end ve repeat = True y vuelve a empezar."
     },
     {
      "id": "lab-p1-23",
-     "q": "En un fichero .playlist el campo created_at vale \"25-05-2011\". ¿Cómo llega al cliente dentro del objeto Playlist?",
+     "q": "En el Slice v1, pause() y set_repeat() son idempotent, pero previous() y play() no. ¿Cuál es la razón en el caso de previous()?",
      "o": [
-      "Como long, con los segundos transcurridos desde epoch hasta esa fecha",
-      "Como la cadena \"25-05-2011\", porque Slice no tiene tipo fecha",
-      "Como long con los milisegundos desde epoch, igual que time.time()*1000",
-      "Como una estructura con día, mes y año, generada por Ice"
+      "Ejecutarla dos veces retrocede dos pistas",
+      "Porque puede lanzar excepciones, y una operación idempotent no puede declararlas",
+      "Porque modifica el provider",
+      "Porque devuelve void, y Ice solo reintenta operaciones que devuelven un valor"
      ],
-     "e": "En Slice created_at es un long; el provider convierte la fecha DD-MM-AAAA a segundos desde epoch. En el ejercicio 3 pasa algo parecido con UserInfo, pero desde ISO-8601."
+     "e": "idempotent significa que repetirla no cambia el resultado, y Ice puede reintentarla automáticamente. Un previous() reintentado retrocedería una pista de más."
     },
     {
      "id": "lab-p1-24",
-     "q": "get_playlist(\"no-existe\") en el ejercicio 2. ¿Qué debe lanzar el provider?",
+     "q": "Proyecto base frente a ejercicio 1: el bind_media_provider original no comprueba si el proxy es None. ¿Qué recibe un control que invoca bind_media_provider(None) contra el render base?",
      "o": [
-      "PlaylistError con item=\"no-existe\" y reason=\"Playlist not found\"",
-      "PlaylistError con item vacío y reason=\"Invalid playlist id\"",
-      "TrackError, porque la playlist no tiene pistas que devolver",
-      "Nada: devuelve una Playlist nula, porque Playlist es una clase"
+      "UnknownException (AttributeError en el sirviente)",
+      "BadReference(\"Null MediaProvider\"), como en la solución del ejercicio 1",
+      "Nada: el render queda vinculado a None y el error aparece después, en el primer play()",
+      "ObjectNotExistException"
      ],
-     "e": "El enunciado fija PlaylistError con item igual al identificador pedido y reason \"Playlist not found\". Que Playlist sea una clase (podría ser nula) no cambia lo que exige la especificación."
+     "e": "Una excepción de Python que no es de Ice llega al cliente como UnknownException. Por eso la solución añade: if media_provider is None: raise BadReference(reason=\"Null MediaProvider\")."
     },
     {
      "id": "lab-p1-25",
-     "q": "¿Qué cambia en los main() en el ejercicio 2?",
+     "q": "En start_playback del ejercicio 1, si open_stream lanza BadIdentity, ¿qué recibe el control que invocó play()?",
      "o": [
-      "El de media_provider.py lee Spotifice.MediaProvider.Playlists y la pasa al constructor; el del render no cambia",
-      "Ninguno: el provider busca siempre un directorio llamado playlists junto al ejecutable",
-      "Los dos: el render también debe leer la propiedad para validar las playlists",
-      "El del control, que debe pasar el directorio de playlists al provider en bind_media_provider()"
+      "StreamError(\"Stream setup failed\")",
+      "BadIdentity, porque Ice deja pasar cualquier excepción de usuario aunque play() no la declare",
+      "PlayerError(\"Failed to confirm playback\"), porque el player no llega a arrancar",
+      "UnknownUserException"
      ],
-     "e": "La nueva propiedad (por defecto playlists) la lee el main() del provider y la pasa a MediaProviderI, igual que el directorio de pistas. Leerla por propiedad permite que las pruebas usen otro directorio."
+     "e": "play() declara BadReference, IOError, PlayerError, StreamError y TrackError, pero no BadIdentity. start_playback la captura, la registra y lanza StreamError."
     },
     {
      "id": "lab-p1-26",
-     "q": "¿En qué se diferencia set_repeat(True) del ejercicio 1 y del ejercicio 2, si tienen la misma firma?",
+     "q": "GstPlayer.confirm_play_starts() espera el Future del comando PLAY. ¿Cuánto espera como máximo y qué hace el render si no llega?",
      "o": [
-      "En el 1 repite la pista actual al terminar; en el 2, toda la playlist cargada",
-      "En el 1 repite el histórico completo; en el 2 repite solo la pista actual",
-      "En ninguno de los dos repite: solo marca el estado que devuelve get_status()",
-      "En el 2 también afecta a previous(), que da la vuelta desde la primera pista"
+      "2 s; después start_playback lanza PlayerError",
+      "Sin límite de tiempo",
+      "5 s; si no llega, el render reintenta open_stream una vez",
+      "2 s; si no llega, el render pasa a PAUSED para que el siguiente play() lo reintente"
      ],
-     "e": "Misma firma, distinta semántica: v1 repite la pista que termina; v2 hace circular la playlist hacia delante. En v2 sin playlist cargada, set_repeat() solo guarda el valor."
+     "e": "wait_result hace future.result(self.TIMEOUT_SECS), y un FutureTimeoutError se convierte en False. start_playback no llega a fijar state = PLAYING."
     },
     {
      "id": "lab-p1-27",
-     "q": "En spotifice_v2.ice, load_playlist() se declara idempotent y next() no. ¿Por qué?",
+     "q": "Ejercicio 2: provider con un fichero «rock.playlist» cuyo created_at es \"2011-05-25\". ¿Qué ocurre al arrancar?",
      "o": [
-      "Repetir load_playlist(P) deja siempre la primera pista de P; repetir next() avanza otra vez",
-      "load_playlist() no modifica el estado del render y next() sí",
-      "next() puede lanzar excepciones y las operaciones idempotent no pueden declarar ninguna",
-      "load_playlist() se ejecuta en el provider y next() en el render"
+      "Se descarta esa playlist con un aviso y se cargan las demás",
+      "El provider no arranca, porque read_playlist propaga ValueError hasta main()",
+      "Se carga con created_at = 0, porque una fecha inválida se sustituye por epoch",
+      "Se carga con created_at como texto, porque el campo es opcional"
      ],
-     "e": "Cargar dos veces la misma playlist produce el mismo resultado que una (su primera pista). next() avanza en cada invocación, así que un reintento automático de Ice saltaría una pista."
+     "e": "read_playlist usa datetime.strptime(..., '%d-%m-%Y'). load_playlists captura (OSError, ValueError, KeyError, TypeError), registra el aviso y continúa."
     },
     {
      "id": "lab-p1-28",
-     "q": "¿Qué diferencia práctica hay entre checkedCast y uncheckedCast al obtener un proxy tipado?",
+     "q": "Ejercicio 2: un .playlist válido lista 4 track_ids, pero ninguno corresponde a un .mp3 de ese provider. ¿Qué pasa al hacer load_playlist sobre ella?",
      "o": [
-      "checkedCast invoca ice_isA en el servidor y puede devolver None; uncheckedCast no invoca nada",
-      "checkedCast comprueba en local que el proxy está bien formado; uncheckedCast lo convierte sin validar la sintaxis",
-      "checkedCast establece la conexión TCP y la deja en caché; uncheckedCast abre una conexión en cada invocación",
-      "Ninguna en Python: los dos hacen ice_isA, pero uncheckedCast no lanza excepción si falla"
+      "PlaylistError(id, \"Empty playlist\")",
+      "TrackError al intentar cargar la primera pista, con la playlist ya asignada",
+      "Se carga sin esas pistas",
+      "PlaylistError(id, \"Playlist not found\"), porque una playlist sin pistas no se registra"
      ],
-     "e": "checkedCast pregunta al objeto remoto si implementa la interfaz, así que necesita que sea alcanzable. uncheckedCast solo cambia el tipo del proxy en local; se usa cuando ya se sabe el tipo, como con el publicador de un topic."
+     "e": "read_playlist hace track_ids = [tid for tid in data['track_ids'] if tid in self.tracks]. La playlist sí se registra (get_playlist la devuelve), pero vacía, y load_playlist la rechaza sin cambiar el reproductor."
     },
     {
      "id": "lab-p1-29",
-     "q": "¿Qué permite a Ice marcar una operación como idempotent?",
+     "q": "Ejercicio 2: en un .playlist falta la clave \"description\" y en otro falta \"track_ids\". ¿Qué hace read_playlist con cada uno?",
      "o": [
-      "Reintentarla tras un fallo de conexión, aunque quizá ya se ejecutó",
-      "Ejecutarla en paralelo con otras invocaciones del mismo cliente sobre el mismo objeto",
-      "Invocarla en modo oneway, sin esperar la respuesta del servidor",
-      "Guardar en caché su resultado en el cliente para no repetir la invocación"
+      "La primera se carga con description = ''; la segunda se descarta",
+      "Descarta los dos, porque todas las claves son obligatorias",
+      "Carga los dos: description = '' y track_ids = []",
+      "Al primero le pone description = None y el segundo se carga sin pistas"
      ],
-     "e": "Con idempotent, Ice puede reintentar aunque la petición quizá ya se ejecutó (semántica at-least-once), porque repetirla no cambia el resultado. Las no idempotentes solo se reintentan si es seguro que no llegaron a ejecutarse."
+     "e": "name, description y owner se leen con data.get(..., ''), pero id, created_at y track_ids se leen con data['...'] y su ausencia lanza KeyError."
     },
     {
      "id": "lab-p1-30",
-     "q": "En spotifice_v1.ice, PlaybackStatus contiene un TrackInfo current_track que vale nulo si no hay pista. ¿Qué lo hace posible?",
+     "q": "Ejercicio 2: el directorio de Spotifice.MediaProvider.Playlists no existe. ¿Qué ocurre?",
      "o": [
-      "Que TrackInfo es una clase: una referencia a clase admite nulo",
-      "Que los campos opcionales de Slice admiten nulo aunque no se declaren optional",
-      "Que PlaybackStatus es una clase, y todos los campos de una clase pueden ser nulos",
-      "Que el mapeo a Python convierte cualquier valor vacío en None"
+      "Arranca sin playlists y deja un aviso en el log",
+      "El provider termina con FileNotFoundError al construir el sirviente",
+      "Se crea el directorio vacío y se registra una playlist por defecto",
+      "Se buscan los .playlist en el directorio de contenido (media)"
      ],
-     "e": "En Slice las clases se pasan por referencia y admiten nulo (None en Python); las struct son valores y no. Por eso UserInfo, que es struct en el ejercicio 3, no puede ser nula."
+     "e": "load_playlists() comprueba primero self.playlists_dir.is_dir(); si no existe, avisa y retorna con el diccionario vacío."
     },
     {
      "id": "lab-p1-31",
-     "q": "En el streaming de Spotifice, ¿quién marca el ritmo al que viajan los datos?",
+     "q": "Ejercicio 2: en el directorio de playlists hay «a.playlist» y «b.playlist», y los dos tienen \"id\": \"mix\". ¿Qué devuelve get_playlist('mix')?",
      "o": [
-      "El render: invoca get_chunk() cuando el buffer de GStreamer necesita más datos (need-data)",
-      "El provider: envía chunks con un temporizador a 64 kbps, que es la tasa del transcodificador",
-      "TCP: el control de flujo de la conexión ajusta la tasa al ancho de banda disponible",
-      "El control: invoca play() periódicamente para que el render pida el siguiente bloque"
+      "La de b.playlist, la última en orden alfabético",
+      "La de a.playlist: la primera que se carga tiene prioridad",
+      "Lanza PlaylistError",
+      "Una mezcla de las pistas de ambas, porque el diccionario las acumula"
      ],
-     "e": "Es streaming pull: el receptor (render) pide bloques según el estado de su buffer, lo que evita ráfagas, saturación y que el buffer se vacíe. El provider solo responde a get_chunk()."
+     "e": "load_playlists recorre sorted(glob('*.playlist')) y hace self.playlists[playlist.id] = playlist, así que una entrada con el mismo id reemplaza a la anterior."
     },
     {
      "id": "lab-p1-32",
-     "q": "get_chunk() devuelve un AudioChunk vacío. ¿Qué significa en el proyecto base?",
+     "q": "Ejercicio 2: playlist [t1, t2, t3], el render está en t3 con la repetición activada. ¿Qué hacen next() y, después, previous()?",
      "o": [
-      "Que la pista se agotó; el provider cierra el flujo solo",
-      "Que el buffer del provider está vacío y el render debe reintentar más tarde",
-      "Que el render pidió un tamaño de bloque inválido (0 o negativo)",
-      "Que el flujo se cerró por inactividad y hay que invocar open_stream() otra vez"
+      "next() va a t1 (índice 0); previous() desde t1 no hace nada",
+      "next() no hace nada; previous() va a t2",
+      "next() va a t1; previous() vuelve a t3 porque la repetición es circular",
+      "next() repite t3; previous() va a t2"
      ],
-     "e": "Un bloque vacío indica fin de pista y el flujo se cierra solo. En el render, el player lo trata como EXHAUSTED y llama al callback de fin de pista."
+     "e": "next_index(): si index + 1 < len devuelve index + 1; si no, con repetición 0. previous() retorna si index == 0 (aunque haya repetición)."
     },
     {
      "id": "lab-p1-33",
-     "q": "Un render que ya tiene un flujo abierto invoca otra vez open_stream() con otra pista. ¿Qué hace el provider base?",
+     "q": "Ejercicio 2: load_playlist(P) seguido de load_track(X) y luego next(). ¿Qué ocurre?",
      "o": [
-      "Cierra el flujo anterior de ese render y abre el nuevo",
-      "Lanza StreamError porque ese render ya tiene un flujo abierto",
-      "Mantiene los dos flujos y get_chunk() alterna entre ellos",
-      "Ignora la petición hasta que el render invoque close_stream()"
+      "Nada: load_track() descartó la playlist",
+      "next() carga la pista de P que sigue a la última reproducida",
+      "next() carga la primera pista de P, porque load_track no modifica index",
+      "Lanza PlaylistError"
      ],
-     "e": "open_stream() relaciona la identidad del render con la pista; si ese render ya tenía un flujo, lo cierra antes. Cada render tiene como mucho un flujo abierto."
+     "e": "En la solución del ejercicio 2, load_track() hace self.playlist = None, y next_index() devuelve None si no hay playlist."
     },
     {
      "id": "lab-p1-34",
-     "q": "Se renombra un MP3 del directorio de contenido y se cambian sus etiquetas ID3. ¿Qué pasa con su identificador de pista?",
+     "q": "Ejercicio 2: con set_repeat(True) y una pista cargada con load_track (sin playlist), la pista termina. ¿Qué hace on_track_end?",
      "o": [
-      "No cambia: se calcula con SHA-1 sobre los datos de audio",
-      "Cambia, porque se calcula a partir del nombre del fichero",
-      "Cambia solo si cambia la etiqueta de título, que forma parte del resumen",
-      "No cambia mientras el provider no se reinicie, porque se guarda en caché"
+      "Se para: sin playlist, next_index() es None",
+      "Repite la pista desde el principio, como hacía la solución del ejercicio 1",
+      "Lanza PlaylistError en el hilo del player",
+      "Carga la primera pista del catálogo del provider"
      ],
-     "e": "El identificador es un resumen SHA-1 del contenido de audio, así que no depende del nombre ni de las etiquetas. Esto es lo que permite, en el ejercicio 7, que varias réplicas con los mismos ficheros asignen los mismos ids."
+     "e": "on_track_end calcula index = self.next_index(), que es None si self.playlist es None. Entonces registra \"Track finished\" y retorna."
     },
     {
      "id": "lab-p1-35",
-     "q": "¿Por qué el provider sirve todas las pistas transcodificadas a Ogg/Opus a 64 kbps fijos?",
+     "q": "Ejercicio 2: goto(playlist, index, current) hace primero track = get_track_info(...) y solo después entra en keep_playing_state. ¿Qué se consigue con ese orden?",
      "o": [
-      "Para conocer de antemano el caudal que necesita cada flujo, sea cual sea el formato original",
-      "Porque GStreamer solo puede reproducir Ogg/Opus a través de un appsrc",
-      "Para reducir el tamaño de los ficheros guardados en el directorio de contenido",
-      "Porque Ice limita el tamaño de los mensajes y Opus cabe en un chunk de 64 KB"
+      "Si la pista no existe, el reproductor no se toca",
+      "Que la pista nueva se precargue mientras suena la anterior, sin cortes",
+      "Que keep_playing_state reciba la duración de la pista nueva",
+      "Que el cerrojo se libere durante la invocación remota al provider"
      ],
-     "e": "Una tasa fija y conocida permite saber qué ancho de banda consume cada flujo. La transcodificación se hace al servir (gst_transcoder.py), sin tocar los ficheros originales."
+     "e": "Todo lo que puede fallar se valida antes de tocar el estado. Dentro de keep_playing_state solo se asignan current_track, playlist e index."
     },
     {
      "id": "lab-p1-36",
-     "q": "En play(), ¿cómo obtiene el render la identidad que pasa a open_stream(render_id, track_id)?",
+     "q": "keep_playing_state() del ejercicio 2:\n  playing = self.player.is_playing()\n  if playing: self.stop(current)\n  try: yield\n  finally:\n      if playing: self.play(current)\n¿Qué ocurre si dentro del bloque se lanza una excepción mientras sonaba una pista?",
      "o": [
-      "De current.id: la identidad del objeto que recibe la invocación play()",
-      "De la propiedad Spotifice.MediaRender.Proxy de render.config",
-      "Del provider, que devuelve la identidad del render en bind_media_provider()",
-      "La genera con uuid.uuid4() cada vez que abre un flujo"
+      "Vuelve a sonar la misma pista desde el principio y luego se propaga la excepción",
+      "La reproducción queda parada, porque el finally no se ejecuta si hay excepción",
+      "El finally reanuda la pista anterior en el punto exacto en que se paró",
+      "Se pierde la excepción, porque el finally la sustituye por la de play()"
      ],
-     "e": "current.id es la identidad del objeto invocado en esa petición. Es la que se registró en el adaptador (Spotifice.MediaRender.Identity o un UUID)."
+     "e": "finally se ejecuta siempre. play() reabre el flujo de current_track desde 0 y después la excepción original se propaga al cliente."
     },
     {
      "id": "lab-p1-37",
-     "q": "bind_media_provider(provider) recibe el proxy de un provider que no está en marcha. ¿Qué hace el render base?",
+     "q": "read_playlist convierte created_at con strptime('%d-%m-%Y').replace(tzinfo=timezone.utc).timestamp(). ¿Qué valor tiene created_at para \"01-01-1970\"?",
      "o": [
-      "Lanza BadReference, porque comprueba con ice_ping() que el provider es alcanzable",
-      "Lo acepta: no comunica con el provider hasta el primer load_track()",
-      "Lanza Ice.ConnectionRefusedException al control, que debe capturarla",
-      "Lanza StreamError, porque no puede abrir el flujo de prueba"
+      "0 (en cualquier zona horaria)",
+      "1 (días)",
+      "Depende de la zona horaria de la máquina del provider",
+      "La cadena \"01-01-1970\", porque Playlist.created_at es string"
      ],
-     "e": "bind_media_provider() asocia el render con el provider tras comprobar que es alcanzable (ice_ping). Si no lo es, notifica BadReference, la excepción de usuario que declara la operación."
+     "e": "Se fija explícitamente UTC antes de timestamp(), así que el resultado no depende de la zona local. En el Slice, created_at es long (segundos desde epoch)."
     },
     {
      "id": "lab-p1-38",
-     "q": "¿Cuándo recibe un cliente Ice.ObjectNotExistException?",
+     "q": "Ejercicio 2: play() empieza con ensure_player_stopped(), que comprueba self.player.is_playing(). ¿Qué hace un segundo play() mientras suena una pista?",
      "o": [
-      "Cuando el servidor y su adaptador responden, pero no hay sirviente con esa identidad",
-      "Cuando no hay ningún proceso escuchando en el host y puerto del proxy",
-      "Cuando la operación invocada no existe en la interfaz del sirviente",
-      "Cuando el proxy es nulo o tiene una sintaxis incorrecta"
+      "PlayerError(\"Already playing\")",
+      "Reinicia la pista desde el principio",
+      "No hace nada, porque play() es idempotent en el Slice v2",
+      "Pasa a la siguiente"
      ],
-     "e": "La conexión funciona, pero el adaptador no encuentra el objeto (por ejemplo, porque se eliminó con adapter.remove()). Si nadie escucha en el puerto se recibe ConnectionRefusedException; si la operación no existe, OperationNotExistException."
+     "e": "is_playing() devuelve True mientras exista el pipeline. play() no es idempotent en el Slice: un play repetido es un error."
     },
     {
      "id": "lab-p1-39",
-     "q": "La función read_chunk() que el render pasa al GstPlayer devuelve None porque get_chunk() falló. ¿Qué hace el player?",
+     "q": "Ejercicio 2: load_playlist(\"no-existe\") mientras suena una pista. ¿Qué pasa con la reproducción?",
      "o": [
-      "Aborta el flujo (ABORTED) y no llama al callback de fin de pista",
-      "Lo trata como fin de pista (EXHAUSTED) y llama al callback de fin de pista",
-      "Reintenta read_chunk() hasta tres veces antes de abortar",
-      "Pausa el pipeline hasta que read_chunk() vuelva a devolver datos"
+      "Sigue sonando: el PlaylistError sale antes de tocar nada",
+      "Se para y queda en STOPPED, porque keep_playing_state se ejecutó antes",
+      "Se para y suena de nuevo la misma pista desde el principio",
+      "Sigue sonando, pero la playlist anterior queda descartada"
      ],
-     "e": "Un bloque vacío es fin de pista (EXHAUSTED, con callback); None indica error (ABORTED, sin callback). Por eso un fallo de red no dispara la lógica de repetición ni la de siguiente pista."
+     "e": "load_playlist valida primero (get_playlist y comprobación de vacía) y solo después llama a goto(). Si algo falla, el reproductor y la playlist cargada no cambian."
     },
     {
      "id": "lab-p1-40",
-     "q": "En el proyecto base, con el render reproduciendo la pista A, el control invoca load_track(B). ¿Qué ocurre?",
+     "q": "Ejercicio 2, on_track_end(generation): ¿qué hace si la pista termina en la última posición de la playlist sin repetición?",
      "o": [
-      "El render cambia a B y la reproducción continúa con B desde el principio",
-      "El render carga B, pero sigue sonando A hasta que se invoque play()",
-      "Lanza PlayerError, porque no se puede cambiar de pista mientras se reproduce",
-      "El render para y deja B cargada; hay que volver a invocar play()"
+      "Se para y la pista sigue siendo la actual",
+      "Vuelve a la primera pista y la deja cargada sin reproducirla",
+      "Descarta la playlist",
+      "Lanza PlaylistError, que se registra en el hilo del player"
      ],
-     "e": "Si se estaba reproduciendo, la reproducción continúa con la nueva pista: keep_playing_state() para, cambia la pista y vuelve a hacer play(). Los ejercicios 1 y 2 amplían ese gestor de contexto."
+     "e": "next_index() devuelve None porque no hay más pistas ni repetición. No se toca current_track ni playlist."
     },
     {
      "id": "lab-p1-41",
-     "q": "Las pruebas del proyecto arrancan los servidores llamando a main(ic) en un hilo con propiedades propias. ¿Qué consecuencia tiene para los ejercicios?",
+     "q": "En el ejercicio 2, un .playlist tiene \"id\": 7 (número, no cadena). ¿Qué ocurre?",
      "o": [
-      "No se pueden cambiar los nombres de las propiedades ni la firma de main()",
-      "Cada componente debe leer su configuración solo de un fichero .config, nunca de propiedades",
-      "Los main() deben crear su propio communicator para no compartir el de las pruebas",
-      "Las propiedades nuevas deben llamarse igual en el provider y en el render"
+      "Se carga con el id \"7\" (str)",
+      "Se descarta con TypeError, porque Ice exige un string",
+      "Se carga con id 7 y get_playlist('7') falla con PlaylistError",
+      "El provider no arranca: el JSON no cumple el formato"
      ],
-     "e": "IceTestCase.create_server() invoca main() con un communicator configurado por propiedades. Si se renombra una propiedad o cambia la firma de main(), las pruebas dejan de poder arrancar los servidores."
+     "e": "read_playlist convierte id, name, description y owner con str(...), así que el valor numérico pasa a ser la cadena \"7\"."
     },
     {
      "id": "lab-p1-42",
-     "q": "En el ejercicio 2, sin playlist cargada, se invoca set_repeat(True) y después load_playlist(P). ¿Está activada la repetición de P?",
+     "q": "En la solución del ejercicio 1, change_track() decide qué hacer según el estado guardado. ¿Qué hace si el estado era STOPPED?",
      "o": [
-      "Sí: sin playlist solo guarda el valor, que se aplica a la que se cargue",
-      "No: set_repeat() sin playlist se ignora y hay que invocarla después de cargarla",
-      "No: load_playlist() desactiva siempre la repetición al cargar una playlist nueva",
-      "Sí, pero solo hasta la primera invocación de next(), que la reinicia"
+      "Solo cambia current_track: no llama a stop() ni arranca nada",
+      "Llama a stop() igualmente para cerrar un posible flujo pendiente",
+      "Arranca la nueva pista, porque cargar una pista implica reproducirla",
+      "Deja state en PAUSED para que play() empiece desde 0"
      ],
-     "e": "Sin playlist, el enunciado dice que set_repeat() solo guarda el valor. Ese valor es el que usan después next() y el fin de la última pista de la playlist cargada."
+     "e": "saved_state != STOPPED es la condición para llamar a stop(). Después, solo PLAYING arranca start_playback y solo PAUSED vuelve a poner PAUSED."
+    },
+    {
+     "id": "lab-p1-43",
+     "q": "En main() de los componentes, ¿por qué el bucle es «while not ic.isShutdown(): sleep(0.5)» y no ic.waitForShutdown()?",
+     "o": [
+      "Para que el hilo principal atienda SIGINT/SIGTERM",
+      "Porque waitForShutdown() no existe en el mapping de Python de Ice 3.7",
+      "Para atender una invocación cada 0,5 s",
+      "Para dar tiempo al GstPlayer a vaciar su cola antes de cada invocación"
+     ],
+     "e": "shutdown_on_interrupt instala signal.signal(SIGINT/SIGTERM, ...) en el hilo principal. Un hilo bloqueado en una llamada nativa no ejecuta los manejadores de Python; con sleep cortos sí lo hace."
     }
    ]
   },
@@ -475,459 +486,514 @@
    "id": "lab-p2",
    "section": "Laboratorio",
    "title": "Laboratorio · Parcial 2",
-   "subtitle": "Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio)",
+   "subtitle": "Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio): detalles de implementación y variaciones",
    "perExam": 30,
    "questions": [
     {
      "id": "lab-p2-01",
-     "q": "En el ejercicio 3, ¿qué papel desempeña AuthManager.authenticate() en el diseño?",
+     "q": "Ejercicio 3: authenticate(None, 'user', 'mala') con una contraseña incorrecta. ¿Qué excepción recibe el control?",
      "o": [
-      "Es una factoría: crea un objeto SecureStreamManager distinto por cada sesión",
-      "Es un filtro: comprueba las credenciales y devuelve el mismo StreamManager compartido",
-      "Es un decorador: envuelve al MediaRender en un proxy que añade las credenciales",
-      "Es un proxy de acceso: reenvía open_stream() al StreamManager del proyecto base"
+      "BadReference(\"Invalid MediaRender reference\")",
+      "AuthError(\"user\", \"Invalid credentials\")",
+      "AuthError, porque las credenciales se comprueban antes que el render",
+      "Ninguna: se crea la sesión y falla después el bind"
      ],
-     "e": "authenticate() crea y registra en el adaptador un sirviente nuevo (normalmente con addWithUUID) y devuelve su proxy. Cada cliente autenticado tiene su propio objeto remoto, que representa su sesión."
+     "e": "authenticate() comprueba primero media_render is None y solo después llama a check_credentials(). El orden decide qué excepción ve el cliente."
     },
     {
      "id": "lab-p2-02",
-     "q": "¿Por qué en spotifice_v3.ice open_stream() ya no recibe la identidad del render?",
+     "q": "Ejercicio 3: check_credentials() lanza el mismo AuthError(username, \"Invalid credentials\") tanto si el usuario no existe como si la contraseña es mala. ¿Por qué?",
      "o": [
-      "Porque la sesión ya sabe de qué render es: se creó para él en authenticate()",
-      "Porque el provider la obtiene de current.id, que en v3 es la identidad del render",
-      "Porque en v3 cada provider atiende un único render a la vez",
-      "Porque la identidad viaja dentro del contexto de Ice de cada invocación"
+      "Para no revelar a un atacante qué usuarios existen",
+      "Porque el Slice solo permite un mensaje por excepción",
+      "Porque users.json no distingue entre los dos casos",
+      "Para que el control pueda reintentar sin distinguir el motivo del fallo de autenticación"
      ],
-     "e": "authenticate(render, user, pass) recibe el render y crea un SecureStreamManager exclusivo para él. Las operaciones de streaming se invocan sobre ese objeto, que ya sabe a quién pertenece."
+     "e": "Con mensajes distintos se podría enumerar usuarios válidos probando nombres. La solución unifica la condición: user is None or not verify_password(...)."
     },
     {
      "id": "lab-p2-03",
-     "q": "Un render invoca get_chunk() sobre un SecureStreamManager cuya sesión ya se cerró con close(). ¿Qué recibe?",
+     "q": "verify_password calcula hashlib.md5((password + salt).encode()).hexdigest(). Variación: un compañero genera users.json con md5(salt + password). ¿Qué ocurre?",
      "o": [
-      "Ice.ObjectNotExistException: el sirviente ya no está",
-      "AuthError, porque la sesión ya no está autenticada",
-      "StreamError(\"Session closed\"), declarada por get_chunk()",
-      "Un AudioChunk vacío, que el player trata como fin de pista"
+      "Todos los logins fallan con AuthError",
+      "Funciona igual: MD5 no depende del orden de la entrada",
+      "Funciona solo para los usuarios cuyo salt está vacío o es un palíndromo",
+      "load_users descarta esos usuarios al arrancar con un aviso"
      ],
-     "e": "close() destruye el objeto: lo retira del adaptador. El adaptador sigue respondiendo, pero ya no hay sirviente con esa identidad, así que Ice devuelve ObjectNotExistException, que no es una excepción de usuario."
+     "e": "El digest depende del orden de concatenación. load_users no valida el digest, solo lo guarda; la discrepancia aparece al autenticar."
     },
     {
      "id": "lab-p2-04",
-     "q": "Con el fichero de usuarios del ejercicio 3, ¿cómo se comprueba una contraseña?",
+     "q": "¿Por qué verify_password compara con secrets.compare_digest(calc, digest) y no con calc == digest?",
      "o": [
-      "md5(password + salt) en hex, comparado con secrets.compare_digest",
-      "md5(salt + password) en hexadecimal, comparado con el digest guardado mediante el operador ==",
-      "sha1(password + salt), comparado con el digest mediante hmac.compare_digest",
-      "md5(password) en hexadecimal, y luego se comprueba que el salt coincide"
+      "Para comparar en tiempo constante y evitar ataques por tiempos",
+      "Porque == no funciona con cadenas hexadecimales",
+      "Porque compare_digest además vuelve a calcular el MD5 con el salt",
+      "Porque == distingue mayúsculas y los digest se guardan en mayúsculas"
      ],
-     "e": "El digest es MD5 de la contraseña concatenada con el salt, en ese orden. compare_digest tarda lo mismo sea cual sea el punto donde difieren las cadenas, lo que evita ataques de temporización."
+     "e": "== puede terminar en el primer carácter distinto, y el tiempo de respuesta filtra cuántos caracteres coinciden. compare_digest tarda lo mismo siempre."
     },
     {
      "id": "lab-p2-05",
-     "q": "¿Qué excepción debe lanzar authenticate() si el usuario existe pero la contraseña es incorrecta?",
+     "q": "Ejercicio 3: el fichero de Spotifice.MediaProvider.UsersFile no existe. ¿Qué pasa?",
      "o": [
-      "AuthError",
-      "BadIdentity",
-      "BadReference",
-      "Ice.ObjectNotExistException"
+      "El provider arranca sin usuarios y todo authenticate da AuthError",
+      "El provider no arranca: load_users propaga FileNotFoundError hasta main()",
+      "Se crean los usuarios de ejemplo user/secret y jdoe/jdoe123",
+      "Arranca y acepta cualquier contraseña hasta que exista"
      ],
-     "e": "AuthError, que extiende Error, es la que declara authenticate() para credenciales no válidas. BadReference es para el proxy del render (nulo o inalcanzable)."
+     "e": "load_users captura (OSError, ValueError), registra \"Cannot load users file\" y devuelve un diccionario vacío."
     },
     {
      "id": "lab-p2-06",
-     "q": "authenticate(None, \"user\", \"secret\") con credenciales correctas. ¿Qué debe ocurrir?",
+     "q": "Ejercicio 3: en users.json, un usuario no tiene la clave \"email\". ¿Qué hace load_users?",
      "o": [
-      "BadReference: con el render nulo no sabe para quién crear la sesión",
-      "Se crea la sesión igualmente: el render se asocia después, en bind_media_provider()",
-      "AuthError, porque una petición sin render no puede estar autenticada",
-      "Ice.MarshalException, porque Ice no permite pasar proxies nulos"
+      "Lo salta con un aviso y carga el resto",
+      "Lo carga con email = ''",
+      "Descarta el fichero entero y el provider arranca sin usuarios",
+      "Lo carga, pero authenticate lanza AuthError para él"
      ],
-     "e": "Las excepciones declaradas son la pista: authenticate() declara AuthError y BadReference. Ice sí permite pasar proxies nulos; detectarlo y lanzar BadReference es cosa del sirviente."
+     "e": "Cada entrada se procesa en un try que captura (KeyError, ValueError, TypeError, AttributeError) y registra \"Skipping user\". fullname, email, created_at, salt y digest son obligatorios."
     },
     {
      "id": "lab-p2-07",
-     "q": "En users.json, created_at vale \"2025-01-01T00:00:00Z\". ¿Cómo debe llegar en UserInfo, y qué pasa con is_premium?",
+     "q": "iso_to_epoch hace datetime.fromisoformat(text.replace('Z', '+00:00')). ¿Por qué el replace?",
      "o": [
-      "created_at en segundos desde epoch (long); is_premium no está en v3",
-      "created_at como la misma cadena ISO-8601; is_premium como bool",
-      "created_at como long en milisegundos desde epoch; is_premium solo si su valor es true",
-      "created_at como long en segundos; is_premium dentro del campo fullname"
+      "Porque fromisoformat no acepta el sufijo Z antes de Python 3.11",
+      "Para convertir la hora local del provider a UTC",
+      "Porque Ice no puede serializar fechas que terminan en Z",
+      "Para que la hora se interprete en la zona horaria del cliente que se autentica"
      ],
-     "e": "UserInfo es una struct con username, fullname, email y created_at (long). La fecha ISO se convierte a epoch, y is_premium no forma parte de UserInfo en la versión 3."
+     "e": "\"2025-01-01T00:00:00Z\" es ISO-8601 válido, pero fromisoformat solo acepta la Z desde Python 3.11. Con +00:00 funciona en versiones anteriores."
     },
     {
      "id": "lab-p2-08",
-     "q": "En el ejercicio 3, ¿qué parte del proveedor sigue siendo pública, sin autenticación?",
+     "q": "Ejercicio 3: SecureStreamManagerI.close() hace close_stream() y current.adapter.remove(current.id). ¿Qué recibe un cliente que invoca close() por segunda vez sobre el mismo proxy?",
      "o": [
-      "MusicLibrary: get_all_tracks() y get_track_info()",
-      "Nada: todas las operaciones del MediaProvider exigen ya una sesión",
-      "Las operaciones de streaming, siempre que el render esté vinculado",
-      "Solo get_all_tracks(); get_track_info() pasa a SecureStreamManager"
+      "Ice.ObjectNotExistException",
+      "Nada: close() es idempotent y el NotRegisteredException se captura",
+      "StreamError(\"No open stream for session\")",
+      "AuthError, porque la sesión ya no pertenece al usuario"
      ],
-     "e": "MediaProvider extiende ahora MusicLibrary y AuthManager. El catálogo sigue siendo público; solo el streaming (open_stream, get_chunk, close_stream) exige autenticación."
+     "e": "Tras el remove() no hay sirviente con esa identidad, y el adaptador responde ObjectNotExist sin llegar a ejecutar close(). El except NotRegisteredException solo cubre carreras dentro del propio sirviente."
     },
     {
      "id": "lab-p2-09",
-     "q": "Tras el cambio de v3, ¿qué parámetros recibe bind_media_provider() en RenderConnectivity?",
+     "q": "Ejercicio 3: SecureStreamManagerI usa threading.RLock(). ¿Qué pasaría con un Lock normal?",
      "o": [
-      "El provider y el SecureStreamManager devuelto por authenticate()",
-      "El provider, el usuario y la contraseña, para que el render se autentique solo",
-      "Solo el SecureStreamManager, porque el provider ya no hace falta",
-      "El provider y el UserInfo de la sesión, para validarla"
+      "open_stream() se bloquearía al llamar a close_stream()",
+      "Nada: cada sesión es un objeto distinto y nunca hay concurrencia",
+      "get_chunk() devolvería bloques repetidos",
+      "Dos sesiones del mismo usuario se bloquearían entre sí"
      ],
-     "e": "El control autentica en nombre del render y le pasa las dos referencias: el provider (catálogo, get_track_info) y la sesión (streaming). Las credenciales nunca llegan al render."
+     "e": "open_stream hace with self.lock: self.close_stream(), y close_stream también hace with self.lock. Con RLock el mismo hilo puede volver a entrar."
     },
     {
      "id": "lab-p2-10",
-     "q": "¿Qué cambia en las funciones main() en el ejercicio 3?",
+     "q": "En get_chunk() de SecureStreamManagerI el cerrojo se toma solo para leer self.stream, y read(chunk_size) se hace fuera. ¿Qué excepción da get_chunk() sin flujo abierto?",
      "o": [
-      "La del provider lee Spotifice.MediaProvider.UsersFile; la del render no cambia",
-      "Las dos leen el fichero de usuarios para validar las sesiones en ambos extremos",
-      "La del render lee las credenciales desde su configuración y llama a authenticate()",
-      "Ninguna: el provider busca siempre users.json en su directorio de trabajo"
+      "StreamError(username, \"No open stream for session\")",
+      "StreamError(render, \"No open stream for render\")",
+      "Ice.ObjectNotExistException",
+      "IOError con el id de la última pista reproducida en esa sesión"
      ],
-     "e": "El enunciado dice que se modifica main() del provider para leer la propiedad del fichero de usuarios, y que el de media_render.py no cambia. Las pruebas usan otro fichero (test/users-fixture.json) mediante esa propiedad."
+     "e": "En el ejercicio 3 el item de StreamError es self.user.username y el mensaje cambia a \"...for session\". El mensaje \"...for render\" es del proyecto base."
     },
     {
      "id": "lab-p2-11",
-     "q": "¿Por qué Session.close() se puede declarar idempotent?",
+     "q": "Ejercicio 3: el mismo usuario llama dos veces a authenticate() con el mismo render. ¿Qué obtiene?",
      "o": [
-      "Porque cerrarla dos veces deja lo mismo: la sesión no existe",
-      "Porque no devuelve nada, y toda operación void es idempotente",
-      "Porque solo la puede invocar el provider, que nunca la reintenta",
-      "Porque Ice garantiza que una operación se ejecuta exactamente una vez"
+      "Dos sesiones independientes, con identidades UUID distintas",
+      "La misma sesión: authenticate es idempotente por usuario",
+      "AuthError, porque el usuario ya tiene una sesión abierta",
+      "Una sesión nueva, y la anterior se cierra automáticamente para liberar su flujo"
      ],
-     "e": "Si Ice reintenta close() porque no sabe si llegó, el resultado final es el mismo: la sesión destruida. Ser void no tiene nada que ver con ser idempotente."
+     "e": "Cada authenticate() crea un SecureStreamManagerI nuevo y lo registra con addWithUUID. El provider no lleva la cuenta de sesiones por usuario en el ejercicio 3."
     },
     {
      "id": "lab-p2-12",
-     "q": "Ejercicio 4: ¿qué problema resuelve el patrón Lease que no resolvía el ejercicio 3?",
+     "q": "Ejercicio 3: el control pasa la MISMA sesión a dos renders con bind_media_provider y los dos reproducen. ¿Qué ocurre?",
      "o": [
-      "Liberar sesiones de clientes que mueren sin close(), sin detectar su caída",
-      "Impedir que dos renders compartan la misma sesión con las mismas credenciales",
-      "Evitar que una sesión se use desde un host distinto del que se autenticó",
-      "Limitar el número de pistas que un usuario puede reproducir con una sola sesión"
+      "Comparten el único flujo de la sesión",
+      "Cada render obtiene su propio flujo dentro de la sesión",
+      "El segundo bind lanza BadReference porque la sesión ya está vinculada",
+      "El segundo open_stream lanza StreamError hasta que el primero termine"
      ],
-     "e": "En v3 una sesión vive hasta close(). Si el cliente muere, su sesión y su flujo ocupan recursos para siempre. Con un alquiler que el cliente renueva, el servidor recupera los recursos al vencer el plazo."
+     "e": "La sesión guarda un único self.stream. open_stream lo cierra y crea uno nuevo, y los get_chunk de ambos renders leen de él. El render_name solo se usa en los logs."
     },
     {
      "id": "lab-p2-13",
-     "q": "Ejercicio 4. ¿Qué invocaciones renuevan el alquiler de una sesión?",
+     "q": "¿Qué proxy devuelve authenticate() si el adaptador del provider tiene endpoints fijos y no tiene AdapterId?",
      "o": [
-      "renew(), open_stream() y get_chunk()",
-      "Cualquier invocación sobre la sesión, incluidas get_user_info() e is_alive()",
-      "Solo renew(): el resto no tocan el plazo",
-      "renew(), is_alive() y get_user_info(), las idempotentes"
+      "Un proxy directo: identidad UUID y endpoints del adaptador",
+      "Un proxy indirecto uuid@adaptador",
+      "Un proxy bien conocido: solo la identidad UUID",
+      "El proxy del provider con una faceta nueva, distinta para cada sesión creada"
      ],
-     "e": "Según el enunciado, renuevan renew() y las de streaming (open_stream y get_chunk). get_user_info() e is_alive() no, de modo que consultar no mantiene viva una sesión."
+     "e": "addWithUUID crea el proxy según la configuración del adaptador. Con AdapterId (por ejemplo bajo IceGrid) sería indirecto, uuid@adapterId."
     },
     {
      "id": "lab-p2-14",
-     "q": "¿Qué render necesita renovar su sesión de forma explícita en el ejercicio 4?",
+     "q": "Ejercicio 3: bind_media_provider(provider, sesion_cerrada). ¿Qué hace el render?",
      "o": [
-      "Uno vinculado y parado: reproduciendo, get_chunk() ya renueva",
-      "Cualquier render vinculado, porque get_chunk() no renueva el alquiler",
-      "Solo uno que esté reproduciendo, porque los flujos abiertos caducan antes",
-      "Ninguno: renovar es responsabilidad del MediaControl que autenticó"
+      "Lanza BadReference(\"Session does not exist\")",
+      "Acepta el bind y falla en play() con BadReference",
+      "Lanza Ice.ObjectNotExistException, que se propaga tal cual al control",
+      "Acepta el bind, porque solo hace ping al provider"
      ],
-     "e": "Al reproducir, cada get_chunk() renueva sin hacer nada especial. Parado no hay actividad, así que el render debe renovar periódicamente (SessionRenewSecs) mientras siga vinculado."
+     "e": "El render hace ice_timeout(500).ice_ping() sobre los dos proxies. ObjectNotExistException se traduce a BadReference(f\"{name} does not exist\") con name = \"Session\"."
     },
     {
      "id": "lab-p2-15",
-     "q": "¿Por qué el render no puede renovar su sesión desde bind_media_provider()?",
+     "q": "Ejercicio 3: alguien cierra la sesión y después el control invoca play() en el render. ¿Qué excepción recibe?",
      "o": [
-      "Porque esa invocación ya terminó: hace falta un hilo o temporizador propio",
-      "Porque renew() no se puede invocar desde dentro de otra invocación remota en curso",
-      "Porque bind_media_provider() se ejecuta en el provider, no en el render",
-      "Porque el pool de un hilo del adaptador lo bloquearía para siempre"
+      "BadReference(\"Session closed or expired\")",
+      "Ice.ObjectNotExistException",
+      "StreamError(\"No open stream for session\")",
+      "PlayerError(\"Failed to confirm playback\"), porque el player no recibe ningún bloque de audio"
      ],
-     "e": "La invocación que vincula el render ya ha terminado cuando hay que renovar. Por eso hace falta un hilo (o threading.Timer) que invoque renew() cada SessionRenewSecs y se pare al desvincular."
+     "e": "play() captura ObjectNotExistException de session.open_stream() y la traduce a BadReference, que sí está en el throws de play()."
     },
     {
      "id": "lab-p2-16",
-     "q": "Una sesión ha agotado su plazo, pero el provider aún no ha pasado a revisarla. ¿Qué devuelve is_alive() sobre ella?",
+     "q": "Ejercicio 3: render reproduciendo con una sesión que alguien cierra; después el control invoca stop(). ¿Qué ocurre?",
      "o": [
-      "false: está vencida aunque el objeto siga existiendo",
-      "true: sigue registrada en el adaptador hasta la próxima revisión",
-      "Lanza ObjectNotExistException, porque está caducada",
-      "true, y además renueva el plazo porque ha recibido actividad"
+      "Registra un aviso y para el player sin lanzar nada",
+      "stop() lanza BadReference al no poder cerrar el flujo",
+      "stop() lanza ObjectNotExistException y el player sigue sonando",
+      "stop() no hace nada porque el flujo ya estaba cerrado"
      ],
-     "e": "El enunciado lo explica: como la revisión es periódica, una sesión vencida puede existir todavía, y entonces is_alive() responde false. Tampoco renueva el alquiler."
+     "e": "stop() captura ObjectNotExistException (y LocalException) de close_stream() con un aviso y después llama a player.stop(). Así siempre se puede parar."
     },
     {
      "id": "lab-p2-17",
-     "q": "¿Qué aporta AuthManager.is_valid_session(sesión) frente a invocar is_alive() sobre la propia sesión?",
+     "q": "Ejercicio 4: ¿qué operaciones de la sesión renuevan el alquiler (llaman a touch())?",
      "o": [
-      "Que no hay que capturar ObjectNotExistException si la sesión ya no existe",
-      "Que renueva el alquiler de la sesión, mientras que is_alive() no lo hace",
-      "Que comprueba también las credenciales del usuario, por si cambiaron",
-      "Que funciona aunque el provider se haya reiniciado y haya perdido todas las sesiones en memoria"
+      "renew(), open_stream() y get_chunk()",
+      "Todas, incluidas get_user_info() e is_alive()",
+      "Solo renew()",
+      "renew(), is_alive() y close_stream()"
      ],
-     "e": "Si la sesión ya no existe, is_alive() sobre ella no puede responder: lanza ObjectNotExistException. Al preguntar al provider, que sí existe, se obtiene un false normal."
+     "e": "touch() aparece en renew, open_stream y get_chunk. is_alive y get_user_info no renuevan: una consulta no debe mantener viva la sesión."
     },
     {
      "id": "lab-p2-18",
-     "q": "¿Por qué la caducidad del ejercicio 4 necesita un hilo propio en el MediaProvider?",
+     "q": "Ejercicio 4: una sesión ha superado su plazo, pero el hilo revisor aún no ha pasado. El render invoca get_chunk(). ¿Qué ocurre?",
      "o": [
-      "Porque hay que cerrar sesiones aunque no llegue ninguna invocación",
-      "Porque el adaptador de Ice no permite eliminar sirvientes desde una invocación",
-      "Porque cada sesión necesita un hilo propio que cuente su plazo",
-      "Porque el GstTranscoder bloquea el hilo principal mientras sirve chunks"
+      "La destruye y lanza ObjectNotExistException",
+      "Devuelve el bloque y renueva, porque el objeto aún existe",
+      "Lanza StreamError, porque el flujo de una sesión caducada se cierra",
+      "Devuelve un bloque vacío para que el player termine la pista"
      ],
-     "e": "Si las sesiones vencidas solo se revisaran al recibir invocaciones, un provider sin tráfico nunca las cerraría. Un hilo (reaper) que revisa cada cierto tiempo resuelve esto."
+     "e": "touch() comprueba expired() antes de renovar. Si caducó, destroy() y raise Ice.ObjectNotExistException(): el cliente ve lo mismo que si el revisor ya la hubiera borrado."
     },
     {
      "id": "lab-p2-19",
-     "q": "En las pruebas del ejercicio 4 se usa SessionTimeoutSecs=1 y SessionRenewSecs=0.3. ¿Qué pretende el enunciado con esto?",
+     "q": "Ejercicio 4: el periodo del revisor es max(0.05, min(session_timeout / 4, 5.0)). ¿Cada cuánto revisa con el valor por defecto SessionTimeoutSecs = 300?",
      "o": [
-      "Probar la caducidad sin esperar minutos, esperando según el plazo",
-      "Comprobar que el provider rechaza plazos menores de 1 s por ser inseguros",
-      "Forzar que la sesión caduque mientras el render todavía está reproduciendo",
-      "Medir la latencia de renew() frente al plazo configurado"
+      "Cada 5 s",
+      "Cada 75 s",
+      "Cada 0,05 s",
+      "Cada 300 s, una vez por cada plazo completo de sesión"
      ],
-     "e": "Con plazos cortos se comprueba que una sesión inactiva desaparece y que una con actividad sobrevive. El enunciado pide esperar según el plazo y no con esperas fijas y largas."
+     "e": "300/4 = 75, pero min(75, 5.0) = 5. Con plazos cortos de prueba (1 s) revisa cada 0,25 s, y nunca por debajo de 0,05 s."
     },
     {
      "id": "lab-p2-20",
-     "q": "Al caducar una sesión del ejercicio 4, ¿qué hace el provider?",
+     "q": "reap_sessions hace:\n  with self.sessions_lock:\n      expired = [s for s in self.sessions.values() if s.expired()]\n  for session in expired:\n      session.destroy()\n¿Por qué destroy() se llama fuera del with?",
      "o": [
-      "Lo mismo que close(): el objeto desaparece y deja de atender invocaciones",
-      "La marca como caducada, pero el objeto sigue respondiendo con AuthError",
-      "Cierra el flujo abierto, pero mantiene el objeto para que el render pueda renovarlo",
-      "Avisa al render con una invocación de vuelta antes de destruirla"
+      "Porque destroy() acaba tomando sessions_lock, que no es reentrante",
+      "Porque destroy() es una invocación remota y no puede hacerse con un cerrojo tomado",
+      "Para que el revisor no destruya sesiones nuevas creadas mientras recorre la lista",
+      "Por eficiencia: el comportamiento sería el mismo dentro del with"
      ],
-     "e": "El enunciado dice que cerrar una sesión caducada tiene el mismo efecto que close(). El render lo descubre en su siguiente invocación y debe reaccionar."
+     "e": "sessions_lock es threading.Lock(). Si destroy() se llamara dentro, forget_session() intentaría tomarlo otra vez desde el mismo hilo: interbloqueo. Además así no se modifica el diccionario mientras se recorre."
     },
     {
      "id": "lab-p2-21",
-     "q": "Ejercicio 5: ¿por qué find_track() no devuelve nada ni declara excepciones?",
+     "q": "¿Por qué el ejercicio 4 mide el plazo con time.monotonic() y no con time.time()?",
      "o": [
-      "Porque va a un topic: las respuestas llegan por track_found() al listener",
-      "Porque se invoca en modo oneway y Ice descarta su valor de retorno",
-      "Porque las excepciones de usuario no pueden atravesar IceStorm, pero los valores sí",
-      "Porque solo responde el primer provider que tiene la pista"
+      "Porque monotonic no salta si se cambia la hora del sistema",
+      "Porque time.time() solo tiene resolución de segundos",
+      "Porque monotonic se sincroniza entre provider y render",
+      "Porque Ice exige monotonic para los timeouts de sus proxies"
      ],
-     "e": "Quien busca invoca el publicador del topic, no a un provider concreto. IceStorm entrega la llamada a todos los suscriptores, y cada uno que tiene la pista responde por su cuenta con una llamada de vuelta."
+     "e": "Un ajuste de NTP o un cambio manual de la hora podría caducar o alargar sesiones de golpe con time.time()."
     },
     {
      "id": "lab-p2-22",
-     "q": "Ejercicio 5. Se busca una pista que ningún provider tiene. ¿Qué recibe el control?",
+     "q": "Ejercicio 4: is_valid_session(None) e is_valid_session(proxy_de_una_sesion_que_no_existe). ¿Qué devuelve cada una?",
      "o": [
-      "Nada: no se distingue de una búsqueda aún sin respuestas",
-      "Un track_found() con TrackInfo nulo de cada provider suscrito",
-      "TrackError desde el publicador del topic",
-      "IceStorm.NoSuchTopic, porque el topic no tiene ningún resultado"
+      "BadReference(\"Null session\") y False",
+      "False en los dos casos",
+      "BadReference en los dos casos",
+      "False y, para la segunda, ObjectNotExistException"
      ],
-     "e": "Los providers que no tienen la pista no responden. Por eso el que busca debe decidir cuándo deja de esperar: la primera respuesta, un plazo, o ambas cosas."
+     "e": "is_valid_session lanza BadReference si session es None; si no, busca la identidad en self.sessions y devuelve servant is not None and not servant.expired(). Nunca lanza ObjectNotExist."
     },
     {
      "id": "lab-p2-23",
-     "q": "¿Cómo debe obtener cada MediaProvider el proxy propio que envía en track_found()?",
+     "q": "renew_session_loop del render hace «while not self.renew_stop.wait(self.renew_secs):». ¿Cuándo es la primera renovación tras un bind?",
      "o": [
-      "Con current.adapter.createProxy(current.id)",
-      "Leyendo Spotifice.MediaProvider.Proxy de su configuración",
-      "Con el proxy que devuelve subscribeAndGetPublisher() al suscribirse",
-      "Con ic.stringToProxy() sobre su identidad y el puerto 10000"
+      "Como mucho renew_secs después del bind",
+      "Inmediatamente, dentro de bind_media_provider()",
+      "Justo después del bind, porque el hilo empieza por renovar",
+      "En el primer play(), que es cuando arranca el hilo"
      ],
-     "e": "El enunciado pide sacarlo de current, no de la configuración. El proxy del publicador de IceStorm no sirve: apunta a IceStorm, no al provider."
+     "e": "El hilo se arranca en el constructor del sirviente y renueva al final de cada espera. Si en ese momento self.session es None, hace continue."
     },
     {
      "id": "lab-p2-24",
-     "q": "Al suscribirse con topic.subscribeAndGetPublisher({}, proxy), ¿qué proxy pasa el MediaProvider?",
+     "q": "Variación del ejercicio 4: SessionTimeoutSecs = 300 en el provider y SessionRenewSecs = 400 en el render. El render queda vinculado y parado. ¿Qué ocurre?",
      "o": [
-      "El de su propio MediaProvider, que recibirá los find_track()",
-      "El del MediaFinderListener del control, para que le lleguen las respuestas",
-      "El del TopicManager, que es quien reenvía los eventos",
-      "El que devuelve topic.getPublisher(), para publicar las respuestas"
+      "La sesión caduca; en la siguiente renovación el render recibe ObjectNotExist y se desvincula",
+      "Nada: el hilo renovador mantiene viva la sesión indefinidamente",
+      "El provider rechaza el bind porque el periodo es mayor que el plazo",
+      "La sesión caduca y el render vuelve a autenticarse solo con el usuario y la contraseña guardados"
      ],
-     "e": "Al suscribirse se indica qué objeto recibe los eventos del topic: el propio provider. El listener del control viaja como parámetro de cada find_track()."
+     "e": "Sin get_chunk nadie renueva durante 400 s. renew() lanza ObjectNotExistException y on_session_lost() pone session y provider a None. El render no tiene credenciales para reautenticarse."
     },
     {
      "id": "lab-p2-25",
-     "q": "En el control del ejercicio 5, el adaptador se activa después de invocar find_track(). ¿Qué puede pasar?",
+     "q": "Ejercicio 4: después de que on_session_lost() desvincule el render, el control invoca play(). ¿Qué excepción recibe?",
      "o": [
-      "Perder respuestas: pueden llegar antes de que el adaptador esté activo",
-      "Nada: IceStorm guarda las respuestas hasta que el listener se active",
-      "find_track() lanza ObjectNotExistException porque el listener no existe aún",
-      "Las respuestas llegan al hilo principal en vez de a los hilos del adaptador"
+      "BadReference(\"No MediaProvider bound\")",
+      "BadReference(\"Session closed or expired\")",
+      "Ice.ObjectNotExistException",
+      "TrackError(\"No track loaded\")"
      ],
-     "e": "Las respuestas no pasan por IceStorm: los providers invocan directamente al listener, y pueden hacerlo de inmediato. Si el adaptador no está activo, esas invocaciones se retrasan o fallan y se pierden respuestas."
+     "e": "on_session_lost pone self.provider = None, y play() empieza con ensure_provider_bound(), así que falla antes de usar la sesión."
     },
     {
      "id": "lab-p2-26",
-     "q": "¿Por qué el control del ejercicio 5 necesita algo como threading.Event para esperar el resultado?",
+     "q": "on_session_lost(session) empieza con «if session is not self.session: return». ¿Qué caso cubre?",
      "o": [
-      "Porque track_found() corre en un hilo del adaptador, no en el principal",
-      "Porque find_track() es asíncrona y su resultado se recoge con Event.wait()",
-      "Porque IceStorm exige que el cliente confirme cada evento recibido",
-      "Porque Python no permite invocar operaciones remotas desde el hilo principal"
+      "Que el render se haya vinculado a otra sesión mientras caducaba la vieja",
+      "Que dos hilos renovadores detecten la misma caducidad",
+      "Que la sesión sea None porque el render nunca se vinculó",
+      "Que el provider se haya reiniciado y la sesión renovada tenga ahora otra identidad"
      ],
-     "e": "El hilo principal publica la búsqueda y espera; las respuestas llegan en hilos del pool del adaptador, posiblemente varias. Hace falta sincronización entre hilos y una espera acotada."
+     "e": "El renovador captura session = self.session antes de invocar renew(). Si mientras tanto llegó un bind nuevo, la pérdida de la sesión vieja no debe desvincular la nueva."
     },
     {
      "id": "lab-p2-27",
-     "q": "El listener que recibe find_track() es nulo o no es un MediaFinderListener. ¿Qué debe hacer el provider del ejercicio 5?",
+     "q": "Ejercicio 4: el renovador captura Ice.ObjectNotExistException y, aparte, Ice.LocalException. ¿Qué hace con un ConnectionRefusedException (provider caído momentáneamente)?",
      "o": [
-      "No responder, y seguir atendiendo las búsquedas siguientes",
-      "Lanzar BadReference, que IceStorm devuelve al publicador",
-      "Darse de baja del topic, porque los eventos están corruptos",
-      "Responder al primer suscriptor del topic en su lugar"
+      "Registra \"Could not renew session\" y sigue intentándolo",
+      "Desvincula el render, igual que con ObjectNotExist",
+      "Termina el hilo renovador para no saturar la red",
+      "Cierra la sesión remota con close()"
      ],
-     "e": "Un listener inválido no debe afectar al provider. Conviene comprobar que no es nulo y usar ice_isA() antes de responder, capturando cualquier error de comunicación."
+     "e": "Solo ObjectNotExist significa que la sesión ya no existe. Un fallo de red puede ser pasajero, y el siguiente intento podría funcionar si la sesión no ha caducado."
     },
     {
      "id": "lab-p2-28",
-     "q": "El MediaProvider del ejercicio 5 arranca sin la propiedad IceStorm.TopicManager.Proxy. ¿Qué debe ocurrir?",
+     "q": "Ejercicio 5: find_track(track_id, listener) en un provider que NO tiene la pista. ¿Qué hace?",
      "o": [
-      "Funcionar con la búsqueda desactivada, avisando en el log",
-      "No arrancar: sin TopicManager no puede cumplir la interfaz MediaFinder",
-      "Usar el valor por defecto IceStorm/TopicManager:tcp -p 5000 sin avisar",
-      "Arrancar su propio IceStorm embebido en el mismo proceso"
+      "Retorna sin responder ni registrar nada",
+      "Invoca track_found(None, None) para indicar que no la tiene",
+      "Lanza TrackError, que IceStorm devuelve al control",
+      "Responde con track_found(None, su_proxy) y un aviso en el log"
      ],
-     "e": "Así las pruebas que no usan la búsqueda no dependen de que IceStorm esté en marcha. El valor por defecto del enunciado se pone en la configuración, pero si la propiedad falta, el provider sigue sin buscar."
+     "e": "track = self.tracks.get(track_id); if track is None: return. No tener la pista es no responder, y el buscador no puede distinguirlo de una respuesta que tarda."
     },
     {
      "id": "lab-p2-29",
-     "q": "¿Cuántas invocaciones de track_found() puede recibir el listener por un único find_track()?",
+     "q": "Ejercicio 5: antes de responder, find_track hace listener.ice_timeout(1000) e ice_isA('::Spotifice::MediaFinderListener'). ¿Qué pasa si el listener es un proxy a un objeto de otro tipo?",
      "o": [
-      "Una por cada provider suscrito que tenga la pista, en cualquier orden",
-      "Exactamente una: IceStorm entrega la primera respuesta y descarta las demás",
-      "Una por provider suscrito, tenga o no la pista",
-      "Como mucho una por topic, porque find_track() se publica en un topic"
+      "No responde y deja un aviso; sigue atendiendo las búsquedas siguientes",
+      "Invoca track_found igualmente y captura el OperationNotExistException",
+      "Lanza BadReference a IceStorm, que se da de baja del topic",
+      "Se bloquea hasta que venza el timeout de 1000 ms"
      ],
-     "e": "Cada provider que tiene la pista responde por su cuenta. Con contenidos repetidos llegan varias respuestas, en cualquier orden, y el control elige (por ejemplo la primera)."
+     "e": "Si ice_isA devuelve False, se registra el aviso y return. Cualquier Ice.Exception (inalcanzable, timeout) se captura para que un listener roto no bloquee al provider."
     },
     {
      "id": "lab-p2-30",
-     "q": "¿Qué identidad debe tener el sirviente MediaFinderListener del control del ejercicio 5?",
+     "q": "En find_track el provider se responde con myself = MediaProviderPrx.uncheckedCast(current.adapter.createProxy(current.id)). ¿Por qué no con un proxy leído de la configuración?",
      "o": [
-      "Cualquiera, por ejemplo con addWithUUID(): su proxy viaja como parámetro de find_track()",
-      "Una fija y configurada, para que los providers sepan a quién responder",
-      "La misma que el topic de búsqueda, FinderTopic",
-      "La identidad del render, para que las respuestas vayan directamente a él"
+      "Porque refleja los endpoints reales del objeto invocado",
+      "Porque la configuración del provider no tiene ninguna propiedad Proxy",
+      "Porque createProxy devuelve un proxy oneway, más rápido",
+      "Porque uncheckedCast solo admite proxies creados por el adaptador"
      ],
-     "e": "Los providers no necesitan conocer el listener de antemano: reciben su proxy en cada búsqueda. Por eso basta un UUID y un endpoint sin puerto fijo (tcp)."
+     "e": "createProxy(current.id) da la identidad y los endpoints publicados por el adaptador (o el adapter id bajo IceGrid). No duplica configuración que podría estar mal, como «-p 10000» sin host."
     },
     {
      "id": "lab-p2-31",
-     "q": "¿Qué pasa al invocar topic_manager.retrieve(\"FinderTopic\") si el topic aún no existe?",
+     "q": "En get_topic() del ejercicio 5, si topic_manager.create(name) lanza IceStorm.TopicExists, ¿qué hace?",
      "o": [
-      "Lanza IceStorm.NoSuchTopic; entonces se crea con create()",
-      "Lo crea automáticamente y devuelve su proxy",
-      "Devuelve None, y el publicador no entrega eventos",
-      "Lanza Ice.ObjectNotExistException desde el TopicManager"
+      "Vuelve a hacer retrieve(name): otro proceso lo creó a la vez",
+      "Lanza la excepción y el provider termina",
+      "Crea un topic con otro nombre, añadiendo un sufijo",
+      "Devuelve None y desactiva la búsqueda"
      ],
-     "e": "El patrón habitual es retrieve() y, si lanza NoSuchTopic, create() (que a su vez puede lanzar TopicExists si otro lo creó a la vez)."
+     "e": "El patrón es retrieve → NoSuchTopic → create → TopicExists → retrieve. Cubre la carrera en la que dos providers arrancan a la vez."
     },
     {
      "id": "lab-p2-32",
-     "q": "Al apagarse, ¿qué deben hacer los providers del ejercicio 5 con su suscripción?",
+     "q": "Ejercicio 5: en provider.config falta IceStorm.TopicManager.Proxy. ¿Qué hace el provider?",
      "o": [
-      "Darse de baja del topic, para que IceStorm no siga enviándoles búsquedas",
-      "Nada: IceStorm descarta solo a los suscriptores en cuanto se desconectan",
-      "Destruir el topic, para no dejar topics huérfanos en IceStorm",
-      "Publicar find_track(\"\") para avisar al resto de que se van"
+      "Arranca sin búsqueda, con el aviso \"track search disabled\"",
+      "Usa IceStorm/TopicManager:tcp -p 5000 por defecto",
+      "No arranca: el topic es obligatorio en el ejercicio 5",
+      "Arranca y reintenta conectarse a IceStorm cada 15 s"
      ],
-     "e": "El enunciado pide desuscribirse al terminar, y que las pruebas lo comprueben con getSubscribers(). Destruir el topic dejaría sin búsqueda al resto de providers."
+     "e": "get_topic usa getProperty (sin valor por defecto). Si está vacía, devuelve None, y main() no se suscribe. Así las pruebas que no usan IceStorm no dependen de él."
     },
     {
      "id": "lab-p2-33",
-     "q": "Ejercicio 6: ¿por qué server_up() y server_down() reciben Object* y no un proxy tipado?",
+     "q": "Ejercicio 5: el provider se suscribe con topic.subscribeAndGetPublisher({}, proxy) al arrancar. ¿Qué hace si lanza IceStorm.AlreadySubscribed (por ejemplo, tras un reinicio sin baja)?",
      "o": [
-      "Para que una operación anuncie providers y renders; el directorio averigua el tipo",
-      "Porque IceStorm solo puede transportar proxies de tipo Object* en los eventos que reenvía",
-      "Porque así el anuncio no necesita conocer el fichero Slice del servidor",
-      "Porque los proxies tipados no pueden pasarse en invocaciones oneway"
+      "La ignora (pass) y sigue: ya está suscrito",
+      "Hace unsubscribe y se vuelve a suscribir",
+      "Termina con un error, porque IceStorm tiene otra suscripción",
+      "Crea un topic nuevo para evitar el duplicado"
      ],
-     "e": "Un único canal de anuncios para dos tipos de servidor. Al recibir server_up(), el directorio usa ice_isA() o ice_id() para colocarlo en la lista que corresponda."
+     "e": "La solución captura AlreadySubscribed con pass. Al terminar, tras el bucle principal, hace topic.unsubscribe(proxy)."
     },
     {
      "id": "lab-p2-34",
-     "q": "¿Por qué los servidores del ejercicio 6 anuncian server_up() periódicamente y no una sola vez?",
+     "q": "MediaControl del ejercicio 5 hace adapter.activate() ANTES de finder.find_track(...). Variación: si se activara después, ¿qué pasaría?",
      "o": [
-      "Porque el directorio puede arrancar después y debe enterarse de los que ya estaban",
-      "Porque IceStorm descarta los eventos que tienen más de 15 segundos",
-      "Para renovar la suscripción del servidor al topic de descubrimiento antes de que caduque",
-      "Porque el directorio olvida su inventario en cada consulta"
+      "Las respuestas inmediatas fallarían en el provider y se perderían",
+      "Nada: IceStorm guarda las respuestas hasta que el adaptador se active",
+      "find_track lanzaría NoEndpointException en el control",
+      "El listener recibiría las respuestas dos veces"
      ],
-     "e": "Esa es una de las dos razones del enunciado. La otra es que un servidor que muere sin anunciar server_down() no debería quedarse para siempre, aunque el ejercicio no exige resolver ese caso."
+     "e": "track_found va directamente del provider al listener, no por IceStorm. Si el adaptador no está activo, la conexión falla; el provider captura la excepción y la respuesta se pierde."
     },
     {
      "id": "lab-p2-35",
-     "q": "El directorio del ejercicio 6 recibe muchas veces server_up() del mismo provider. ¿Cómo debe evitar duplicados?",
+     "q": "MediaControl del ejercicio 5: tras servant.found.wait(3), ¿qué hace antes de usar los resultados?",
      "o": [
-      "Indexando los servidores por su identidad",
-      "Comparando el proxy completo como cadena, endpoints incluidos",
-      "Ignorando cualquier anuncio que llegue antes de AnnounceIntervalSecs",
-      "Pidiendo a IceStorm que entregue cada evento una sola vez"
+      "Espera 0,2 s más y usa results[0]",
+      "Espera los 3 s completos y elige el provider con más pistas",
+      "Usa el último resultado recibido, que es el más reciente",
+      "Invoca ice_ping sobre cada provider y se queda con el más rápido"
      ],
-     "e": "El enunciado recomienda indexar por identidad. Comparar el proxy en cadena falla si cambian los endpoints o las opciones con las que se anuncia el mismo objeto."
+     "e": "found es un Event que se activa con la primera respuesta. El margen de 0,2 s deja llegar otras, pero el control usa la primera (results[0])."
     },
     {
      "id": "lab-p2-36",
-     "q": "El directorio recibe server_up() con el proxy de un objeto inalcanzable. ¿Qué debe hacer?",
+     "q": "¿Por qué MediaFinderListenerI protege self.results con un Lock y usa un Event?",
      "o": [
-      "Ignorarlo avisando en el log, y seguir atendiendo los anuncios siguientes",
-      "Añadirlo a las dos listas, ya que no puede averiguar de qué tipo es",
-      "Lanzar BadReference al servidor que lo anunció",
-      "Darse de baja del topic, porque el canal de descubrimiento está corrupto"
+      "Porque track_found llega en otros hilos y quizá varias veces",
+      "Porque IceStorm entrega los eventos en orden inverso",
+      "Para impedir que dos providers respondan a la misma búsqueda",
+      "Porque el Event sustituye al timeout de 1000 ms del provider"
      ],
-     "e": "Proxies nulos, inalcanzables o de otro tipo se ignoran, avisando en el log. Averiguar el tipo exige invocar al objeto, así que hay que capturar los errores de comunicación."
+     "e": "Las respuestas llegan en el pool del adaptador del control, en paralelo con el hilo principal que espera. El Event despierta al hilo principal y el Lock protege la lista."
     },
     {
      "id": "lab-p2-37",
-     "q": "En el ejercicio 6, el control arranca y get_media_providers() devuelve una lista vacía. ¿Qué debe hacer?",
+     "q": "En el ejercicio 5, ¿cómo conoce el provider la dirección del listener del control, que usa Endpoints = tcp (puerto aleatorio) y addWithUUID?",
      "o": [
-      "Reintentar la consulta durante un tiempo acotado antes de darse por vencido",
-      "Terminar con error: si la lista está vacía es que no hay providers",
-      "Suscribirse al topic de descubrimiento para esperar al siguiente anuncio",
-      "Usar los proxies de provider y render de su configuración como reserva"
+      "El proxy del listener viaja como parámetro de find_track",
+      "Lo consulta en IceStorm con getSubscribers()",
+      "Lo lee de la propiedad Spotifice.MediaControl.Proxy",
+      "El control se suscribe al topic y el provider lo encuentra allí"
      ],
-     "e": "Como los anuncios son periódicos, el directorio puede no conocer aún a los servidores. El control ya no lee los proxies de provider y render: solo conoce el del directorio."
+     "e": "Es un callback: ni el puerto ni la identidad tienen que ser conocidos. El listener no está suscrito al topic, recibe invocaciones directas."
     },
     {
      "id": "lab-p2-38",
-     "q": "¿Qué inconveniente tiene que el control del ejercicio 6 construya su propio inventario suscribiéndose al topic de descubrimiento?",
+     "q": "Ejercicio 6: Announcer.run() hace «server_up(self.proxy)» y luego «if self.stopped.wait(self.interval): break». ¿Cuándo se publica el primer server_up?",
      "o": [
-      "Solo conoce los que se anuncian después de arrancar: espera al menos un intervalo",
-      "No puede averiguar el tipo de los objetos, porque los anuncios llevan Object*",
-      "IceStorm solo admite un suscriptor por topic, y ese suscriptor ya es el propio directorio",
-      "Recibiría los anuncios de providers, pero no los de renders"
+      "Nada más arrancar el hilo, antes de la primera espera",
+      "Tras el primer intervalo de 15 s",
+      "Cuando el directorio se suscribe al topic",
+      "Cuando llega la primera invocación remota al servidor que se anuncia"
      ],
-     "e": "Además pasa a ser servidor (adaptador y objeto propios) y cada cliente repite el trabajo. El directorio mantiene el inventario siempre y lo comparte con una sola invocación."
+     "e": "El bucle publica y después espera. stop() hace stopped.set(), join(2) y un único server_down(self.proxy)."
     },
     {
      "id": "lab-p2-39",
-     "q": "Las propiedades por defecto del ejercicio 6: ¿qué conoce de antemano el MediaControl?",
+     "q": "MediaDirectoryI.server_down hace:\n  removed = self.providers.pop(key, None) or self.renders.pop(key, None)\nUn provider y un render comparten por error la identidad «foo» y los dos están en el directorio. Llega server_down del render. ¿Qué ocurre?",
      "o": [
-      "Solo Spotifice.MediaDirectory.Proxy = directory:tcp -p 10002",
-      "El proxy del directorio y el del TopicManager, para suscribirse al topic",
-      "Los proxies de provider y render, y el del directorio como respaldo",
-      "Solo el nombre del topic, DiscoveryTopic, para buscar el directorio"
+      "Se elimina el provider «foo» y el render sigue en la lista",
+      "Se eliminan los dos, porque comparten clave",
+      "Se elimina solo el render, porque el proxy del anuncio es de tipo render",
+      "No se elimina nada, porque la clave está duplicada"
      ],
-     "e": "El enunciado dice que el control solo lee el proxy del directorio; los proxies de provider y render ya no son necesarios. El TopicManager lo usan los servidores y el directorio."
+     "e": "server_down no comprueba el tipo: el or hace primero el pop de providers y, como devuelve un proxy (verdadero), no evalúa el de renders. Las identidades deben ser únicas."
     },
     {
      "id": "lab-p2-40",
-     "q": "En el ejercicio 6 hay que añadir los anuncios periódicos a provider y render. ¿Qué recomienda el enunciado?",
+     "q": "Ejercicio 6: un provider anuncia server_up cada 15 s durante una hora. ¿Cuántas entradas tiene en get_media_providers()?",
      "o": [
-      "Escribirlo en un módulo común, porque es el mismo código en los dos",
-      "Escribirlo dentro del sirviente, en un método que se invoca en cada operación",
-      "Usar un servidor IceBox para que se anuncien desde fuera del proceso",
-      "Ponerlo en media_directory.py, que invoca a cada servidor periódicamente"
+      "Una: el diccionario se indexa por id2str(identidad)",
+      "240, una por anuncio, hasta que el directorio purgue las viejas",
+      "Una por cada conexión distinta que haya usado",
+      "Dos: la del primer anuncio y la del último"
      ],
-     "e": "main() de provider y render debe leer las propiedades de descubrimiento, anunciarse con AnnounceIntervalSecs y enviar server_down() al terminar. Al ser idéntico, conviene un módulo compartido."
+     "e": "table[key] = typed sobrescribe la entrada. El directorio solo registra \"Server up\" en el log la primera vez (is_new)."
     },
     {
      "id": "lab-p2-41",
-     "q": "Un servidor del ejercicio 6 muere de golpe (kill -9) sin publicar server_down(). ¿Qué exige el enunciado al directorio?",
+     "q": "Ejercicio 6: llega un server_up con un proxy inalcanzable (el servidor murió justo después de anunciarse). ¿Qué hace el directorio?",
      "o": [
-      "Nada: lo menciona, pero no exige resolverlo en este ejercicio",
-      "Detectarlo con un temporizador y retirarlo tras dos intervalos sin anuncios",
-      "Hacer ice_ping() a cada servidor antes de devolver el inventario",
-      "Retirarlo cuando IceStorm informe de que su suscripción cayó"
+      "Lo ignora con un aviso \"unreachable\" y sigue atendiendo",
+      "Lo guarda y lo marca como inactivo",
+      "Lanza la excepción a IceStorm, que reintenta la entrega",
+      "Lo añade a las dos listas hasta que pueda averiguar su tipo con ice_isA"
      ],
-     "e": "Es la segunda razón para anunciar periódicamente, pero el texto aclara que este ejercicio no exige resolver ese caso. Una solución natural sería caducar las entradas, como en el patrón Lease del ejercicio 4."
+     "e": "server_up hace ice_timeout(1000).ice_isA(...) dentro de un try; cualquier Ice.Exception hace return con un aviso. Solo se guardan los proxies cuyo tipo se ha comprobado."
+    },
+    {
+     "id": "lab-p2-42",
+     "q": "Ejercicio 6: un provider muere con kill -9. ¿Qué devuelve después get_media_providers()?",
+     "o": [
+      "Sigue incluyéndolo: nunca envió server_down y no hay caducidad",
+      "Ya no lo incluye: IceStorm notifica la baja del publicador",
+      "Lo incluye solo hasta el siguiente intervalo de 15 s, cuando falta su anuncio",
+      "Lanza una excepción hasta que el provider vuelva"
+     ],
+     "e": "El directorio de la solución no purga entradas. El control podría elegir un provider muerto y fallar al invocarlo. La mejora sería guardar la hora del último anuncio y purgar tras varios intervalos."
+    },
+    {
+     "id": "lab-p2-43",
+     "q": "MediaControl del ejercicio 6 invoca render.stop() justo antes de load_track() y play(). ¿Para qué?",
+     "o": [
+      "Para que play() no lance \"Already playing\"",
+      "Porque load_track() exige el render en STOPPED en el Slice v6",
+      "Para que el directorio sepa que el render está libre",
+      "Para cerrar la sesión anterior del render con el provider"
+     ],
+     "e": "Si el render estaba sonando, keep_playing_state mantendría la reproducción tras load_track y el play() siguiente lanzaría PlayerError(\"Already playing\")."
+    },
+    {
+     "id": "lab-p2-44",
+     "q": "MediaControl del ejercicio 6: wait_for_servers(query, what, timeout=RETRY_SECS, interval=1). ¿Qué hace si el directorio devuelve una lista vacía?",
+     "o": [
+      "Reintenta cada 1 s hasta 20 s y, si sigue vacía, la devuelve",
+      "Lanza RuntimeError en el primer intento",
+      "Espera un intervalo de anuncio (15 s) y lo intenta una sola vez más",
+      "Se suscribe al topic de descubrimiento para recibir los anuncios"
+     ],
+     "e": "Los anuncios son periódicos y el directorio puede no conocer aún a nadie. Si al final no hay providers o renders, el control imprime \"Giving up\" y termina."
+    },
+    {
+     "id": "lab-p2-45",
+     "q": "media_directory.py: si directory.config no define Spotifice.MediaDirectoryAdapter.Endpoints, ¿qué hace main()?",
+     "o": [
+      "Le asigna «tcp -p 10002» con setProperty",
+      "Crea el adaptador con un puerto aleatorio",
+      "Termina con InitializationException",
+      "Lee el puerto de Spotifice.MediaDirectory.Proxy"
+     ],
+     "e": "main() hace properties.setProperty('Spotifice.MediaDirectoryAdapter.Endpoints', 'tcp -p 10002') si la propiedad está vacía. La identidad por defecto es 'directory'."
+    },
+    {
+     "id": "lab-p2-46",
+     "q": "En los ejercicios 5 y 6, ¿quién publica y quién está suscrito al topic?",
+     "o": [
+      "Ej. 5: publica el control y se suscriben los providers. Ej. 6: publican providers y renders y se suscribe el directorio",
+      "Ej. 5: publican los providers y se suscribe el control. Ej. 6: publica el directorio y se suscriben providers y renders",
+      "En los dos ejercicios publican los providers y se suscribe quien consulta",
+      "Ej. 5: el listener del control está suscrito al topic. Ej. 6: el control está suscrito y el directorio publica"
+     ],
+     "e": "En el 5, find_track va del publicador a todos los providers y las respuestas son invocaciones directas al listener. En el 6, los servidores se anuncian y el directorio mantiene el inventario."
     }
    ]
   },
@@ -935,448 +1001,459 @@
    "id": "problemas-icegrid",
    "section": "Problemas y Casos",
    "title": "Problemas y Casos · Trabajo de IceGrid",
-   "subtitle": "Despliegue de Spotifice con IceGrid (deploy_es) y ejercicio 7 (replicación del MediaProvider)",
+   "subtitle": "Despliegue de Spotifice con IceGrid (deploy_es) y ejercicio 7 (replicación del MediaProvider): descriptores, configuración y variaciones",
    "perExam": 30,
    "questions": [
     {
      "id": "problemas-icegrid-01",
-     "q": "¿Qué hace el registry de IceGrid cuando un cliente invoca un proxy indirecto como provider1@provider1.Adapter?",
+     "q": "En el descriptor, el adaptador del provider se declara con name=\"Spotifice.ProviderAdapter\", pero el código hace createObjectAdapter('Spotifice.MediaProviderAdapter'). ¿Qué ocurre?",
      "o": [
-      "Lo resuelve a los endpoints del adaptador, activando el servidor si hace falta",
-      "Reenvía la invocación al servidor, como un router, y devuelve la respuesta al cliente cuando termina",
-      "Devuelve el descriptor XML del servidor para que el cliente lo arranque",
-      "Abre la conexión con el servidor y se la entrega ya establecida al cliente"
+      "El adaptador del proceso no encuentra sus propiedades generadas",
+      "Nada: IceGrid renombra el adaptador del proceso al arrancarlo",
+      "El registry rechaza el descriptor al hacer application add",
+      "Funciona, pero el objeto bien conocido deja de estar registrado en el registry"
      ],
-     "e": "El registry resuelve proxies indirectos y objetos bien conocidos a endpoints; la invocación va después directamente del cliente al servidor. Si el servidor es on-demand y está parado, el nodo lo arranca."
+     "e": "IceGrid genera en la configuración del servidor <nombre>.Endpoints y <nombre>.AdapterId con el nombre del descriptor. El código crea otro adaptador y no las encuentra, así que no se registra en el locator."
     },
     {
      "id": "problemas-icegrid-02",
-     "q": "En un descriptor, el atributo name de <adapter name=\"...\"> de un MediaProvider debe ser…",
+     "q": "main() de los componentes termina con «Usage: ...» si len(sys.argv) < 2. El descriptor solo tiene exe=\"python3\" y <option>media_provider.py</option>. ¿Por qué arranca bajo IceGrid?",
      "o": [
-      "El mismo que el código usa en createObjectAdapter(): Spotifice.MediaProviderAdapter",
-      "El identificador del adaptador en el registry, único en toda la aplicación",
-      "El nombre del servidor seguido de .Adapter, por convención de IceGrid",
-      "Cualquiera: el nodo se lo asigna al adaptador al activar el servidor"
+      "Porque el nodo añade --Ice.Config=<config generada> a la línea de órdenes",
+      "Porque IceGrid exporta la configuración en la variable ICE_CONFIG",
+      "Porque <option> cuenta como dos argumentos",
+      "No arranca: hay que añadir una segunda <option> con un fichero de configuración propio"
      ],
-     "e": "El nodo genera propiedades <name>.Endpoints y <name>.AdapterId que el código encuentra al crear el adaptador con ese nombre. El identificador único es el atributo id, otra cosa distinta."
+     "e": "El nodo genera un fichero de configuración por servidor en su directorio de datos y ejecuta python3 media_provider.py --Ice.Config=..., así que sys.argv tiene 2 elementos."
     },
     {
      "id": "problemas-icegrid-03",
-     "q": "Un adaptador del descriptor no indica el atributo id. ¿Qué identificador usa IceGrid?",
+     "q": "Un servidor tiene pwd=\"${root}\" y Spotifice.MediaProvider.Content=media. Lanzas icegridnode desde /home/ana y haces «application add app.xml root=/opt/spotifice». ¿Dónde busca el provider sus pistas?",
      "o": [
-      "servidor.adaptador, p. ej. MediaProvider-1.Spotifice.MediaProviderAdapter",
-      "El nombre del adaptador tal cual, Spotifice.MediaProviderAdapter, compartido por todas las réplicas",
-      "Un UUID nuevo en cada activación del servidor",
-      "Ninguno: sin id el adaptador no se registra y solo admite proxies directos"
+      "En /opt/spotifice/media",
+      "En /home/ana/media, el directorio desde el que se lanzó el nodo",
+      "En el directorio de datos del nodo (IceGrid.Node.Data)/media",
+      "En /tmp/spotifice/media, el valor por defecto de la variable root"
      ],
-     "e": "Así es en el ejercicio 7: cada réplica tiene un id distinto (servidor.adaptador) y comparte el grupo de réplica. Lo comprobamos con adapter list."
+     "e": "Las rutas relativas se resuelven respecto al pwd del servidor. La variable root dada en application add sustituye al valor por defecto del descriptor."
     },
     {
      "id": "problemas-icegrid-04",
-     "q": "En el descriptor de nuestro escenario 1, el adaptador tiene endpoints=\"tcp -h 127.0.0.1\", sin puerto. ¿Cómo encuentran los clientes el servidor?",
+     "q": "Escenario 1: tras desplegar, «server state render1» dice inactive (enabled). ¿Cuándo pasa a active?",
      "o": [
-      "El SO elige un puerto al activarlo y el nodo lo registra; el locator se lo da al cliente",
-      "IceGrid reserva el puerto 10000 para el primer provider y va sumando uno por cada servidor que despliega",
-      "El cliente prueba los puertos uno por uno hasta encontrar el objeto",
-      "Sin puerto el adaptador no escucha: solo admite conexiones bidireccionales"
+      "Cuando un cliente resuelve su adaptador a través del locator",
+      "Cuando se ejecuta server start render1, y solo entonces",
+      "Al cabo de unos segundos, cuando el nodo termina de arrancar el provider",
+      "Nunca: un servidor inactive está deshabilitado"
      ],
-     "e": "Bajo IceGrid no hace falta fijar puertos. En nuestras pruebas, adapter endpoints provider1.Adapter mostraba un puerto distinto en cada despliegue, y tras un kill -9 cambiaba."
+     "e": "render1 tiene activation=\"on-demand\". En la prueba siguió inactive hasta que el control lo resolvió; entonces pasó a active."
     },
     {
      "id": "problemas-icegrid-05",
-     "q": "Un servidor del descriptor tiene exe=\"python3\", pwd=\"${root}\" y <option>media_provider.py</option>. ¿Qué ejecuta el nodo?",
+     "q": "Escenario 7: un servidor con activation=\"manual\" y el control intenta usarlo por su objeto bien conocido. ¿Qué ocurre?",
      "o": [
-      "python3 media_provider.py --Ice.Config=<config del nodo>, desde ${root}",
-      "python3 media_provider.py desde el directorio de datos del nodo, sin argumentos",
-      "${root}/python3 media_provider.py, con las propiedades en variables de entorno",
-      "python3 --Ice.Config=<fichero> media_provider.py desde el directorio donde se lanzó el nodo"
+      "Falla con NoEndpointException hasta un server start",
+      "El locator lo arranca, como si fuera on-demand",
+      "El cliente espera bloqueado hasta que el servidor arranca",
+      "El registry devuelve los endpoints de la última vez que estuvo activo"
      ],
-     "e": "Las option van como argumentos y el nodo añade --Ice.Config con la configuración generada a partir del descriptor. Por eso funciona el main() que exige un argumento, y las rutas relativas (media) se resuelven desde pwd."
+     "e": "En manual el locator no lo activa. Al no haber endpoints registrados para su adaptador, la resolución falla con NoEndpointException."
     },
     {
      "id": "problemas-icegrid-06",
-     "q": "Spotifice.MediaProvider.Content=media en un servidor IceGrid con pwd=/tmp/spotifice. ¿Respecto a qué se resuelve la ruta?",
+     "q": "Escenario 7: kill -9 a un servidor con activation=\"always\". ¿Qué muestra «server state» poco después y qué pasa con los clientes que usan su proxy indirecto?",
      "o": [
-      "Respecto al pwd del servidor: /tmp/spotifice/media",
-      "Respecto al directorio desde el que se lanzó icegridnode",
-      "Respecto al directorio de datos del nodo (IceGrid.Node.Data)",
-      "Respecto a la carpeta donde está el descriptor XML"
+      "active con otro pid; el proxy indirecto se resuelve a los endpoints nuevos",
+      "inactive; los clientes reciben ObjectNotExistException hasta un server start",
+      "active con el mismo pid, porque el nodo restaura el proceso",
+      "active con otro pid, pero los clientes deben reiniciarse para ver el puerto nuevo"
      ],
-     "e": "El enunciado de despliegue lo advierte: las rutas relativas se resuelven respecto al directorio de trabajo del servidor (atributo pwd), no al de lanzamiento del nodo."
+     "e": "El nodo reactiva los servidores always que mueren. Con endpoints=\"tcp\" el puerto cambia, pero el adaptador se registra de nuevo y el locator da los endpoints nuevos."
     },
     {
      "id": "problemas-icegrid-07",
-     "q": "Con IceGrid.Node.Output=db/out/node1 (ruta relativa) y un servidor con pwd=${root}, el provider no llega a arrancar. ¿Qué vimos en el log del nodo?",
+     "q": "Escenario 7: se reinicia node1, que aloja el registry (CollocateRegistry=1). ¿Qué ocurre con la aplicación desplegada?",
      "o": [
-      "Ice.FileException: el servidor abre esa ruta relativa desde su propio pwd",
-      "PermissionDenied: el nodo no deja que un servidor escriba fuera de su directorio IceGrid.Node.Data",
-      "El servidor arranca, pero su salida se pierde sin ningún error",
-      "NoEndpointException, porque el adaptador no se llega a registrar"
+      "Persiste: está en la base de datos LMDB del registry",
+      "Desaparece y hay que repetir application add",
+      "Solo persisten los servidores que estaban activos",
+      "Persiste solo si se exportó antes con application describe"
      ],
-     "e": "El nodo pasa Ice.StdOut/Ice.StdErr al servidor, que las abre relativas a su pwd, donde no existe db/out/node1. El proceso termina con código 1 y el nodo lo marca disabled. Se arregla con una ruta absoluta."
+     "e": "IceGrid.Registry.LMDB.Path guarda las aplicaciones. Tras reiniciar, application list sigue mostrándola y los servidores always vuelven a arrancar."
     },
     {
      "id": "problemas-icegrid-08",
-     "q": "Desde la shell ejecutamos ./media_control.py --Ice.Config=control.config --Spotifice.MediaProvider.Proxy=provider2. ¿Qué provider usa?",
+     "q": "Escenario 7: «application update app.xml content=media-a» cambia el parámetro de los providers, pero no el del render. ¿Qué servidores se reinician?",
      "o": [
-      "El de control.config: de argv solo se leen propiedades Ice., IceGrid., etc.",
-      "provider2: la línea de órdenes tiene prioridad sobre el fichero de configuración, como en cualquier programa",
-      "Ninguno: Ice lanza un error porque la propiedad está definida dos veces",
-      "provider2, pero solo si control.config no define esa propiedad"
+      "Solo los que cambian de descriptor, aquí los providers",
+      "Todos los servidores de la aplicación",
+      "Ninguno: la actualización solo afecta a los nuevos arranques",
+      "Solo los servidores del nodo que aloja el registry"
      ],
-     "e": "Lo descubrimos al probar: el override se ignoraba y aparecía NotRegisteredException para provider1. Para leer propiedades propias de argv habría que usar parseCommandLineOptions(\"Spotifice\", args)."
+     "e": "En la prueba, always1 tenía otro pid tras el update y render1 seguía igual. IceGrid reinicia los servidores cuya descripción cambia."
     },
     {
      "id": "problemas-icegrid-09",
-     "q": "¿Qué es un objeto bien conocido en IceGrid?",
+     "q": "Configuras IceGrid.Node.Output=db/out en el nodo. ¿Qué ocurrió en la prueba al arrancar los servidores?",
      "o": [
-      "Uno registrado en el registry al que se accede solo con su identidad",
-      "Un objeto con proxy directo de puerto fijo, conocido por todos los nodos",
-      "Un objeto del propio IceGrid, como Locator o Query, que una aplicación no puede declarar en su descriptor",
-      "Un objeto replicado en todos los nodos de la aplicación"
+      "Fallaron con Ice.FileException: Output debe ser una ruta absoluta",
+      "Funcionaron; la salida fue a db/out relativo al pwd de cada servidor",
+      "Funcionaron; la salida fue a db/out relativo al directorio del nodo",
+      "El nodo ignoró la propiedad y escribió la salida en /tmp/icedata"
      ],
-     "e": "Se declara con <object identity=...> en un adaptador o en un grupo de réplica. El proxy 'provider1' (solo identidad) lo resuelve el locator al adaptador correspondiente."
+     "e": "Con una ruta relativa los servidores no arrancaron. Los scripts de prueba pasan $PWD/db/out/nodeN, una ruta absoluta."
     },
     {
      "id": "problemas-icegrid-10",
-     "q": "En el descriptor, ¿qué consigue el atributo property=\"Spotifice.MediaProvider.Identity\" de <object identity=\"provider1\">?",
+     "q": "Para probar un escenario lanzas «./media_control.py --Ice.Config=control.config --Spotifice.MediaProvider.Proxy=provider2». ¿Qué proxy usa el control?",
      "o": [
-      "Que el nodo defina esa propiedad = provider1 y el sirviente use la identidad declarada",
-      "Que IceGrid consulte esa propiedad en el código del servidor, en tiempo de ejecución, para saber su identidad",
-      "Que el objeto solo sea visible para los clientes que definen esa propiedad",
-      "Nada funcional: es documentación para icegridgui"
+      "El de control.config: Ice.initialize solo lee de argv los prefijos reservados",
+      "provider2, porque la línea de órdenes tiene prioridad sobre el fichero",
+      "provider2, pero solo si control.config no define esa propiedad",
+      "Ninguno: Ice.initialize falla con un aviso de propiedad desconocida en la línea de órdenes"
      ],
-     "e": "Así la identidad declarada como bien conocida y la que usa adapter.add() no pueden divergir. Si divergieran, el locator resolvería el adaptador, pero el objeto daría ObjectNotExistException."
+     "e": "Ice.initialize(sys.argv) procesa --Ice.*, --IceGrid.*, etc. Las opciones --Spotifice.* se ignoran salvo que el programa llame a parseCommandLineOptions. Por eso los scripts generan un control.config con los proxies elegidos."
     },
     {
      "id": "problemas-icegrid-11",
-     "q": "Un render con activation=\"on-demand\" acaba de desplegarse y nadie lo ha usado. ¿Qué muestra server state y qué lo arranca?",
+     "q": "Un segundo nodo en la misma máquina que node1 (escenario 2). ¿Qué necesita distinto en su configuración?",
      "o": [
-      "inactive; lo arranca el nodo cuando un cliente resuelve su adaptador",
-      "active; on-demand solo afecta a si se reinicia cuando falla",
-      "inactive; solo lo arranca un administrador con server start, igual que a los servidores manual",
-      "activating; queda esperando a que lo active la primera invocación remota"
+      "Nombre, directorio de datos y endpoints propios; mismo Ice.Default.Locator",
+      "Solo otro IceGrid.Node.Name; el resto puede ser igual",
+      "Su propio registry colocado, con otro IceGrid.InstanceName",
+      "Otro puerto en Ice.Default.Locator, porque cada nodo publica su propio locator a sus servidores"
      ],
-     "e": "En nuestro escenario 1, render1 estaba inactive hasta que el control lo resolvió, y entonces pasó a active (pid nuevo). Un servidor manual, en cambio, no lo arranca el locator."
+     "e": "Dos nodos no pueden compartir nombre ni IceGrid.Node.Data, y con endpoints fijos chocarían. Ambos se registran en el mismo registry."
     },
     {
      "id": "problemas-icegrid-12",
-     "q": "Un cliente intenta usar un servidor con activation=\"manual\" que está parado. ¿Qué observamos?",
+     "q": "En la plantilla del provider, el adaptador tiene id=\"${server}.Adapter\" y el objeto identity=\"${name}\". ¿Qué pasa si se instancian dos providers con name=\"provider1\"?",
      "o": [
-      "NoEndpointException: el locator no lo arranca; funciona tras server start",
-      "El locator lo arranca igual que uno on-demand, pero tarda más",
-      "El cliente queda bloqueado en la resolución hasta que un administrador lo arranca con server start",
-      "ObjectNotExistException, porque los servidores manual no registran sus objetos"
+      "El despliegue se rechaza: ids de servidor, adaptador y objeto duplicados",
+      "Se crean los dos y el locator alterna entre ellos",
+      "Se despliega el primero y el segundo queda inactive",
+      "Se crean los dos, y el registry añade un sufijo automático al id del segundo para distinguirlos"
      ],
-     "e": "Escenario 7: con manual1 parado, el control falló con NoEndpointException (proxy manual1). Tras server start manual1 pasó a active y el control funcionó."
+     "e": "${server} toma el id del servidor, que es ${name}. Los ids y los objetos bien conocidos deben ser únicos en la aplicación; por eso la plantilla se parametriza."
     },
     {
      "id": "problemas-icegrid-13",
-     "q": "Se hace kill -9 a un servidor con activation=\"always\". ¿Qué pasa?",
+     "q": "Escenario 3: 2 providers (media-a y media-b) y 3 renders. El control usa provider1 con render3. ¿Qué estado tiene render2, que no se usa en toda la prueba?",
      "o": [
-      "El nodo lo vuelve a arrancar, con otro pid y normalmente otro puerto",
-      "Queda inactive hasta la siguiente petición de un cliente",
-      "Queda disabled: el nodo considera un fallo terminar con una señal y no lo reactiva hasta server enable",
-      "El registry elimina el servidor de la aplicación"
+      "inactive: es on-demand y nadie lo ha resuelto",
+      "active, porque los servidores de una plantilla arrancan juntos",
+      "disabled, porque el nodo detecta que no tiene cliente",
+      "active, pero sin adaptador registrado"
      ],
-     "e": "always significa que el nodo mantiene el servidor siempre en marcha: arranca al desplegar o al iniciar el nodo, y se reactiva al morir. Lo vimos en los escenarios 4 y 7 y en el experimento 3 del ejercicio 7."
+     "e": "En la prueba, render2 siguió inactive. Cada instancia se activa por separado cuando alguien resuelve su adaptador."
     },
     {
      "id": "problemas-icegrid-14",
-     "q": "Se reinicia el proceso de node1, que aloja el registry (colocado). ¿Qué se conserva?",
+     "q": "Escenario 4: providerA y providerB son dos sirvientes del mismo proceso multi1, en el mismo adaptador. ¿Qué pasó al hacer kill -9 a multi1?",
      "o": [
-      "La aplicación (está en la base LMDB); solo rearrancan los always",
-      "Nada: hay que volver a hacer application add porque el registry vive en memoria",
-      "La aplicación y el estado en memoria de los servidores, como las sesiones y los flujos abiertos",
-      "Solo los servidores on-demand, porque los always deben arrancarse a mano"
+      "Cayeron los dos y el nodo reinició el proceso en un puerto nuevo",
+      "Cayó providerA; providerB siguió atendiendo en el mismo adaptador",
+      "Cayeron los dos y no volvieron hasta server start multi1",
+      "No cayó ninguno: el nodo migró los sirvientes a otro proceso"
      ],
-     "e": "En el escenario 7b, application list seguía mostrando Spotifice tras reiniciar. always1 volvió a active; ondemand1 y manual1 quedaron inactive. El estado en memoria de los servidores se pierde siempre."
+     "e": "Un proceso que muere se lleva todos sus objetos. Un servidor por objeto aísla fallos, pero consume más procesos y conexiones."
     },
     {
      "id": "problemas-icegrid-15",
-     "q": "Tras application update, ¿qué servidores reinicia IceGrid?",
+     "q": "Escenario 4 (variación): el código del provider crea N sirvientes leyendo sus identidades de propiedades. ¿Qué cambia en el descriptor respecto a tener N servidores?",
      "o": [
-      "Solo aquellos cuyo descriptor ha cambiado; el resto sigue con el mismo proceso",
-      "Todos los de la aplicación, para garantizar una configuración coherente",
-      "Ninguno: los cambios se aplican en la siguiente activación de cada servidor",
-      "Solo los always; los on-demand cargan el descriptor nuevo cuando se activan"
+      "Un servidor con N objetos declarados, en uno o varios adaptadores",
+      "Nada: el descriptor sigue teniendo N servidores",
+      "Hay que declarar un grupo de réplica con los N objetos",
+      "Un servidor por objeto, pero con el mismo id de adaptador en todos ellos"
      ],
-     "e": "En el escenario 7c cambiamos el contenido: always1 se reinició (pid nuevo) y render1, sin cambios, no. Copiar un .py nuevo no cambia ningún descriptor, así que no reinicia nada."
+     "e": "En la prueba, multi1 tenía un adaptador (multi1.Adapter) con providerA y providerB, y multi2 tenía un adaptador por objeto (providerC, providerD)."
     },
     {
      "id": "problemas-icegrid-16",
-     "q": "Escenario 5: con ansible se redistribuye un media_provider.py modificado a los nodos. ¿Qué servidores ejecutan el código nuevo?",
+     "q": "Escenario 6 (varias máquinas): los endpoints del provider aparecen como «tcp -h 127.0.0.1 -p 41815» y otro portátil no puede conectar. ¿Cuál es la solución habitual?",
      "o": [
-      "Ninguno de los que ya corrían: solo los procesos que arranquen después",
-      "Todos: el nodo detecta el cambio de fichero y reinicia los servidores afectados",
-      "Solo los on-demand, porque el nodo los para tras la redistribución",
-      "Todos los que estén en el grupo de réplica, que se reinician de forma escalonada"
+      "Endpoints «tcp -h <ip real>» (variable por nodo) o Ice.Default.Host",
+      "Abrir el puerto 41815 en el cortafuegos del portátil cliente",
+      "Usar proxies directos en lugar de indirectos",
+      "Cambiar a activation=\"always\" para que el puerto no cambie entre reinicios"
      ],
-     "e": "Ansible solo copia ficheros y Python ya cargó el módulo. Para aplicarlo hay que parar el servidor (server stop; si es always, el nodo lo rearranca con el código nuevo)."
+     "e": "El adaptador publica la dirección en la que escucha. Si es la de loopback o una interfaz de Docker, otras máquinas no la alcanzan. El descriptor multimáquina usa una variable de nodo ip y endpoints=\"tcp -h ${ip}\"."
     },
     {
      "id": "problemas-icegrid-17",
-     "q": "Escenario 4: un proceso multi1 crea providerA y providerB en el mismo adaptador. Se mata el proceso. ¿Qué observamos?",
+     "q": "control.config tiene Ice.Default.Locator = Spotifice/Locator:tcp -h 127.0.0.1 -p 4061. ¿Qué indica «Spotifice» en esa línea?",
      "o": [
-      "Caen los dos a la vez; el nodo lo rearranca (always) y vuelven en otro puerto",
-      "Solo cae el objeto que estaba atendiendo una petición en ese momento; el otro sigue activo",
-      "Caen los dos y quedan inactive hasta application update",
-      "Cae el adaptador, pero los objetos siguen accesibles mediante el registry"
+      "El IceGrid.InstanceName del registry",
+      "El nombre de la aplicación del descriptor",
+      "El nombre del nodo que aloja el registry",
+      "El módulo Slice de la aplicación"
      ],
-     "e": "La unidad de activación y fallo es el proceso (servidor). Con un proceso por objeto (escenario 3) cada uno cae por separado, a cambio de más recursos."
+     "e": "La identidad del locator es <InstanceName>/Locator. Si el registry usara otro InstanceName, el cliente no encontraría el objeto locator."
     },
     {
      "id": "problemas-icegrid-18",
-     "q": "En el escenario 4, ¿qué cambia en el descriptor al poner los dos providers del proceso en adaptadores distintos?",
+     "q": "Un proxy indirecto «provider1@provider1.Adapter» frente al bien conocido «provider1». ¿Qué los diferencia?",
      "o": [
-      "Dos <adapter> en el mismo <server>, cada uno con su id y su puerto",
-      "Hay dos <server> con el mismo exe, uno por adaptador",
-      "Nada: IceGrid crea un adaptador por objeto bien conocido automáticamente",
-      "Hay un único <adapter> con dos atributos endpoints"
+      "El indirecto nombra el adaptador; el bien conocido, solo la identidad",
+      "El bien conocido incluye endpoints; el indirecto no",
+      "El indirecto no necesita locator; el bien conocido sí",
+      "Son equivalentes: IceGrid convierte el indirecto en bien conocido al desplegar la aplicación"
      ],
-     "e": "multi2 declara multi2.providerC.Adapter y multi2.providerD.Adapter, con puertos distintos. El código debe crear un adaptador por nombre (Spotifice.MediaProviderAdapter.<id>)."
+     "e": "Los dos necesitan locator. El bien conocido requiere que el objeto esté declarado (<object identity=...>) para que el registry sepa en qué adaptador está."
     },
     {
      "id": "problemas-icegrid-19",
-     "q": "Escenario 6: ¿por qué es un error poner endpoints=\"tcp -h 127.0.0.1\" en un adaptador de una máquina distinta a la del cliente?",
+     "q": "Ejercicio 3 desplegado con IceGrid: el adaptador del provider tiene AdapterId. ¿Qué proxy de sesión devuelve authenticate() y qué pasa si el provider se reinicia?",
      "o": [
-      "Solo escucha y anuncia loopback: el cliente remoto intentaría conectar consigo mismo",
-      "Porque IceGrid no admite direcciones IP en los endpoints, solo nombres de máquina",
-      "Porque 127.0.0.1 hace que el nodo no pueda registrar el adaptador en el registry",
-      "No es un error: el registry sustituye 127.0.0.1 por la IP real del nodo antes de dárselo al cliente"
+      "uuid@adapterId; tras el reinicio da ObjectNotExistException",
+      "Un proxy directo, que deja de funcionar al cambiar el puerto",
+      "uuid@adapterId, que sigue funcionando porque el registry guarda la sesión",
+      "Un proxy bien conocido registrado automáticamente en el registry"
      ],
-     "e": "El registry entrega lo que el adaptador publica. En nuestra versión multimáquina, cada nodo define una variable ip y la plantilla usa tcp -h ${ip}."
+     "e": "Con AdapterId, addWithUUID crea un proxy indirecto que se resuelve aunque cambie el puerto. La sesión vive en la memoria del proceso: al reiniciarlo, el adaptador existe, pero el sirviente no."
     },
     {
      "id": "problemas-icegrid-20",
-     "q": "Escenario 6: un adaptador con endpoints=\"tcp\" (sin -h) en una máquina con Docker instalado. ¿Qué problema puede aparecer?",
+     "q": "Ejercicio 4 con IceGrid: el provider es on-demand y el nodo lo detiene tras un rato sin uso. ¿Qué observa un render vinculado y parado?",
      "o": [
-      "Anuncia todas sus interfaces, docker0 incluida: un cliente remoto puede probar una inalcanzable",
-      "No escucha en ninguna interfaz hasta que se le asigna un host explícito",
-      "Solo escucha en la interfaz de Docker, porque es la primera que encuentra",
-      "Ninguno: Ice elige siempre la interfaz por la que llegó la petición del registry y anuncia solo esa"
+      "Al renovar recibe un fallo (ObjectNotExist o de conexión) y debe reaccionar",
+      "Nada: el registry renueva las sesiones mientras el provider está parado",
+      "La sesión se restaura al reactivarse el provider, porque el registry guarda los objetos de su adaptador",
+      "El nodo despierta al render para que se reautentique"
      ],
-     "e": "Sin -h, Ice escucha en todas las interfaces y publica todas. Es uno de los problemas que el enunciado señala: endpoints que anuncian una dirección inalcanzable (127.0.0.1, interfaces de Docker…)."
+     "e": "El estado en memoria (sesiones, flujos) se pierde al detener el proceso. Si el provider se reactiva, la sesión no existe: ObjectNotExist y on_session_lost desvincula el render."
     },
     {
      "id": "problemas-icegrid-21",
-     "q": "Al ejecutar icegridadmin con el master parado y una réplica del registry activa, ¿qué ocurre?",
+     "q": "Ejercicio 5 con IceGrid y providers en varias máquinas. ¿Qué hay que comprobar del proxy que cada provider envía en track_found()?",
      "o": [
-      "Avisa de que usa el esclavo: se puede consultar, pero no modificar la aplicación",
-      "Falla: la administración solo funciona contra el master",
-      "Promociona la réplica a master automáticamente y permite hacer application update desde ese momento",
-      "Funciona con normalidad, porque las réplicas aceptan cambios y se los envían al master"
+      "Que sea utilizable desde otras máquinas (no 127.0.0.1)",
+      "Que sea oneway, porque IceStorm no admite respuestas",
+      "Que tenga la identidad del topic de búsqueda",
+      "Que sea un proxy directo, porque los indirectos no viajan por IceStorm"
      ],
-     "e": "En el escenario 8 vimos 'could not contact master, using slave Replica1'. La réplica sigue resolviendo proxies (el cliente obtuvo las 64 pistas por el 4062), pero las actualizaciones solo las acepta el master."
+     "e": "El provider lo crea con createProxy(current.id). Bajo IceGrid es indirecto, y si es directo lleva los endpoints publicados. Si estos son de loopback, el control no puede usarlo."
     },
     {
      "id": "problemas-icegrid-22",
-     "q": "¿Por qué el Ice.Default.Locator de nuestros nodos y clientes lista dos endpoints (4061 y 4062)?",
+     "q": "deploy_es propone desplegar IceStorm como servidor de la aplicación. ¿Cómo lo localizan entonces los providers?",
      "o": [
-      "Para poder seguir resolviendo con la réplica del registry si el master no responde",
-      "Porque el locator necesita un puerto para consultas y otro para registrar servidores",
-      "Para repartir la carga de resolución entre master y réplica por turnos",
-      "Porque cada nodo necesita uno para registrarse y otro para el cliente"
+      "Como objeto bien conocido (TopicManager) a través del locator",
+      "Con un proxy directo fijo a tcp -p 5000 en cada nodo",
+      "Por multicast, porque IceStorm se anuncia en la red",
+      "Leyendo la dirección que IceStorm deja en su base de datos LMDB, compartida con los nodos"
      ],
-     "e": "El proxy del locator tiene endpoints del master y de la réplica. Si uno no responde, Ice prueba el otro. Es lo que permite la tolerancia a fallos del registry replicado."
+     "e": "La plantilla de /usr/share/ice/templates.xml declara el TopicManager como objeto bien conocido. Los providers ya no necesitan fijar su dirección."
     },
     {
      "id": "problemas-icegrid-23",
-     "q": "Ejercicio 7. Todas las réplicas registran su sirviente con identidad mediaProvider. ¿Qué pasaría si cada una usara la suya (mediaProvider1, mediaProvider2…)?",
+     "q": "El nodo detiene los servidores con SIGTERM. ¿Qué hace el provider del ejercicio 5 al recibirlo?",
      "o": [
-      "Solo funcionaría con la réplica que tiene esa identidad; las demás darían ObjectNotExistException",
-      "Funcionaría igual, porque el grupo de réplica traduce la identidad pedida a la identidad local de cada réplica",
-      "No se podría desplegar: IceGrid rechaza grupos con identidades distintas",
-      "El locator elegiría siempre la réplica cuya identidad coincida, sin error"
+      "ic.shutdown(), sale del bucle y se da de baja del topic",
+      "Termina al instante sin ejecutar nada más",
+      "Ignora la señal y el nodo lo mata con SIGKILL",
+      "Se da de baja del topic, pero el adaptador sigue activo"
      ],
-     "e": "El locator resuelve el grupo a los endpoints de un adaptador, sin mirar qué objetos contiene. Si la réplica elegida no tiene un sirviente con esa identidad, responde ObjectNotExistException."
+     "e": "shutdown_on_interrupt instala el manejador de SIGTERM. Tras el while not ic.isShutdown() viene topic.unsubscribe(proxy). Con SIGKILL no hay baja."
     },
     {
      "id": "problemas-icegrid-24",
-     "q": "Ejercicio 7, experimento 1 (round-robin, n-replicas=1). ¿Qué observamos sobre qué réplica atiende al control y cuál al render?",
+     "q": "Escenario 5: redistribuyes con ansible un .mp3 nuevo solo al nodo de provider2. ¿Qué servidores se ven afectados?",
      "o": [
-      "Réplicas distintas: cada uno resuelve el proxy replicado por su cuenta",
-      "La misma réplica: el control pasa al render los endpoints de la réplica que ya usa",
-      "La misma réplica, porque n-replicas=1 hace que todas las resoluciones den la misma",
-      "Cada invocación de cada uno llega a una réplica distinta, por el round-robin"
+      "Solo los que usan ese fichero (provider2, al recargar)",
+      "Todos los servidores de la aplicación",
+      "Todos los del nodo de provider2, también los renders, porque ansible reinicia el nodo",
+      "Ninguno hasta hacer application update"
      ],
-     "e": "El control usó MediaProvider-1 y el render MediaProvider-2. Por bind_media_provider() viaja el proxy replicado (mediaProvider), no los endpoints, así que el render lo resuelve en el registry."
+     "e": "La distribución copia ficheros: solo cambia lo que usa cada fichero. El provider carga el contenido al arrancar, así que hay que reiniciarlo para verlo."
     },
     {
      "id": "problemas-icegrid-25",
-     "q": "Ejercicio 7. Se repite server start MediaControl con el render aún reproduciendo. ¿Qué cambia?",
+     "q": "Ejercicio 7: el grupo Spotifice.MediaProviderGroup declara <object identity=\"mediaProvider\" .../>, y la plantilla da a todas las réplicas Identity = mediaProvider. Variación: cada réplica usa su propia identidad (mp1, mp2, mp3). ¿Qué ocurre?",
      "o": [
-      "El control nuevo (sin caché) recibe la siguiente réplica; el render sigue con la suya",
-      "Los dos pasan a la siguiente réplica, porque bind_media_provider() reinicia la resolución del render",
-      "Nada: el registry recuerda la réplica de cada cliente por su host",
-      "El render cambia de réplica y el control conserva la anterior"
+      "Solo funciona la réplica cuya identidad coincide; las demás dan ObjectNotExist",
+      "Todo funciona igual, porque el grupo traduce las identidades",
+      "El registry rechaza el descriptor por identidades distintas",
+      "Cada réplica se convierte en su propio objeto bien conocido dentro del grupo"
      ],
-     "e": "En la repetición, el control fue a MediaProvider-3; el render siguió en MediaProvider-2. El render es el mismo proceso, con la resolución en la caché del locator y la conexión abierta."
+     "e": "Un grupo de réplica ofrece los mismos objetos con las mismas identidades. El proxy mediaProvider@grupo llega a un adaptador que no tiene sirviente con esa identidad."
     },
     {
      "id": "problemas-icegrid-26",
-     "q": "¿Por qué la reproducción funciona en el ejercicio 7 sin cambiar el código, aunque el StreamManager tenga estado?",
+     "q": "Ejercicio 7: el adaptador de la plantilla no indica id. ¿Qué id le asigna IceGrid?",
      "o": [
-      "El render cachea la resolución y reutiliza la conexión: todo llega a la misma réplica",
-      "Porque las réplicas comparten en memoria los flujos abiertos a través del registry",
-      "Porque el grupo de réplica redirige get_chunk() a la réplica que abrió el flujo, según la identidad del render",
-      "Porque n-replicas=1 garantiza que todas las invocaciones van a la primera réplica"
+      "MediaProvider-1.Spotifice.MediaProviderAdapter (servidor.adaptador)",
+      "Spotifice.MediaProviderGroup, el del grupo",
+      "Ninguno: sin id el adaptador no se registra",
+      "Un UUID generado al desplegar, distinto en cada réplica y en cada despliegue"
      ],
-     "e": "El enunciado lo llama una propiedad del runtime, no del diseño. Las réplicas no comparten estado; si cada invocación se resolviera de nuevo, get_chunk() podría llegar a otra réplica sin ese flujo."
+     "e": "Por defecto IceGrid usa ${server}.${nombre del adaptador}. Así lo mostró adapter endpoints Spotifice.MediaProviderGroup en la prueba."
     },
     {
      "id": "problemas-icegrid-27",
-     "q": "Experimento 3: SIGKILL a la réplica que sirve al render mientras suena (activation=always). ¿Qué vimos en la salida del render?",
+     "q": "Ejercicio 7, experimento 1 (round-robin, n-replicas=1): ¿qué réplicas atendieron al control y al render en la prueba?",
      "o": [
-      "StreamError «No open stream for render»: la réplica reactivada no tiene el flujo",
-      "ConnectionRefusedException repetida, y el render queda bloqueado hasta que se reinicia su servidor",
-      "Nada: Ice reintentó get_chunk() en otra réplica y la pista siguió sonando",
-      "ObjectNotExistException, porque la réplica nueva no registra el objeto mediaProvider"
+      "Réplicas distintas: control MP-1 y render MP-2",
+      "La misma réplica, porque el render usa el proxy del control",
+      "Las tres por turnos, una invocación en cada una",
+      "Solo MP-3, la del mismo nodo que el control"
      ],
-     "e": "El nodo rearrancó la réplica enseguida (always) y la conexión nueva llegó a ese proceso, que no tiene el estado del flujo. El player abortó la pista ('Stream aborted')."
+     "e": "El control resuelve el proxy replicado y lo pasa al render. Lo que viaja es mediaProvider@grupo, no los endpoints, así que el render lo resuelve por su cuenta y round-robin le da otra réplica."
     },
     {
      "id": "problemas-icegrid-28",
-     "q": "Tras el experimento 3, ¿funciona una nueva ejecución del control (bind + load_track + play)?",
+     "q": "Ejercicio 7, experimento 1: se vuelve a lanzar el control sin tocar nada más. ¿Qué cambió en la prueba?",
      "o": [
-      "Sí: open_stream() crea un flujo nuevo en la réplica a la que llega",
-      "No: el render queda inservible hasta que se reinicia su servidor",
-      "No: la réplica reactivada rechaza al render porque su identidad ya tenía un flujo",
-      "Solo si se hace application update para refrescar el grupo de réplica"
+      "El control fue a MP-3; el render siguió en MP-2",
+      "Los dos pasaron a MP-3",
+      "Nada: el control volvió a MP-1 por la caché del registry",
+      "El render pasó a MP-1 y el control a MP-2"
      ],
-     "e": "En la prueba, la siguiente ejecución del control funcionó y el render pasó a otra réplica (MediaProvider-1). El fallo afecta al estado perdido, no a las operaciones nuevas."
+     "e": "El control es un proceso nuevo, sin caché, y round-robin avanza. El render es el mismo proceso: tiene la resolución en la caché del locator y la conexión abierta."
     },
     {
      "id": "problemas-icegrid-29",
-     "q": "Experimento 4: en vez de matar una réplica, se detiene el nodo completo que la aloja. ¿Qué diferencia hay?",
+     "q": "¿Por qué el streaming funciona en el ejercicio 7 sin cambiar el código, si open_stream y get_chunk deben llegar a la misma réplica?",
      "o": [
-      "Nadie reactiva la réplica: el locator deja de darla y los clientes resuelven otra",
-      "Ninguna: el registry arranca la réplica en otro nodo de la aplicación automáticamente, con su mismo estado",
-      "El render no nota nada, porque el nodo migra el flujo antes de parar",
-      "La réplica sigue ejecutándose, porque los servidores no dependen de su nodo"
+      "Por la caché del locator y la conexión reutilizada del render",
+      "Porque las réplicas comparten active_streams a través del registry",
+      "Porque get_chunk es idempotent y Ice lo redirige a la réplica correcta",
+      "Porque round-robin siempre repite la réplica para el mismo cliente"
      ],
-     "e": "Con el servidor muerto y su nodo vivo, always lo reactiva en el mismo nodo. Si cae el nodo, nadie lo reactiva: IceGrid no migra servidores entre nodos."
+     "e": "Es una propiedad del runtime, no del diseño: el flujo vive en la memoria de una réplica, y el render sigue usándola mientras la conexión siga viva."
     },
     {
      "id": "problemas-icegrid-30",
-     "q": "Experimento 5: una réplica del ejercicio 7 tiene menos ficheros .mp3 que las otras. ¿Qué falla y dónde?",
+     "q": "Ejercicio 7, experimento 3: SIGKILL a la réplica que sirve el flujo al render. ¿Qué se observó?",
      "o": [
-      "load_track() con TrackError: el render pide a su réplica un id sacado de otra",
-      "get_all_tracks() en el control, que lanza TrackError al detectar contenidos distintos",
-      "El despliegue: IceGrid comprueba que las réplicas de un grupo tienen el mismo contenido",
-      "Nada: los ids de pista dependen del nombre del fichero y siguen coincidiendo"
+      "El nodo la reactivó; el render registró StreamError y la pista se cortó",
+      "El render pasó a otra réplica, que reabrió el flujo, y la pista siguió sonando sin cortes",
+      "La réplica quedó inactive hasta un server start",
+      "El render quedó bloqueado esperando la reconexión"
      ],
-     "e": "Los ids (SHA-1 del audio) coinciden para los mismos ficheros, pero la réplica a la que va el render no tiene esa pista: su get_track_info() falla con TrackError, que vuelve al control por load_track()."
+     "e": "La réplica es always: server state dio otro pid. La nueva conexión llega a una réplica sin ese flujo: get_chunk da StreamError(\"No open stream for render\"), read_chunk devuelve None y el player aborta."
     },
     {
      "id": "problemas-icegrid-31",
-     "q": "Experimento 6: LocatorCacheTimeout=0 y ConnectionCached=0 en el proxy del control. ¿Qué observamos?",
+     "q": "Ejercicio 7, experimento 3: con el render del proyecto base, ¿dónde se captura el StreamError de get_chunk?",
      "o": [
-      "Cada invocación del control llegó a una réplica distinta; el render no cambió",
-      "El control dejó de funcionar, porque sin caché el locator rechaza las peticiones",
-      "Todas las invocaciones, también las del render, pasaron a repartirse entre réplicas",
-      "Nada cambió: n-replicas=1 hace que se resuelva siempre la misma réplica"
+      "En el lector de bloques del render, como Ice.Exception (log CRITICAL)",
+      "En play(), que lo devuelve al control",
+      "En el GstPlayer, que reintenta el bloque",
+      "No se captura: el hilo del player termina con una traza y el render deja de responder"
      ],
-     "e": "Sin caché del locator, cada invocación resuelve de nuevo y el round-robin avanza; sin conexión en caché, no se reutiliza la anterior. Las propiedades son del proxy del control, no del render."
+     "e": "El chunk_reader del proyecto base captura IOError y Ice.Exception; StreamError es una excepción de usuario de Ice y cae en la segunda rama (logger.critical). Devuelve None y el player termina con ABORTED."
     },
     {
      "id": "problemas-icegrid-32",
-     "q": "Si el render se comportara como el control del experimento 6 (sin caché del locator ni de la conexión), ¿qué pasaría?",
+     "q": "Ejercicio 7, experimento 5: una réplica usa otro directorio Content sin algunos .mp3. ¿Qué falla, cuándo y dónde?",
      "o": [
-      "get_chunk() llegaría a réplicas sin ese flujo: StreamError y la reproducción se rompe",
-      "Funcionaría mejor, porque la carga del streaming se repartiría de forma equilibrada entre las tres réplicas",
-      "Funcionaría igual, porque open_stream() es idempotent y se repetiría en cada réplica",
-      "El registry lo detectaría y forzaría la réplica del flujo para ese cliente"
+      "load_track del render, con TrackError, si su réplica no tiene la pista",
+      "get_all_tracks del control, con IOError al leer el catálogo",
+      "El despliegue, porque las réplicas deben tener el mismo contenido",
+      "El play() del render, con StreamError al abrir el flujo de la pista que falta en su réplica"
      ],
-     "e": "StreamManager es un servidor con estado: el flujo existe solo en la memoria de la réplica que atendió open_stream(). Para que cualquier réplica atienda cualquier invocación habría que compartir o eliminar ese estado."
+     "e": "Los ids son deterministas (identify() del .mp3). El control obtiene la lista de una réplica y el render pide get_track_info a la suya: si no la tiene, TrackError, que el control recibe de load_track."
     },
     {
      "id": "problemas-icegrid-33",
-     "q": "Experimento 7: ¿tiene sentido replicar el MediaRender en un grupo de réplica?",
+     "q": "Ejercicio 7, experimento 6: Spotifice.MediaProvider.Proxy.LocatorCacheTimeout=0 y ...ConnectionCached=0 en el control. ¿Qué se observó?",
      "o": [
-      "No: tiene estado y su audio suena en su máquina; el control no sabría qué render controla",
-      "Sí: es la mejor forma de que la música no se corte si un render cae",
-      "Sí, siempre que las réplicas compartan la misma identidad y el mismo contenido multimedia en todos los nodos",
-      "Solo con política adaptive, que elige el render con menos carga"
+      "Cada invocación del control fue a una réplica distinta; el render no cambió",
+      "Las invocaciones del control y las del render pasaron a repartirse entre las tres réplicas",
+      "El control falló con StreamError en get_all_tracks",
+      "Nada: round-robin ya daba una réplica distinta por invocación"
      ],
-     "e": "Los renders no son intercambiables: cada uno es un altavoz concreto con su estado. Un proxy replicado de render haría que load_track() y play() pudieran acabar en dispositivos distintos."
+     "e": "Son propiedades locales del proxy del control y no viajan en bind_media_provider. Si el render se comportara así, get_chunk podría llegar a una réplica sin flujo y daría StreamError."
     },
     {
      "id": "problemas-icegrid-34",
-     "q": "Escenario 8, grupo ordered con prioridades 1, 2 y 3 y n-replicas=2. Con 8 clientes nuevos, ¿qué observamos?",
+     "q": "Escenario 8: grupo con load-balancing type=\"ordered\" y n-replicas=\"2\", y prioridades 1, 2 y 3. Los clientes usan EndpointSelection por defecto. ¿Qué réplicas atendieron en la prueba?",
      "o": [
-      "Al azar entre la 1 y la 2, nunca la 3: el cliente elige con EndpointSelection=Random",
-      "Los 8 fueron a la réplica 1, porque ordered elige siempre la de menor prioridad",
-      "Se repartieron entre las tres réplicas por turnos",
-      "Los 8 fueron a la réplica 3, porque ordered elige primero la réplica con el valor de priority más alto"
+      "Las réplicas 1 y 2, al azar; nunca la 3",
+      "Siempre la 1, porque ordered elige la de mayor prioridad",
+      "Las tres, por turnos",
+      "La 3, porque el número de prioridad más alto gana"
      ],
-     "e": "ordered hace que el locator devuelva las réplicas 1 y 2 en ese orden, pero el runtime de Ice elige entre los endpoints recibidos según Ice.Default.EndpointSelection, que es Random por defecto. Con Ordered, los 8 fueron a la réplica 1."
+     "e": "El locator devuelve los endpoints de las 2 primeras por prioridad. El cliente elige entre ellos según Ice.Default.EndpointSelection, que es Random por defecto. Con Ordered siempre iría a la 1."
     },
     {
      "id": "problemas-icegrid-35",
-     "q": "En el escenario 8 se para MediaProvider-1. ¿Qué devuelve ahora el locator para el grupo (ordered, n-replicas=2)?",
+     "q": "Escenario 8: para comprobar el reparto se detiene MediaProvider-1 (activation always). ¿Por qué se hace antes «server disable MediaProvider-1»?",
      "o": [
-      "Las réplicas 2 y 3, por orden de prioridad entre las activas",
-      "Solo la réplica 2, porque n-replicas cuenta también las réplicas paradas",
-      "Las réplicas 2 y 3, pero antes arranca MediaProvider-1 porque es la primera",
-      "Un error NoEndpointException hasta que la réplica 1 vuelva"
+      "Para que el nodo no lo vuelva a arrancar (always) ni el locator lo active",
+      "Porque server stop no funciona con servidores de un grupo de réplica",
+      "Para quitarlo del descriptor sin hacer application update",
+      "Para que su adaptador conserve los endpoints en el registry"
      ],
-     "e": "Con la réplica 1 inactive, el locator elige entre las activas. Con EndpointSelection=Ordered, los clientes fueron todos a la réplica 2."
+     "e": "Un servidor deshabilitado no se activa. Tras pararlo, adapter endpoints del grupo dio las réplicas 2 y 3."
     },
     {
      "id": "problemas-icegrid-36",
-     "q": "¿Qué efecto tiene n-replicas=\"3\" frente a n-replicas=\"1\" en un grupo round-robin?",
+     "q": "Escenario 8: se mata el registry master (node1) y queda Replica1. ¿Qué se observó?",
      "o": [
-      "Los endpoints de las tres; el cliente puede cambiar sin preguntar, pero elige él cuál usar",
-      "Cada invocación se envía a las tres réplicas a la vez y el cliente se queda con la primera respuesta que llega",
-      "El round-robin avanza de tres en tres réplicas en cada resolución",
-      "Obliga a que haya al menos tres réplicas activas para poder resolver el grupo"
+      "icegridadmin usó la réplica y los clientes siguieron resolviendo proxies",
+      "Ningún cliente pudo resolver proxies hasta reiniciar el master",
+      "Replica1 se promocionó a master automáticamente y aceptó un application update",
+      "Los servidores de node2 y node3 se detuvieron"
      ],
-     "e": "n-replicas fija cuántas réplicas incluye la respuesta del locator. Con varias, el cliente tiene alternativas si una falla, pero la elección de endpoint depende de EndpointSelection, como vimos en el escenario 8."
+     "e": "icegridadmin avisó \"could not contact master, using slave Replica1\" y un cliente resolvió a través del puerto de la réplica (4062). Las réplicas resuelven, pero no aceptan cambios en las aplicaciones."
     },
     {
      "id": "problemas-icegrid-37",
-     "q": "En el ejercicio 7, ¿dónde se declara el objeto bien conocido mediaProvider, y por qué?",
+     "q": "Para que un cliente siga funcionando con el registry replicado aunque caiga el master, ¿qué debe tener Ice.Default.Locator?",
      "o": [
-      "En el grupo de réplica: así se resuelve con la política de balanceo",
-      "En el adaptador de cada réplica: así cada réplica publica su propio objeto bien conocido",
-      "En el nodo node1, que es el que aloja el registry",
-      "En la configuración del control, con Spotifice.MediaProvider.Proxy"
+      "Los endpoints del master y de las réplicas",
+      "Solo el endpoint del master",
+      "La identidad Spotifice/Locator-Replica1",
+      "El nombre del grupo de réplica del registry"
      ],
-     "e": "Declarado en el grupo, 'mediaProvider' equivale a mediaProvider@Spotifice.MediaProviderGroup. Declararlo en cada adaptador con la misma identidad no es válido: un objeto bien conocido es único."
+     "e": "El proxy del locator puede tener varios endpoints. Si solo nombra el master, al caer este el cliente no tiene a quién preguntar."
     },
     {
      "id": "problemas-icegrid-38",
-     "q": "¿Por qué ni el MediaRender ni el MediaControl del ejercicio 7 configuran Ice.Default.Locator?",
+     "q": "Ejercicio 7, experimento 7: ¿tendría sentido replicar el MediaRender?",
      "o": [
-      "Porque son servidores de la aplicación: el nodo les pasa esa propiedad automáticamente",
-      "Porque el proxy mediaProvider incluye ya la dirección del registry",
-      "Porque usan proxies directos a las réplicas, escritos en el descriptor",
-      "Porque Ice busca el registry por multicast en la red local si falta la propiedad"
+      "No: cada render es un dispositivo concreto con su propio estado",
+      "Sí, para balancear la carga de reproducción",
+      "Sí, con ordered, para tener un render de respaldo",
+      "Sí, siempre que todas las réplicas tengan la misma identidad configurada"
      ],
-     "e": "Los servidores que arranca un nodo reciben Ice.Default.Locator. Un control lanzado desde la shell, fuera de IceGrid, sí tiene que configurarlo, como nuestro control.config."
+     "e": "El audio suena donde corre el render, y su estado (pista, histórico) es suyo. Con un proxy replicado, el control no sabría qué altavoz recibe play()."
     },
     {
      "id": "problemas-icegrid-39",
-     "q": "Despliegue de los ejercicios 3 y 4. Las sesiones (SecureStreamManager) que crea el provider con addWithUUID no están en el descriptor. ¿Qué proxy recibe el cliente?",
+     "q": "Con n-replicas=\"3\" en un grupo round-robin, ¿qué cambia para el cliente?",
      "o": [
-      "El del adaptador (indirecto si tiene id); tras reiniciar el provider da ObjectNotExistException",
-      "Uno directo siempre, porque los objetos dinámicos no pueden registrarse en IceGrid",
-      "Un objeto bien conocido que IceGrid registra automáticamente con el UUID en cuanto el provider lo añade",
-      "Uno replicado, porque todos los objetos de un servidor IceGrid comparten su grupo"
+      "Recibe los endpoints de las tres réplicas y elige con su EndpointSelection",
+      "Cada invocación se envía a las tres réplicas a la vez y se usa la primera respuesta",
+      "Nada: round-robin siempre devuelve una sola réplica",
+      "El locator devuelve tres proxies distintos"
      ],
-     "e": "Con AdapterId, adapter.add() devuelve proxies indirectos, que se resuelven a los endpoints actuales. Pero tras un reinicio la sesión ya no existe en memoria: el proxy se resuelve y la invocación da ObjectNotExistException."
+     "e": "n-replicas fija cuántas réplicas incluye la respuesta del locator. El cliente abre la conexión con uno de esos endpoints y la mantiene."
     },
     {
      "id": "problemas-icegrid-40",
-     "q": "Un provider on-demand del ejercicio 4 guarda sesiones en memoria. El nodo lo para y lo vuelve a arrancar. ¿Qué debe hacer el render?",
+     "q": "En el ejercicio 7, MediaControl y MediaRender no configuran Ice.Default.Locator. ¿Cómo resuelven los proxies?",
      "o": [
-      "Detectar que su sesión ya no existe y volver a autenticarse",
-      "Nada: el nodo guarda las sesiones en su directorio de datos y las restaura",
-      "Seguir renovando: renew() recrea la sesión en el provider nuevo",
-      "Reiniciarse también, porque IceGrid reinicia todo el grupo"
+      "El nodo les da Ice.Default.Locator automáticamente",
+      "Leen el locator del fichero control.config",
+      "Usan proxies directos generados al desplegar",
+      "Preguntan por multicast al registry"
      ],
-     "e": "El estado en memoria se pierde con el proceso. El enunciado de despliegue pide pensar cómo interacciona la activación con la caducidad y qué hace el render cuando su provider desaparece."
+     "e": "Los servidores que arranca un nodo reciben Ice.Default.Locator en su configuración generada. En el ejercicio 7 el control es también un servidor de la aplicación."
+    },
+    {
+     "id": "problemas-icegrid-41",
+     "q": "Un despliegue falla y no sabes qué réplica atiende cada invocación. ¿Qué trazas propone el enunciado del ejercicio 7?",
+     "o": [
+      "IceGrid.Registry.Trace.Locator, Ice.Trace.Locator e Ice.Trace.Network",
+      "IceGrid.Node.Trace.Replica e Ice.Trace.Slicing",
+      "Ice.Trace.Protocol en el registry y ninguna en los clientes, para no ralentizarlos",
+      "IceStorm.Trace.Topic e IceStorm.Trace.Subscriber"
+     ],
+     "e": "Las trazas del locator muestran cuándo se resuelve un proxy y con qué réplica; las de red, cuándo se abre cada conexión. Además, la salida de cada servidor va al directorio de IceGrid.Node.Output."
     }
    ]
   }

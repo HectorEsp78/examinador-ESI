@@ -286,13 +286,20 @@ python3 tools/build_lab_tests.py
 En los ficheros fuente de `tools/lab_tests/`, la primera opción de cada pregunta es la
 correcta. La app nunca la muestra en esa posición fija.
 
+Como el profesorado ha avisado de que en las pruebas se pregunta por detalles concretos
+de la implementación y por variaciones de los ejercicios, las preguntas del laboratorio
+salen del código de las soluciones (orden de las comprobaciones, mensajes de cada
+excepción, cerrojos, hilos, propiedades y sus valores por defecto) y plantean cambios
+del tipo «¿qué pasa si…?». Los enunciados pueden incluir fragmentos de código en varias
+líneas.
+
 Las preguntas de Problemas y Casos se basan en un despliegue real con IceGrid
 3.7.10: los 8 escenarios del enunciado y el ejercicio 7, montados y medidos en
 `recursos/icegrid/`, una carpeta local que no se publica (descriptores, configuración,
 `Makefile`, `pruebas/probar.sh` y las transcripciones de cada prueba).
 
 Las preguntas y explicaciones están **redactadas con IA a partir de los enunciados, los
-apuntes del laboratorio y esas pruebas**, y **no están revisadas por el profesorado**.
+apuntes y las soluciones del laboratorio y esas pruebas**, y **no están revisadas por el profesorado**.
 
 ## Temario de Sistemas Distribuidos
 
