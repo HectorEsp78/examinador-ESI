@@ -122,6 +122,147 @@ function formatNote(note) {
 }
 
 /* --------------------------------------------------------------------------
+   Burbuja flotante con la nota del intento en curso
+   -------------------------------------------------------------------------- */
+
+const RING_LENGTH = 2 * Math.PI * 42; // radio del anillo en el viewBox de 100
+
+// Nota de lo respondido hasta ahora: las preguntas pendientes todavía no cuentan.
+function runningGrade(test, session) {
+  const result = grade(test, session);
+  const answered = result.correct + result.wrong;
+  const running = answered ? (result.score / answered) * 10 : null;
+  return { ...result, answered, running };
+}
+
+function noteTier(note) {
+  if (note === null) return { cls: "empty", label: "Sin empezar" };
+  if (note >= 9) return { cls: "top", label: "Excelente" };
+  if (note >= 7) return { cls: "good", label: "Notable" };
+  if (note >= 5) return { cls: "pass", label: "Aprobado" };
+  return { cls: "fail", label: "Suspenso" };
+}
+
+function bubbleNote(note) {
+  return note.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+function noteBubble() {
+  return `
+    <aside class="note-bubble" id="note-bubble" aria-label="Nota hasta el momento">
+      <div class="note-panel" id="note-panel" hidden>
+        <div class="note-panel-head">
+          <strong data-note="label"></strong>
+          <span data-note="answered"></span>
+        </div>
+        <dl class="note-stats">
+          <div class="ok"><dt>Aciertos</dt><dd data-note="correct"></dd></div>
+          <div class="bad"><dt>Fallos</dt><dd data-note="wrong"></dd></div>
+          <div class="warn"><dt>Penaliz.</dt><dd data-note="penalty"></dd></div>
+        </dl>
+        <p class="note-next">
+          <span class="note-pips" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span data-note="next"></span>
+        </p>
+        <p class="note-final">Si terminas ahora <strong data-note="final"></strong></p>
+      </div>
+      <button class="note-orb" type="button" id="note-orb" aria-expanded="false"
+        aria-controls="note-panel">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="note-track" cx="50" cy="50" r="42"></circle>
+          <circle class="note-ring" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"
+            stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${RING_LENGTH}"></circle>
+        </svg>
+        <span class="note-value" id="note-value">–</span>
+        <span class="note-caption">Tu nota</span>
+      </button>
+    </aside>`;
+}
+
+function setupNoteBubble() {
+  const orb = $("#note-orb");
+  orb.addEventListener("click", () => {
+    const panel = $("#note-panel");
+    panel.hidden = !panel.hidden;
+    orb.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  updateNoteBubble();
+}
+
+// «answer» es true (acierto) o false (fallo) al responder; sin él, solo se pinta el estado.
+function updateNoteBubble(answer) {
+  const bubble = $("#note-bubble");
+  if (!bubble) return;
+  const result = runningGrade(current.test, current.session);
+  const tier = noteTier(result.running);
+  bubble.dataset.tier = tier.cls;
+  const ring = $(".note-ring", bubble);
+  ring.style.strokeDashoffset = RING_LENGTH * (1 - (result.running ?? 0) / 10);
+  ring.style.opacity = result.running ? 1 : 0; // con un 0 quedaría un punto suelto
+
+  const set = (name, text) => {
+    $(`[data-note="${name}"]`, bubble).textContent = text;
+  };
+  const pending = result.wrong % 3; // fallos acumulados hacia el siguiente −1
+  set("label", tier.label);
+  set("answered", `${result.answered} de ${result.total}`);
+  set("correct", result.correct);
+  set("wrong", result.wrong);
+  set("penalty", result.penalty ? `−${result.penalty}` : "0");
+  set("next", `${plural(3 - pending, "fallo", "fallos")} más y restas 1`);
+  set("final", `${bubbleNote(result.note)} / 10`);
+  $$(".note-pips i", bubble).forEach((pip, i) => pip.classList.toggle("on", i < pending));
+
+  const orb = $("#note-orb");
+  orb.setAttribute(
+    "aria-label",
+    result.running === null
+      ? "Tu nota: todavía no has respondido. Ver detalle"
+      : `Tu nota hasta el momento: ${bubbleNote(result.running)} sobre 10. Ver detalle`
+  );
+  animateNote($("#note-value"), result.running, answer !== undefined);
+  if (answer !== undefined) celebrate(bubble, answer, answer ? "+1" : pending ? `${pending}/3` : "−1");
+}
+
+// Cuenta desde la nota que se ve ahora hasta la nueva.
+function animateNote(el, target, animate) {
+  cancelAnimationFrame(Number(el.dataset.frame));
+  if (target === null) {
+    el.textContent = "–";
+    return;
+  }
+  const from = Number(el.dataset.shown) || 0;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!animate || reduced || from === target) {
+    el.dataset.shown = target;
+    el.textContent = bubbleNote(target);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / 700));
+    const value = from + (target - from) * (1 - (1 - t) ** 3);
+    el.dataset.shown = value;
+    el.textContent = bubbleNote(value);
+    if (t < 1) el.dataset.frame = requestAnimationFrame(step);
+  };
+  el.dataset.frame = requestAnimationFrame(step);
+}
+
+function celebrate(bubble, ok, text) {
+  $$(".note-delta", bubble).forEach((old) => old.remove());
+  bubble.classList.remove("hit", "miss");
+  void bubble.offsetWidth; // reinicia la animación si se responde muy seguido
+  bubble.classList.add(ok ? "hit" : "miss");
+  const delta = document.createElement("span");
+  delta.className = "note-delta";
+  delta.setAttribute("aria-hidden", "true");
+  delta.textContent = text;
+  delta.addEventListener("animationend", () => delta.remove());
+  bubble.append(delta);
+}
+
+/* --------------------------------------------------------------------------
    Catálogo (pestaña «Laboratorio y casos»)
    -------------------------------------------------------------------------- */
 
@@ -357,7 +498,9 @@ function renderQuiz() {
         <button class="btn ghost" type="button" id="lab-restart">Cambiar preguntas</button>
         <button class="btn primary" type="button" id="lab-finish">Terminar y corregir</button>
       </div>
+      ${noteBubble()}
     </div>`;
+  setupNoteBubble();
 
   // Al responder, la pregunta queda fijada y se corrige en el momento.
   $(".lab-test").addEventListener("click", (event) => {
@@ -376,6 +519,7 @@ function renderQuiz() {
     const index = session.items.findIndex((item) => item.qid === qid);
     button.closest(".lab-question").outerHTML = quizCard(session.items[index], index, total);
     updateCounter();
+    updateNoteBubble(session.answers[qid] === 0);
   });
 
   $("#lab-finish").addEventListener("click", () => {
