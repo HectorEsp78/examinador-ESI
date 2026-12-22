@@ -12,7 +12,7 @@ const SECTION_META = {
   Laboratorio: {
     color: "#0f766e",
     blurb:
-      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. El parcial 2 tiene el test completo y un test por cada ejercicio.",
+      "Proyecto Spotifice: el parcial 1 cubre los ejercicios 1 y 2, y el parcial 2 los ejercicios 3 a 6. Cada parcial tiene el test completo y un test por cada ejercicio, con un banco de 100 preguntas por ejercicio.",
   },
   "Problemas y Casos": {
     color: "#9333ea",
@@ -315,7 +315,7 @@ function renderQuiz() {
         <h1>${esc(test.title)}</h1>
         <p class="lab-rules">
           ${test.perExam} preguntas elegidas al azar de un banco de ${test.questions.length}${
-            test.balanced ? ", con 7 u 8 de cada ejercicio" : ""
+            test.balanced ? ", con el mismo número de cada ejercicio" : ""
           }.
           Una sola respuesta correcta por pregunta. Acierto +1, en blanco 0 y
           <strong>cada 3 fallos restan 1</strong>. Para quitar una respuesta, vuelve a pulsarla.

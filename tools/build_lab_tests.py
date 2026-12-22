@@ -19,9 +19,15 @@ TESTS = [
     ("parcial2.json", "Laboratorio", 30),
     ("problemas.json", "Problemas y Casos", 30),
 ]
-# El banco del parcial 2 marca cada pregunta con su ejercicio ("ex"). Además del test
-# completo (equilibrado: 7 u 8 preguntas de cada ejercicio) se genera un test por ejercicio.
+# Los bancos de los parciales marcan cada pregunta con su ejercicio ("ex"). Además del test
+# completo (equilibrado: el mismo número de preguntas de cada ejercicio) se genera un test
+# por ejercicio.
+PARTS = {"parcial1.json": "Parcial 1", "parcial2.json": "Parcial 2"}
 EXERCISES = {
+    "parcial1.json": {
+        1: "Proyecto base y ejercicio 1: estados, pausa, repetición e histórico",
+        2: "Ejercicio 2: playlists, navegación y fin de pista",
+    },
     "parcial2.json": {
         3: "Autenticación y sesiones: authenticate, SecureStreamManager y credenciales",
         4: "Caducidad de sesiones: lease, renovación y hilo revisor",
@@ -109,7 +115,7 @@ def main():
             tests.append({
                 "id": sub_id,
                 "section": section,
-                "title": f"{bank['title'].split('·')[0].strip()} · Parcial 2: ejercicio {ex}",
+                "title": f"{bank['title'].split('·')[0].strip()} · {PARTS[fname]}: ejercicio {ex}",
                 "subtitle": subtitle,
                 "perExam": per_exam,
                 "questions": [q for q in questions if q.get("g") == str(ex)],

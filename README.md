@@ -41,9 +41,10 @@ son correctas, cuáles fallaste y la puntuación obtenida.
   botón «?» que abre tu respuesta, la correcta y la explicación disponible.
 - **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tests
   de 30 preguntas de Sistemas Distribuidos, elegidas al azar de bancos más grandes y
-  con las opciones barajadas: parcial 1, parcial 2 completo (7 u 8 preguntas de cada
-  ejercicio, del 3 al 6), un test por cada ejercicio del parcial 2 y el trabajo de
-  IceGrid. Al terminar se muestra la nota y todas las preguntas corregidas con una
+  con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
+  parcial 2 completo (7 u 8 preguntas de cada ejercicio, del 3 al 6), un test por cada
+  ejercicio de los dos parciales y el trabajo de IceGrid. Cada ejercicio tiene un banco
+  de 100 preguntas. Al terminar se muestra la nota y todas las preguntas corregidas con una
   explicación.
 - Progreso guardado en `localStorage`: puedes cerrar y volver más tarde.
 - No necesita backend: todo se sirve como archivos estáticos desde el mismo sitio.
@@ -259,14 +260,16 @@ redacte de nuevo.
 
 ## Tests de laboratorio y Problemas y Casos
 
-La pestaña **Laboratorio y casos** del catálogo (o `#/laboratorio`) tiene tres tests de
+La pestaña **Laboratorio y casos** del catálogo (o `#/laboratorio`) tiene estos tests de
 Sistemas Distribuidos:
 
 | Test | Contenido | Banco |
 |---|---|---|
-| Laboratorio · Parcial 1 | Proyecto base de Spotifice, ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists) | 42 preguntas |
-| Laboratorio · Parcial 2 | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio) | 41 preguntas |
-| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 40 preguntas |
+| Laboratorio · Parcial 1 completo | Proyecto base de Spotifice con el ejercicio 1 (control de la reproducción) y ejercicio 2 (playlists), 15 preguntas de cada parte | 200 preguntas |
+| Laboratorio · Parcial 1: ejercicio 1 o 2 | Una de las dos partes por separado | 100 preguntas cada uno |
+| Laboratorio · Parcial 2 completo | Ejercicios 3 (autenticación), 4 (caducidad de sesiones), 5 (búsqueda con IceStorm) y 6 (directorio), 7 u 8 preguntas de cada uno | 400 preguntas |
+| Laboratorio · Parcial 2: ejercicio 3, 4, 5 o 6 | Un ejercicio por separado | 100 preguntas cada uno |
+| Problemas y Casos · Trabajo de IceGrid | Escenarios de despliegue (`deploy_es`) y ejercicio 7 (grupo de réplica) | 100 preguntas |
 
 Cada intento toma **30 preguntas al azar** del banco y baraja sus opciones. Hay una
 única respuesta correcta. Un acierto suma 1, una pregunta en blanco 0, y **cada 3
@@ -285,7 +288,8 @@ python3 tools/build_lab_tests.py
 ```
 
 En los ficheros fuente de `tools/lab_tests/`, la primera opción de cada pregunta es la
-correcta. En `parcial2.json` cada pregunta lleva además `"ex"` (3, 4, 5 o 6): el script
+correcta. En `parcial1.json` y `parcial2.json` cada pregunta lleva además `"ex"` (1 o 2,
+y 3, 4, 5 o 6; el 1 incluye el proyecto base): el script
 genera con ellas un test por ejercicio, comprueba que cada uno tenga al menos 30
 preguntas sin sesgo de longitud, y marca el test completo para que la app reparta
 las 30 preguntas a partes iguales entre los ejercicios. La app nunca la muestra en esa posición fija.
