@@ -439,10 +439,13 @@ parado).
 
 ## Preguntas teóricas de la Prueba 2
 
-`tools/build_teoria.py` junta 97 preguntas de exámenes de otros años, elegidas a mano
-(`EXAMS`), y las redactadas a partir de los apuntes en `tools/teoria_p2.txt`. Quedan fuera
-las que piden calcular o mirar una figura, las de comunicación indirecta y las de temas que
-ya no se dan. En cada tanda salen primero las que no se han visto y las falladas.
+`tools/build_teoria.py` junta 197 preguntas de todos los exámenes publicados, elegidas a mano
+(`EXAMS`): las de la Prueba 2 y las de estos temas que salieron en otras pruebas. Quedan fuera
+las repetidas, las que piden calcular o mirar una figura y las de comunicación indirecta. Las
+de transacciones, fiabilidad y otros asuntos que no están en los apuntes forman un tema aparte,
+que no entra en «Todos los temas». Las 62 redactadas a partir de los apuntes
+(`tools/teoria_p2.txt`) solo salen si se marca la casilla. En cada tanda salen primero las que
+no se han visto y las falladas.
 
 ```bash
 python3 tools/build_teoria.py

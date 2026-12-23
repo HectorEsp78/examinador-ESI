@@ -25,6 +25,10 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-topic strong { display: block; font-size: 1.02rem; }
 .th-topic span { color: var(--muted); font-size: 0.85rem; }
 .th-topic i { position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--green) var(--done), var(--line) var(--done)); }
+.th-topic.extra { grid-column: 1 / -1; border-style: dashed; }
+.th-topic.extra span { display: block; }
+.th-own { display: flex; gap: 0.6rem; align-items: flex-start; margin: 1.1rem 0 0; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.th-own input { margin-top: 0.2rem; }
 .th-topic.all { grid-column: 1 / -1; border-color: var(--amber); background: var(--amber); color: #fff; }
 .th-topic.all span { color: #fdf0dc; }
 .th-topic.all i { background: linear-gradient(90deg, #fff var(--done), rgba(255, 255, 255, 0.3) var(--done)); }

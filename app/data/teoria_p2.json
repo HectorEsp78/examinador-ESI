@@ -23,6 +23,11 @@
   {
    "id": "t10",
    "title": "Replicación"
+  },
+  {
+   "id": "tx",
+   "title": "Fuera de los apuntes",
+   "extra": true
   }
  ],
  "questions": [
@@ -327,6 +332,263 @@
    "x": "Prueba 2 · 2014/15"
   },
   {
+   "id": "ssdd-1920-p2::q16",
+   "t": "t5",
+   "q": "El cálculo que se aplica en el algoritmo de Cristian trata de acotar...",
+   "o": [
+    "el error causado por la latencia de la red",
+    "el error causado por un ancho de banda asimétrico",
+    "la cantidad de mensajes necesarios para la sincronización de un grupo",
+    "el número de nodos que forma parte del grupo de réplicas"
+   ],
+   "e": "Cristian estima la latencia como RTT/2 para corregir la hora recibida. Su cálculo acota el error debido a ese retardo de red.",
+   "p": 6,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q10",
+   "t": "t5",
+   "q": "En mi nuevo ordenador empotrado, el reloj físico tiene una frecuencia de un herzio por segundo, ¿qué clase de eventos no puedo ordenar?",
+   "o": [
+    "El número de coches en una autovía de 8 carriles en cada dirección que pasan por debajo de un puente en una gran ciudad",
+    "El paso de trenes por un punto de la vía",
+    "El número de personas atendidas en una caja registradora",
+    "Puedo ordenarlos todos"
+   ],
+   "e": "Con un reloj a 1 Hz, dos eventos dentro del mismo segundo tienen la misma marca y no se pueden ordenar. Eso solo ocurre con eventos muy frecuentes, como los coches de una autovía de 8 carriles.",
+   "p": 3,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1516-p2::q10",
+   "t": "t5",
+   "q": "Un conjunto de computadores han sido sincronizados con el algoritmo Berkeley. Pocos segundos después se puede ver que el reloj de uno de ellos se está adelantando. ¿Cuál podría ser el problema?",
+   "o": [
+    "El oscilador de cuarzo tiene un defecto que le hace trabajar a una frecuencia mayor de lo normal",
+    "Existe un proceso en ese computador que ha estado recibiendo o enviado muchos eventos",
+    "Dicho computador se comunica con el servidor por medio de una línea de alta latencia",
+    "Probablemente es un efecto aleatorio"
+   ],
+   "e": "Si un reloj se desvía poco tiempo después de sincronizarse, su deriva es anormal, lo que apunta a un oscilador defectuoso. La carga de eventos no altera el oscilador.",
+   "p": 7,
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-1415-p2::q8",
+   "t": "t5",
+   "q": "Un cliente android implementa un cliente del algoritmo de Cristian para sincronizar el tiempo, tiene configurados 3 servidores que implementan dicho algoritmo. El cliente realiza una petición a cada uno de los servidores en el mismo instante y obtiene una respuesta de cada una de ellos. ¿Qué tiempo utilizará para sincronizarse?",
+   "o": [
+    "Aquella respuesta de un único servidor que minimice el error",
+    "Realiza una media de las tres respuestas para minimizar el error",
+    "La última respuesta recibida por ser la más actual"
+   ],
+   "e": "El error de Cristian crece con el RTT, de modo que conviene la respuesta con menor RTT. Hacer la media mezclaría también los errores más grandes.",
+   "p": 6,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-2122-p2::q9",
+   "t": "t5",
+   "q": "¿Qué indica el sesgo (skew)?",
+   "o": [
+    "La diferencia instantánea entre dos relojes físicos",
+    "La diferencia instantánea entre dos relojes lógicos",
+    "Diferencia entre el valor actual y pasado de un reloj lógico",
+    "La tasa de cambio de un reloj de cristal de cuarzo"
+   ],
+   "e": "El sesgo es la diferencia instantánea entre dos relojes físicos. La velocidad de cambio del reloj es la deriva.",
+   "p": 4,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-1415-p2::q1",
+   "t": "t5",
+   "q": "¿Cuál es falsa en relación al concepto de sistema distribuido?",
+   "o": [
+    "Se sincronizan por medio de un reloj físico común",
+    "Los elementos que lo constituyen se coordinan únicamente mediante mensajes",
+    "Los elementos se encuentran en nodos de una red de computadores",
+    "Involucra algún tipo de software para realizar una tarea integrada"
+   ],
+   "e": "Un SD carece de reloj global: sus componentes se coordinan solo mediante mensajes. Por eso es falso que se sincronicen con un reloj físico común.",
+   "p": 8,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1718-readings::q10",
+   "t": "t5",
+   "q": "¿Cuál es el criterio que usa NTP para asignar servidores de tiempo a «estratos»?",
+   "o": [
+    "Distancia a la fuente de tiempo",
+    "Menor latencia",
+    "Mayor disponibilidad"
+   ],
+   "e": "En NTP, el estrato indica la distancia a una fuente de referencia (estrato 0): el estrato 1 está conectado a ella, el 2 a un estrato 1, etc.",
+   "p": 7,
+   "x": "Readings · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readings::q11",
+   "t": "t5",
+   "q": "En una LAN, ¿cuál es la precisión en la sincronización que provee NTP?",
+   "o": [
+    "0,5 - 2 milisegundos",
+    "10 - 100 milisegundos",
+    "101 - 1000 milisegundos"
+   ],
+   "e": "En una LAN, NTP logra una precisión de pocos milisegundos o menos, porque la latencia es baja y estable. En Internet, ronda las decenas de milisegundos.",
+   "p": 7,
+   "x": "Readings · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readingsx::q5",
+   "t": "t5",
+   "q": "NTP usa como referencia:",
+   "o": [
+    "UTC",
+    "LMT",
+    "GSM"
+   ],
+   "e": "NTP sincroniza los relojes con la hora universal coordinada (UTC), mediante una jerarquía de servidores.",
+   "p": 7,
+   "x": "Lecturas · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-extra::q11",
+   "t": "t5",
+   "q": "¿Cuál de los siguientes algoritmos sirve para sincronizar relojes en un sistema distribuido?",
+   "o": [
+    "Berkeley",
+    "Marzullo-Neiger",
+    "García Molina",
+    "Chandy-Lamport"
+   ],
+   "e": "Berkeley sincroniza relojes físicos. Marzullo-Neiger evalúa predicados globales, García Molina es de elección y Chandy-Lamport toma instantáneas.",
+   "p": 7,
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q3",
+   "t": "t5",
+   "q": "¿Qué caracteriza a un SD con un modelo de interacción síncrono?",
+   "o": [
+    "Cada modelo (o entidad) tiene su propio reloj local y deriva conocida",
+    "Un servidor central determina qué proceso (o entidad) puede enviar mensajes en un momento dado",
+    "Está basado en memoria compartida en lugar de en paso de mensajes"
+   ],
+   "e": "En el modelo síncrono hay límites conocidos: duración de ejecución, retardo de mensajes y deriva de los relojes locales. No implica coordinación central.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q9",
+   "t": "t5",
+   "q": "Los relojes lógicos de Lamport nos permiten capturar el orden correcto si hay relación causal entre dos eventos",
+   "o": [
+    "Verdadero",
+    "Falso"
+   ],
+   "e": "Si a causa b, entonces C(a) < C(b): Lamport respeta el orden causal. Lo contrario no es cierto: C(a) < C(b) no implica que haya causalidad.",
+   "p": 9,
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-2324-p1r::q10",
+   "t": "t5",
+   "q": "¿Por qué es importante la sincronización de relojes físicos?",
+   "o": [
+    "Coordinar tareas no críticas de gestión",
+    "Mejorar la velocidad de transmisión de datos",
+    "Facilitar la detección de intrusiones",
+    "Reducir la complejidad del código del protocolo"
+   ],
+   "e": "Los relojes físicos sincronizados sirven para tareas de gestión, como auditoría o registros. Para decidir con garantías sobre el orden de eventos, se usan relojes lógicos.",
+   "p": 6,
+   "x": "Prueba 1 · Recuperación · 2023/24"
+  },
+  {
+   "id": "ssdd-2526-p1r::q1",
+   "t": "t5",
+   "q": "¿Por qué la ausencia de reloj global es una característica fundamental de los sistemas distribuidos?",
+   "o": [
+    "Es crítica en el diseño e implementación de cualquier algoritmo distribuido",
+    "Permite una mayor seguridad en las comunicaciones",
+    "Facilita la programación de aplicaciones distribuidas",
+    "Reduce la complejidad del diseño e implementación de algoritmos"
+   ],
+   "e": "Sin tiempo común, los algoritmos no pueden ordenar eventos por hora y deben usar mensajes. Por eso condiciona el diseño de cualquier algoritmo distribuido.",
+   "p": 8,
+   "x": "Prueba 1 · Recuperación · 2025/26"
+  },
+  {
+   "id": "ssdd-2122-p1r::q5",
+   "t": "t5",
+   "q": "¿Cuál de las siguientes NO es una característica principal de los sistemas distribuidos?",
+   "o": [
+    "Reloj global común",
+    "Ejecución concurrente de procesos",
+    "Fallos independientes",
+    "Ninguna es una característica principal"
+   ],
+   "e": "Las características principales son ejecución concurrente, falta de reloj global y fallos independientes. Un reloj global común es justo lo que un SD no tiene.",
+   "p": 8,
+   "x": "Prueba 1 · Recuperación · 2021/22"
+  },
+  {
+   "id": "ssdd-2021-p1::q1",
+   "t": "t5",
+   "q": "¿Cuál es el principal motivo por el que no se dispone de un reloj global en los sistemas distribuidos?",
+   "o": [
+    "La latencia impredecible de las comunicaciones",
+    "La necesidad de mantener un buen nivel de concurrencia entre procesos",
+    "No existe tecnología para fabricar relojes con la precisión necesaria",
+    "Las limitaciones de los lenguajes de programación"
+   ],
+   "e": "Para sincronizar relojes hay que intercambiar mensajes, y su retardo es variable e impredecible. Por eso no se puede acordar un instante exacto común.",
+   "p": 8,
+   "x": "Prueba 1 · 2020/21"
+  },
+  {
+   "id": "ssdd-2223-p1r::q2",
+   "t": "t5",
+   "q": "¿Cuál es una de las principales consecuencias negativas de no disponer con un reloj global en los sistemas distribuidos asíncronos?",
+   "o": [
+    "Deben coordinar sus acciones mediante mensajes",
+    "Menor confiabilidad en las comunicaciones",
+    "La falta de reloj global no tiene consecuencias relevantes",
+    "Complejidad adicional en los mecanismos de serialización"
+   ],
+   "e": "Sin referencia temporal común, los procesos no pueden ordenar acciones por hora y deben coordinarse intercambiando mensajes.",
+   "p": 8,
+   "x": "Prueba 1 · Recuperación · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p1::q1",
+   "t": "t5",
+   "q": "¿Cuáles son las 3 características principales de todo sistema distribuido?",
+   "o": [
+    "Ausencia de reloj global, concurrencia y fallos independientes",
+    "Ausencia de reloj global, red de comunicaciones y memoria compartida",
+    "Ausencia de reloj global, concurrencia y memoria compartida",
+    "Sistema operativo, red de comunicaciones y middleware de tiempo real"
+   ],
+   "e": "Es lo que dice el temario: ejecución concurrente, falta de reloj global y fallos independientes. La memoria compartida no forma parte de ello.",
+   "p": 8,
+   "x": "Prueba 1 · 2022/23"
+  },
+  {
+   "id": "ssdd-2425-p1x::q5",
+   "t": "t5",
+   "q": "Señala la afirmación correcta:",
+   "o": [
+    "En un sistema distribuido asíncrono la única forma de sincronización posible se da mediante la comunicación entre procesos",
+    "En un sistema síncrono no existe la posibilidad de sincronización entre procesos",
+    "En un sistema distribuido únicamente podemos asegurar el tiempo mínimo por mensaje",
+    "La mayor parte de los sistemas distribuidos son síncronos"
+   ],
+   "e": "Sin cotas de tiempo ni reloj común, lo único que relaciona a dos procesos es el paso de mensajes: el envío precede a la recepción. Por eso esa es la vía de sincronización.",
+   "x": "Prueba 1 · Extraordinaria · 2024/25"
+  },
+  {
    "id": "ssdd-2223-p2x::q11",
    "t": "t6",
    "q": "Un diagrama de estados globales consistentes tiene dos propiedades fundamentales ¿cuál de las siguientes NO es una de ellas?",
@@ -436,6 +698,76 @@
    "e": "Un corte es consistente si, por cada evento incluido, también incluye los eventos que lo causaron, como el envío de un mensaje recibido.",
    "p": 15,
    "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1920-p2x::q8",
+   "t": "t6",
+   "q": "Los computadores que ejecutan su sistema distribuido se quedan sin memoria con el paso del tiempo, lo cual indica claramente que no todos los objetos que se instancian se liberan, usted tiene la historia de estados globales de su sistema distribuido almacenada. ¿Qué algoritmo le puede ayudar?",
+   "o": [
+    "Marzullo-Neiger",
+    "Chandy-Lamport",
+    "Berkeley",
+    "Ninguno de estos algoritmos me puede ayudar"
+   ],
+   "e": "Agotar memoria sugiere basura distribuida, que se detecta evaluando un predicado global sobre el estado del sistema. Marzullo-Neiger detecta predicados globales; Berkeley sincroniza relojes y Chandy-Lamport toma instantáneas.",
+   "p": 20,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q9",
+   "t": "t6",
+   "q": "Los computadores que ejecutan su sistema distribuido se quedan sin memoria con el paso del tiempo, lo cual indica claramente que no todos los objetos que se instancian se liberan, usted tiene la historia de estados globales de su sistema distribuido almacenada. ¿Qué algoritmo ha usado para obtener dichos estados globales?",
+   "o": [
+    "Chandy-Lamport",
+    "Marzullo-Neiger",
+    "Berkeley",
+    "Ninguno de estos algoritmos puede obtener estados globales"
+   ],
+   "e": "Para obtener un estado global se usa el algoritmo de instantánea de Chandy-Lamport. Marzullo-Neiger evalúa predicados sobre esos estados, y Berkeley sincroniza relojes.",
+   "p": 16,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q14",
+   "t": "t6",
+   "q": "¿Por qué se requiere obtener estados globales?",
+   "o": [
+    "Para determinar la coherencia de los estados locales respecto a un conjunto de eventos",
+    "Es un proceso empírico sin aplicaciones prácticas",
+    "No es posible obtener estados globales en SD síncronos o asíncronos",
+    "Para ignorar la información en los canales de comunicación que distorsiona la depuración"
+   ],
+   "e": "Sin reloj común, hay que comprobar si los estados locales registrados forman un conjunto coherente con los eventos, por ejemplo para depurar o detectar terminación.",
+   "p": 15,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1516-extra::q10",
+   "t": "t6",
+   "q": "En dos procesos p1 y p2 hay definidos cuatro eventos, e1 y e2 en p1 que son irrelevantes desde el punto de vista del sistema distribuido (no envían ni reciben ningún mensaje) y un evento e3 también perteneciente a p1 que envía un mensaje a p2. El evento de recepción en el proceso p2 se etiqueta como e4, un corte C de ese sistema será inconsistente si:",
+   "o": [
+    "Incluye a e4, pero no a e3",
+    "Incluye a e1 y e2",
+    "Incluye a e3 pero no a e4",
+    "Incluye todos los eventos"
+   ],
+   "e": "Un corte es inconsistente si incluye un efecto sin su causa. Aquí, la recepción e4 sin el envío e3.",
+   "p": 15,
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q8",
+   "t": "t6",
+   "q": "Usted está implementando un mecanismo de recolección de basura en un sistema distribuido ¿qué algoritmo tiene que implementar para este propósito?",
+   "o": [
+    "Marzullo-Neiger",
+    "Cristian",
+    "García Molina",
+    "Chang y Roberts"
+   ],
+   "e": "Detectar basura exige evaluar un predicado global (que un objeto ya no sea referenciado), y eso hace Marzullo-Neiger. Cristian sincroniza relojes; García Molina y Chang-Roberts son algoritmos de elección.",
+   "p": 20,
+   "x": "Prueba 3 · 2015/16"
   },
   {
    "id": "ssdd-2526-p2::q12",
@@ -552,7 +884,7 @@
   {
    "id": "ssdd-1920-p2x::q16",
    "t": "t7",
-   "q": "¿Qué algoritmo de exclusión mutua distribuido te garantiza el orden en el acceso al recurso compartido?:",
+   "q": "¿Qué algoritmo de exclusión mutua distribuido te garantiza el orden en el acceso al recurso compartido?",
    "o": [
     "Ricart y Agrawala",
     "Exclusión mutua centralizada",
@@ -621,7 +953,7 @@
   {
    "id": "ssdd-1920-p2x::q17",
    "t": "t7",
-   "q": "¿Qué combinación de propiedades debe cumplir como mínimo un algoritmo de exclusión mutua distribuido para ser usable?:",
+   "q": "¿Qué combinación de propiedades debe cumplir como mínimo un algoritmo de exclusión mutua distribuido para ser usable?",
    "o": [
     "Seguridad y liveness",
     "Seguridad y orden",
@@ -635,7 +967,7 @@
   {
    "id": "ssdd-1920-p2x::q19",
    "t": "t7",
-   "q": "Tenemos un sistema distribuido, queremos probar la eficiencia en obtener acceso a la sección crítica. Si no hay ningún proceso en la sección crítica y teniendo en cuenta el número de mensajes exclusivamente, en la situación óptima en cada algoritmo, ¿qué algoritmo emplea menos mensajes en entrar en la sección crítica?:",
+   "q": "Tenemos un sistema distribuido, queremos probar la eficiencia en obtener acceso a la sección crítica. Si no hay ningún proceso en la sección crítica y teniendo en cuenta el número de mensajes exclusivamente, en la situación óptima en cada algoritmo, ¿qué algoritmo emplea menos mensajes en entrar en la sección crítica?",
    "o": [
     "Anillo con testigo",
     "Centralizado",
@@ -676,7 +1008,7 @@
   {
    "id": "ssdd-1718-p2::q15",
    "t": "t7",
-   "q": "¿Cúal de los siguientes algoritmos consume ancho de banda incluso cuando no se usa?",
+   "q": "¿Cuál de los siguientes algoritmos consume ancho de banda incluso cuando no se usa?",
    "o": [
     "Anillo",
     "Servidor central",
@@ -684,6 +1016,186 @@
    ],
    "e": "En el anillo, el testigo circula de forma continua aunque nadie quiera entrar en la sección crítica. Por eso consume ancho de banda aunque no se use.",
    "p": 24,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q17",
+   "t": "t7",
+   "q": "De las situaciones siguientes ¿cuál requiere un mecanismo de exclusión mutua distribuida?",
+   "o": [
+    "El control de una grúa robotizada desde una estación base y varios operarios en planta",
+    "Una impresora compartida",
+    "Un broker de propagación de eventos",
+    "Un sistema de ficheros distribuido que dispone de implementaciones para diferentes sistemas operativos"
+   ],
+   "e": "La grúa es un recurso físico que debe manejar un solo operador cada vez, con varios puestos separados. Es el caso típico de acceso exclusivo distribuido.",
+   "p": 22,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q19",
+   "t": "t7",
+   "q": "Se desea implementar exclusión mutua en un sistema distribuido formado por N procesos mediante el algoritmo del anillo con testigo. Los procesos se ordenan en el anillo mediante los ID de procesos i=0..N-1. Se dispone de la primitiva send(i,j,token) y receive(i,j,token) donde i es el identificador del proceso receptor y j el identificador del proceso emisor, con i,j=[0,N-1]. ¿Qué par de primitivas debería ejecutar el proceso i=2?",
+   "o": [
+    "send(3, 2, token); receive(2, 1, token);",
+    "send(3, 2, token); receive(3, 2, token);",
+    "send(1, 2, token); receive(3, 2, token);",
+    "send(2, 3, token); receive(2, 1, token);"
+   ],
+   "e": "En el anillo cada proceso recibe del anterior y envía al siguiente. El proceso 2 envía a 3 (send(3,2)) y recibe de 1 (receive(2,1)), con el receptor como primer argumento.",
+   "p": 24,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q21",
+   "t": "t7",
+   "q": "Señala cuál de las siguientes afirmaciones sobre el algoritmo de Maekawa es FALSA:",
+   "o": [
+    "La intersección entre los conjuntos de votación debe ser igual al conjunto vacío",
+    "Existen subconjuntos de votación para entrar a la sección crítica",
+    "Se requieren 3√N mensajes para entrar en la sección crítica",
+    "Este algoritmo es propenso a interbloqueos"
+   ],
+   "e": "Para garantizar la exclusión, dos conjuntos de votación cualesquiera deben solaparse: el proceso común solo da su voto a uno. Por eso, una intersección vacía es falsa.",
+   "p": 26,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2526-p2x-es::q23",
+   "t": "t7",
+   "q": "Imagina que te han seleccionado para diseñar un sistema distribuido, el cual, requiere garantizar el acceso exclusivo a un conjunto recursos compartidos. Dentro de este sistema se impone una restricción importante, y es que el ancho de banda es un recurso muy valioso y escaso, por lo que debes consumir siempre el mínimo posible. Teniendo en cuenta que el número de procesos mínimo del sistema será de alrededor de 100 ¿Qué algoritmo de exclusión mutua sería el más adecuado?",
+   "o": [
+    "Servidor central",
+    "Basado en anillo",
+    "Ricart y Agrawala",
+    "Maekawa"
+   ],
+   "e": "El servidor central solo usa 3 mensajes por acceso (petición, concesión y liberación), sin depender de N. El anillo gasta ancho de banda sin parar y los otros dos crecen con el número de procesos.",
+   "p": 23,
+   "x": "Prueba 2 · Extraordinaria · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2x::q14",
+   "t": "t7",
+   "q": "Un sistema con 18 nodos se configura mediante una red de comunicaciones por satélite mediante un contrato de pago por uso (10 euros por MB), a continuación, se configura un algoritmo de exclusión mutua para controlar el acceso a una sección crítica. Durante el primer mes de funcionamiento, ningún nodo accede a la sección crítica ¿Qué algoritmo implicaría un coste mayor?",
+   "o": [
+    "Anillo",
+    "Servidor Central",
+    "Ricart Agrawala",
+    "No habría diferencia"
+   ],
+   "e": "Pagando por uso de la red, el testigo del anillo circula incluso sin peticiones y genera tráfico constante. Las otras opciones solo envían mensajes al pedir acceso.",
+   "p": 24,
+   "x": "Prueba 2 · Extraordinaria · 2024/25"
+  },
+  {
+   "id": "ssdd-2324-p2::q8",
+   "t": "t7",
+   "q": "¿Cuál de las siguientes explica mejor el funcionamiento y la importancia del algoritmo de Maekawa, destacando cómo aborda la coordinación de manera eficiente y reduce la necesidad de comunicación entre nodos?",
+   "o": [
+    "El algoritmo de Maekawa optimiza la coordinación al permitir que solo algunos de los nodos resuelvan conflictos de exclusión mutua, reduciendo así la carga de comunicación",
+    "El algoritmo de Maekawa utiliza un enfoque basado en reglas de prioridad para asignar turnos a los nodos, garantizando la exclusión mutua a través de la cooperación de nodos vecinos y minimizando las consultas a nodos distantes",
+    "Maekawa implementa un modelo de acuerdos distribuidos que utiliza lógica difusa para asignar prioridades, permitiendo una coordinación más flexible y adaptativa en entornos dinámicos",
+    "La esencia del algoritmo de Maekawa radica en la aplicación de técnicas de aprendizaje profundo para predecir patrones de acceso a recursos, logrando una coordinación autónoma y adaptativa en sistemas distribuidos complejos"
+   ],
+   "e": "Maekawa evita preguntar a todos: cada proceso solicita permiso a un subconjunto que se solapa con los demás, y así se garantiza la exclusión con menos mensajes.",
+   "p": 26,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2::q9",
+   "t": "t7",
+   "q": "¿Cuál de las siguientes explica mejor el algoritmo de servidor central en comparación con otros enfoques de coordinación?",
+   "o": [
+    "El algoritmo de servidor central, al depender de un único punto centralizado, puede enfrentar desafíos significativos en términos de escalabilidad y tolerancia a fallos, ya que un colapso en el nodo central puede paralizar completamente la coordinación en el sistema distribuido",
+    "El algoritmo de servidor central utiliza un único nodo como punto focal para coordinar todas las operaciones, simplificando la gestión de transacciones y mejorando la consistencia de datos mediante la centralización de la toma de decisiones",
+    "A través de la implementación de un sistema de replicación de servidores, el algoritmo de servidor central busca mitigar la posibilidad de fallos únicos y mejorar la disponibilidad del sistema, aunque a expensas de una mayor complejidad y carga de red",
+    "Al incorporar mecanismos avanzados de encriptación y firma digital, el algoritmo de servidor central garantiza la seguridad de la comunicación entre nodos, minimizando así los riesgos asociados con la coordinación en entornos distribuidos"
+   ],
+   "e": "El servidor central es sencillo, pero al depender de un único nodo, este es punto único de fallo y cuello de botella.",
+   "p": 23,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2122-p2::q11",
+   "t": "t7",
+   "q": "En un problema de exclusión mutua centralizada, necesita implementar un acceso por orden de petición en el acceso a la sección crítica ¿Qué algoritmo de los siguientes garantiza el orden?",
+   "o": [
+    "Ricart y Agrawala",
+    "Servidor central",
+    "Anillo con testigo",
+    "Todos los algoritmos garantizan el orden"
+   ],
+   "e": "Ricart y Agrawala usa marcas de Lamport, y así concede según el orden de las peticiones. El anillo sigue el orden físico del anillo, y el servidor central ve el orden de llegada.",
+   "p": 25,
+   "x": "Prueba 2 · 2021/22"
+  },
+  {
+   "id": "ssdd-1415-p2::q4",
+   "t": "t7",
+   "q": "En un sistema distribuido con una variable compartida y donde la infraestructura de red no soporta multicast, ¿Qué algoritmo es más eficiente para N procesos en cuanto al número de mensajes que se utilizan para escribir en la variable?",
+   "o": [
+    "Maekawa (asumir el óptimo teórico)",
+    "Tienen unas prestaciones similares (N mensajes)",
+    "Ricart y Agrawala"
+   ],
+   "e": "Sin multicast, Ricart y Agrawala usa 2(N−1) mensajes. Maekawa solo contacta con un subconjunto, unos 3√N, de modo que se comporta mejor.",
+   "p": 26,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1516-extra::q12",
+   "t": "t7",
+   "q": "En un sistema distribuido, 8 nodos repartidos por la provincia de Ciudad Real necesitan un algoritmo de exclusión mutua para el acceso a un recurso compartido. El problema es que cada nodo sólo puede comunicarse a través de un modem GPRS (utiliza la red telefónica) y la operadora de telefonía cobra por cada kbyte enviado 0,00004 céntimos de euro. Como responsable del diseño y asumiendo el óptimo teórico ¿qué algoritmo utilizaría para reducir costes?",
+   "o": [
+    "Maekawa",
+    "Anillo",
+    "Ricart y Agrawala",
+    "Chang y Roberts"
+   ],
+   "e": "Se paga por byte, así que importa enviar pocos mensajes. El anillo gasta sin parar, Ricart-Agrawala pide a todos, y Maekawa reduce el grupo. Chang y Roberts no es de exclusión mutua.",
+   "p": 26,
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q11",
+   "t": "t7",
+   "q": "¿Por qué el algoritmo de Maekawa es más eficiente que los de anillo o Ricart y Agrawala?",
+   "o": [
+    "No requiere que todos los procesos voten",
+    "Utiliza mensajes más cortos",
+    "Utiliza grupos de procesos más pequeños",
+    "No es más eficiente que los otros dos"
+   ],
+   "e": "Maekawa no necesita el voto de todos, sino solo el de un subconjunto solapado. Eso reduce los mensajes frente a Ricart y Agrawala.",
+   "p": 26,
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-2425-p2::q15",
+   "t": "t7",
+   "q": "¿Cuál es el tamaño teórico óptimo para los subconjuntos de votación de acuerdo al algoritmo de Maekawa?",
+   "o": [
+    "√N",
+    "N − 1",
+    "2N/3",
+    "N/2 + 1"
+   ],
+   "e": "El óptimo teórico de Maekawa es un tamaño de subconjunto de √N, con el que cada acceso cuesta unos 3√N mensajes.",
+   "p": 26,
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-1718-p2::q16",
+   "t": "t7",
+   "q": "En el algoritmo de Maekawa, entrar en la sección crítica cuesta:",
+   "o": [
+    "2√N",
+    "2(N − 1)",
+    "N − 1"
+   ],
+   "e": "Con el tamaño óptimo √N, entrar cuesta 2√N mensajes (petición y voto), y salir √N más.",
+   "p": 26,
    "x": "Prueba 2 · 2017/18"
   },
   {
@@ -796,6 +1308,116 @@
    "e": "En el anillo de exclusión mutua, el testigo circula siempre. El de elección solo envía mensajes cuando un proceso lo inicia.",
    "p": 30,
    "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2324-p2::q7",
+   "t": "t8",
+   "q": "Como ingeniero informático encargado de la implementación de un sistema distribuido dedicado al mantenimiento de la información del tiempo de un aeropuerto, tiene tres estaciones meteorológicas replicadas identificadas como A, B y C. Normalmente, solo la estación seleccionada como coordinadora manda los datos. Si esto no ocurriera, se seleccionaría otra de forma automática para que envíe las actualizaciones. De los siguientes ¿Qué algoritmo ayudaría a lograr este objetivo?",
+   "o": [
+    "García Molina (bully)",
+    "Ricart y Agrawala",
+    "Maekawa",
+    "Ninguno de los anteriores"
+   ],
+   "e": "Hay que elegir otra estación si cae la coordinadora: es un problema de elección, y García Molina lo resuelve. Ricart-Agrawala y Maekawa son de exclusión mutua.",
+   "p": 31,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2223-p2x::q13",
+   "t": "t8",
+   "q": "Disponemos de un sistema distribuido formado por 10 procesos (P1-P10). P5 está actuando como servidor central para exclusión mutua, pero debido a un fallo del nodo, el proceso termina inesperadamente. ¿Qué opción considera más adecuada para decidir qué proceso debe desempeñar ahora esa función teniendo en cuenta que todos ellos tienen la capacidad de hacerlo?",
+   "o": [
+    "Deberían ejecutar un algoritmo de elección",
+    "El siguiente: P6",
+    "El anterior: P7",
+    "Deberían esperar a que P5 esté activo de nuevo"
+   ],
+   "e": "Si cae el servidor central, nadie puede asumir el papel por simple vecindad. Los demás deben ponerse de acuerdo con un algoritmo de elección.",
+   "p": 23,
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-1718-p2::q13",
+   "t": "t8",
+   "q": "El algoritmo de Chang y Roberts permite:",
+   "o": [
+    "Elegir a un coordinador",
+    "Implementar exclusión mutua distribuida",
+    "Resolver un problema de consenso"
+   ],
+   "e": "Chang y Roberts es un algoritmo de elección en anillo, que elige como coordinador al proceso de mayor identificador.",
+   "p": 30,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1415-p2::q3",
+   "t": "t8",
+   "q": "En su sistema distribuido de gestión de una ciudad inteligente, tiene 4 procesos ejecutándose de forma concurrente en los centros de emergencia de dicha ciudad (Bomberos, Hospital, Policía Local y Protección Civil) y que se encargan de recibir notificaciones de emergencia y emitir órdenes generados ambos de forma automática. Se ha detectado descoordinación entre los procesos por lo que le piden que implemente un mecanismo de elección de coordinador robusto que centralice las decisiones. ¿Qué algoritmo puede utilizar?",
+   "o": [
+    "García Molina",
+    "Berkeley",
+    "Ricart y Agrawala",
+    "Ninguno de los anteriores le ayudaría en este problema"
+   ],
+   "e": "Piden elegir un coordinador, y García Molina (abusón) es un algoritmo de elección tolerante a fallos. Berkeley sincroniza relojes, y Ricart-Agrawala es de exclusión mutua.",
+   "p": 31,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1415-p2::q14",
+   "t": "t8",
+   "q": "En una de las implementaciones que le pasa para revisión uno de sus técnicos se encuentra con un problema donde han aplicado el algoritmo de Chang y Roberts. ¿Cuál fue el problema?",
+   "o": [
+    "Elección de líder",
+    "Sincronización",
+    "Exclusión mutua"
+   ],
+   "e": "Chang y Roberts es un algoritmo de elección de líder en anillo, de modo que el problema era ese.",
+   "p": 30,
+   "x": "Prueba 2 · 2014/15"
+  },
+  {
+   "id": "ssdd-1920-p2x::q21",
+   "t": "t8",
+   "q": "En el algoritmo de García-Molina, 5 procesos identificados con pid 1,2,3,4,5 se quedan sin coordinador debido al fallo permanente del proceso con pid 6. El proceso 3 se da cuenta e inicia el proceso de elegir un nuevo coordinador, ¿Qué proceso/s recibe/n el primer mensaje de este proceso?",
+   "o": [
+    "Los procesos 4 y 5",
+    "Todos los procesos",
+    "Los procesos 1 y 2",
+    "El proceso con el pid más alto, el 5"
+   ],
+   "e": "En el algoritmo del abusón, un proceso que detecta la caída inicia la elección enviando mensajes solo a los de pid mayor. Por eso, aquí se dirigen a 4 y 5.",
+   "p": 31,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1516-extra::q21",
+   "t": "t8",
+   "q": "En el algoritmo de García Molina si revive un proceso con un identificador mayor, éste será inmediatamente elegido como coordinador. ¿Por qué no puede continuar el anteriormente elegido?",
+   "o": [
+    "Los procesos que reviven no conocerían la identidad del coordinador anterior",
+    "Es falso, puede continuar siendo coordinador el anteriormente elegido",
+    "Supondría un cuello de botella para el coordinador anterior",
+    "Habría que transferir el estado del coordinador antiguo al nuevo"
+   ],
+   "e": "Si el recién llegado no se proclama, no sabría quién coordina. Por eso, en el abusón, el proceso de mayor identificador que revive inicia la elección y gana.",
+   "p": 31,
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-2324-p1r::q9",
+   "t": "t8",
+   "q": "¿Qué función desempeñan los algoritmos de elección?",
+   "o": [
+    "Asignar un rol especial a un proceso",
+    "Ordenar los mensajes",
+    "Controlar el ancho de banda de red",
+    "Optimizar la latencia de la red"
+   ],
+   "e": "Un algoritmo de elección elige un proceso para un rol especial, como coordinador. No trata de ordenar mensajes ni de optimizar la red.",
+   "p": 29,
+   "x": "Prueba 1 · Recuperación · 2023/24"
   },
   {
    "id": "ssdd-2526-p2::q13",
@@ -1002,6 +1624,169 @@
    ],
    "e": "Con soporte hardware, el emisor envía una sola copia y la red la replica donde hace falta, en lugar de una copia por destinatario. Se aprovecha al máximo el ancho de banda.",
    "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-2526-p2::q16",
+   "t": "t9",
+   "q": "Un avión está compuesto por múltiples sensores de presión estática y dinámica que permiten saber la velocidad relativa al aire así como su altitud. Cada uno de estos sensores están conectados a un proceso que envía la información al sistema de control. En un vuelo se da la situación en la que uno de los sensores de presión dinámica falla y envía una lectura errónea. ¿Qué algoritmo distribuido podría ayudar a mitigar este problema y asegurar que el sistema de control reciba datos fiables?",
+   "o": [
+    "Algoritmo de consenso distribuido",
+    "Algoritmo de exclusión mutua distribuida",
+    "Algoritmo de elección del coordinador",
+    "Todos los anteriores"
+   ],
+   "e": "Varios sensores deben acordar un único valor de velocidad, aun si alguno falla o da lecturas distintas. Eso es consenso distribuido, no elección ni exclusión.",
+   "p": 36,
+   "x": "Prueba 2 · 2025/26"
+  },
+  {
+   "id": "ssdd-2425-p2::q16",
+   "t": "t9",
+   "q": "Estás trabajando para una empresa de automoción, diseñando un sistema de seguridad para el despliegue de un airbag en caso de accidente. El sistema está formado por 4 sensores que son capaces de detectar una colisión, los cuales, son leídos por 4 procesos que pueden comunicarse mediante paso de mensajes. Como resultado de un estudio exhaustivo del sistema, la empresa te comunica que existe la posibilidad de que 1 de estos sensores pueda fallar en la detección ¿Qué solución se puede aplicar para solventar este problema?",
+   "o": [
+    "Problema de los generales bizantinos",
+    "Algoritmo de exclusión mutua",
+    "Algoritmo de elección",
+    "Ordenación de eventos"
+   ],
+   "e": "Varios sensores deben acordar si disparar, aunque alguno dé valores erróneos o contradictorios. Eso es acuerdo con fallos arbitrarios: generales bizantinos.",
+   "p": 37,
+   "x": "Prueba 2 · 2024/25"
+  },
+  {
+   "id": "ssdd-1516-p2::q3",
+   "t": "t9",
+   "q": "Un sistema de control de un UAV (vehículo aéreo no tripulado) tiene cuatro rotores controlados por una placa empotrada. Se comunican por WiFi con la placa central que está también en el UAV. El algoritmo de control que determina el nivel de potencia de los rotores está implementado por el proceso P1 en la placa central. Cada uno de los rotores está controlado por un proceso independiente (P2, P3, P4 y P5) ejecutado en su placa respectiva. Todos los rotores deben aumentar/disminuir su potencia exactamente al valor que calcule P1. De no ser así, el UAV se vuelve inestable. ¿Qué problema de coordinación implica?",
+   "o": [
+    "Generales bizantinos",
+    "Consenso",
+    "Consistencia"
+   ],
+   "e": "Si los componentes deben acordar una decisión aunque alguno dé valores erróneos, se trata de generales bizantinos: fallos arbitrarios con necesidad de acuerdo.",
+   "p": 37,
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-1718-p2::q18",
+   "t": "t9",
+   "q": "Las difusiones relacionadas causalmente preservan el orden de la entrega, esto es:",
+   "o": [
+    "causal-mcast",
+    "FIFO-mcast",
+    "FIFO y causal-mcast preservan el orden de la entrega en difusiones relacionadas"
+   ],
+   "e": "Respetar el orden de mensajes relacionados causalmente es la definición de multicast causal. FIFO solo garantiza el orden entre mensajes de un mismo emisor.",
+   "p": 35,
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1920-p2x::q23",
+   "t": "t9",
+   "q": "En Internet tal y como la conocemos en la actualidad ¿Qué mecanismo es más exigente de implementar desde el punto de vista de dificultad de conseguir un funcionamiento correcto?",
+   "o": [
+    "Total Fiable (RTO-mcast)",
+    "FIFO (FO-mcast)",
+    "Causal (CO-mcast)",
+    "Los tres mecanismos son igual de exigentes"
+   ],
+   "e": "El orden total fiable exige que todos los procesos entreguen todos los mensajes en el mismo orden pese a fallos. Eso requiere consenso, mucho más costoso que FIFO o causal, sobre todo en Internet.",
+   "p": 35,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q24",
+   "t": "t9",
+   "q": "Si el proceso que propone el valor es correcto, cualquier proceso correcto ha elegido dicho valor, esta propiedad es",
+   "o": [
+    "Integridad",
+    "Acuerdo",
+    "Terminación",
+    "Liveness"
+   ],
+   "e": "En consenso, integridad significa que, si el proponente es correcto, los procesos correctos eligen su valor. Acuerdo significa que todos eligen el mismo, sea cual sea.",
+   "p": 36,
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-readings::q12",
+   "t": "t9",
+   "q": "El problema de los generales bizantinos con un único traidor no tiene solución con:",
+   "o": [
+    "3 generales",
+    "4 generales",
+    "5 generales"
+   ],
+   "e": "Se necesitan al menos 3f + 1 generales para tolerar f traidores. Con f = 1, hacen falta 4, de modo que con 3 no hay solución.",
+   "p": 37,
+   "x": "Readings · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readings::q13",
+   "t": "t9",
+   "q": "¿Cuál de los siguientes escenarios se parece (y puede ser analizado de igual forma) que el problema de los generales bizantinos?",
+   "o": [
+    "Por motivos de fiabilidad, cinco procesos controlan una misma válvula con dos posiciones abierta/cerrada. Alguno de los procesos puede fallar de forma ocasional aunque estadísticamente se ha observado que no más de uno falla en su decisión sobre la válvula de forma simultánea",
+    "5 procesos intentan determinar cuál de ellos coordinará la dirección de un robot con cuatro órdenes posibles (norte, sur, este y oeste)",
+    "5 procesos necesitan escribir en un proceso diferente los resultados de los cálculos realizados. Para ello, le envían mensajes de forma asíncrona sin esperar respuesta. El proceso receptor guarda la información de forma fiable a modo de log"
+   ],
+   "e": "El problema de los generales bizantinos consiste en que varios procesos, algunos quizá defectuosos, acuerden una decisión binaria. Cinco controladores redundantes de una válvula abierta/cerrada tienen esa misma estructura.",
+   "p": 37,
+   "x": "Readings · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readingsx::q2",
+   "t": "t9",
+   "q": "Cualquier algoritmo de consenso correcto debe tener las siguientes características:",
+   "o": [
+    "Terminación, validez, integridad y acuerdo",
+    "Terminación, validez y acuerdo",
+    "Terminación, validez, tolerancia a fallos y acuerdo",
+    "Terminación, completitud, integridad y acuerdo"
+   ],
+   "e": "El consenso exige terminación, acuerdo e integridad; aquí la validez se enumera aparte como condición sobre el valor elegido. Completitud y tolerancia no son propiedades del consenso.",
+   "p": 36,
+   "x": "Lecturas · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readingsx::q6",
+   "t": "t9",
+   "q": "En el problema de los generales bizantinos, con tres generales y permitiendo que uno sea un traidor:",
+   "o": [
+    "No existe algoritmo que garantice la solución de las condiciones del problema",
+    "El algoritmo OM resuelve la situación",
+    "Se añadiría un nuevo general para tener una solución de 4 generales que sí es resoluble"
+   ],
+   "e": "Se necesitan al menos 3f + 1 generales para tolerar f traidores. Con 3 generales y un traidor no hay algoritmo que garantice una solución.",
+   "p": 37,
+   "x": "Lecturas · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-extra::q18",
+   "t": "t9",
+   "q": "¿Qué caracteriza a la multidifusión confiable (R-mcast)?",
+   "o": [
+    "Todos los procesos del grupo reciben el mensaje una vez",
+    "Se dispone de soporte de los protocolos de red para la multidifusión",
+    "Se envía el mensaje a cada miembro del grupo usando un protocolo de transporte confiable",
+    "Todos los mensajes van firmados digitalmente"
+   ],
+   "e": "La multidifusión confiable garantiza que todos los miembros correctos del grupo entregan el mensaje, y una sola vez (integridad y acuerdo). No depende del soporte de red ni de firmas.",
+   "p": 34,
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-2324-p1r::q8",
+   "t": "t9",
+   "q": "¿Cuál de las siguientes técnicas se utiliza comúnmente para la detección y recuperación de fallos en protocolos distribuidos?",
+   "o": [
+    "Algoritmos de consenso",
+    "Criptografía asimétrica",
+    "Detección de intrusiones",
+    "Compresión de datos"
+   ],
+   "e": "Los algoritmos de consenso permiten a los procesos correctos acordar el estado o quién toma el relevo pese a los fallos. Las otras opciones son técnicas de seguridad o de eficiencia.",
+   "p": 36,
+   "x": "Prueba 1 · Recuperación · 2023/24"
   },
   {
    "id": "ssdd-2526-p2::q17",
@@ -1365,6 +2150,568 @@
    "e": "En la consistencia estricta, cualquier lectura devuelve siempre el valor de la última escritura, como si existiera una sola copia.",
    "p": 46,
    "x": "Prueba 2 · Extraordinaria · 2020/21"
+  },
+  {
+   "id": "ssdd-2324-p2x::q12",
+   "t": "t10",
+   "q": "¿Qué métodos de replicación no aseguran una consistencia estricta?",
+   "o": [
+    "Métodos optimistas",
+    "Métodos pesimistas",
+    "Ambos métodos aseguran una consistencia estricta",
+    "Ambos métodos no aseguran una consistencia estricta"
+   ],
+   "e": "Los métodos optimistas dejan actualizar por separado y resuelven conflictos después, de modo que las réplicas divergen temporalmente: no hay consistencia estricta.",
+   "p": 46,
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p2x::q13",
+   "t": "t10",
+   "q": "Complete la siguiente frase: «La disponibilidad es inversamente proporcional a...»",
+   "o": [
+    "La carga del sistema",
+    "El coste del sistema",
+    "La redundancia del sistema",
+    "La fiabilidad del sistema"
+   ],
+   "e": "A mayor carga, el sistema se satura y responde menos peticiones, de modo que baja la disponibilidad. La redundancia y la fiabilidad, en cambio, la favorecen.",
+   "x": "Prueba 2 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-2223-p2::q21",
+   "t": "t10",
+   "q": "Escoja la definición más ajustada a protocolo líder/seguidores",
+   "o": [
+    "Protocolo para conseguir consistencia débil donde un nodo tiene un rol distinguido del resto",
+    "Protocolo para conseguir consistencia débil en el que todos los nodos pueden actuar como líder o seguidor en cada transacción",
+    "Protocolo para conseguir consistencia fuerte donde un nodo tiene un rol distinguido del resto",
+    "Protocolo para conseguir consistencia débil donde los nodos seguidores almacenan una copia parcial del líder"
+   ],
+   "e": "En líder/seguidores, un nodo distinguido recibe las escrituras y las propaga. Si la propagación es asíncrona, los seguidores pueden ir retrasados, y de ahí la consistencia débil.",
+   "p": 42,
+   "x": "Prueba 2 · 2022/23"
+  },
+  {
+   "id": "ssdd-2223-p2x::q20",
+   "t": "t10",
+   "q": "¿Cuál de las siguientes estrategias de replicación ofrece mayor consistencia?",
+   "o": [
+    "Basados en transacciones",
+    "Replicación asíncrona",
+    "Consistencia eventual",
+    "Ordenación débil"
+   ],
+   "e": "Las transacciones aplican la actualización a todas las réplicas de forma atómica. Replicación asíncrona o consistencia eventual admiten divergencias temporales.",
+   "x": "Prueba 2 · Extraordinaria · 2022/23"
+  },
+  {
+   "id": "ssdd-2021-p2x::q24",
+   "t": "t10",
+   "q": "¿Cuál es la estrategia más simple para implementar consistencia débil (weak)?",
+   "o": [
+    "Las operaciones se realizan sobre el leader, y éste se encarga de actualizar los (followers)",
+    "Se utiliza un protocolo two phase commit protocol",
+    "Un sistema de réplicas basado en quorum con un mínimo 2R copias de lectura y W copias de escritura",
+    "El cliente actualiza todas las réplicas de forma simultánea mediando invocaciones concurrentes"
+   ],
+   "e": "Con líder y seguidores, todo se hace sobre el líder, que después propaga. Es lo más sencillo, y los seguidores pueden quedar retrasados: consistencia débil.",
+   "p": 42,
+   "x": "Prueba 2 · Extraordinaria · 2020/21"
+  },
+  {
+   "id": "ssdd-1920-p2::q32",
+   "t": "t10",
+   "q": "Un modelo de consistencia fuerte:",
+   "o": [
+    "utiliza un esquema de replicación pesimista",
+    "utiliza un esquema de replicación optimista",
+    "es válido cuando hay pocos accesos concurrentes en escritura",
+    "permite actualizaciones locales sin ningún tipo de restricciones"
+   ],
+   "e": "Para evitar divergencias, la consistencia fuerte coordina antes de permitir el acceso, de modo que usa un esquema pesimista. Un esquema optimista las resuelve después.",
+   "p": 46,
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2x::q7",
+   "t": "t10",
+   "q": "¿Qué método de replicación no es un método pesimista?",
+   "o": [
+    "Vectores de versiones",
+    "Copia primaria",
+    "Réplicas activas",
+    "Quorum"
+   ],
+   "e": "Los vectores de versiones permiten trabajar sin bloquear y detectar conflictos a posteriori, de modo que es optimista. Copia primaria, réplicas activas y quorum previenen divergencias.",
+   "p": 39,
+   "x": "Prueba 2 · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-p2::q6",
+   "t": "t10",
+   "q": "Un middleware con RPC implementa un servicio de backup con la función bool WriteData(Vector v) que escribe de forma simultánea en 4 discos independientes situados en 4 centros de cálculo localizados en 4 ciudades distintas de Europa (para cumplir con la legislación europea), en su opinión ¿dicha interfaz y funcionalidad proporciona transparencia de replicación?",
+   "o": [
+    "Sí",
+    "No"
+   ],
+   "e": "El cliente llama a una sola función, y la existencia de 4 copias queda oculta. Esa es la transparencia de replicación, que el temario define como no ser consciente de las réplicas.",
+   "p": 39,
+   "x": "Prueba 2 · 2015/16"
+  },
+  {
+   "id": "ssdd-1415-p1::q7",
+   "t": "t10",
+   "q": "Un middleware hipotético mantiene dos copias de cada servicio accedido. El programador, cuando actualiza el estado del recurso, debe recordar también de actualizar su copia. ¿Qué principio viola este mecanismo?",
+   "o": [
+    "La transparencia de replicación",
+    "Ninguna de las anteriores",
+    "La transparencia de concurrencia",
+    "La transparencia de acceso"
+   ],
+   "e": "Si el programador debe gestionar las dos copias, sabe que existen. El temario define la transparencia de replicación como que los usuarios no conozcan las réplicas.",
+   "p": 39,
+   "x": "Prueba 1 · 2014/15"
+  },
+  {
+   "id": "ssdd-1920-p1x::q4",
+   "t": "t10",
+   "q": "Se desea implementar un modelo de consistencia fuerte, en el que todos los servidores mantienen siempre copias actualizadas de ficheros. ¿Qué tipo de consistencia se necesita garantizar?",
+   "o": [
+    "Coherencia de replicación",
+    "Coherencia de concurrencia",
+    "Coherencia de cachés",
+    "Coherencia ante fallos"
+   ],
+   "e": "Se trata de que todas las copias en distintos servidores estén siempre actualizadas, y esa es la coherencia entre réplicas.",
+   "p": 46,
+   "x": "Prueba 1 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-2324-p2::q15",
+   "t": "t10",
+   "q": "En un sistema de replicación de 7 nodos basado en «quorum assembly». ¿Cuál de los siguientes sería una configuración ROWA?",
+   "o": [
+    "R=1, W=7",
+    "R=1, W=4",
+    "R=4, W=1",
+    "R=7, W=7"
+   ],
+   "e": "ROWA significa Read One, Write All: se lee de una réplica y se escribe en todas. Con 7 nodos, eso es R = 1 y W = 7.",
+   "p": 53,
+   "x": "Prueba 2 · 2023/24"
+  },
+  {
+   "id": "ssdd-2324-p1x::q3",
+   "t": "t10",
+   "q": "¿Qué es la consistencia en un sistema distribuido?",
+   "o": [
+    "La capacidad de mantener el mismo valor para un registro en todos los nodos",
+    "La velocidad con la que se pueden añadir nuevos componentes",
+    "La capacidad de funcionar solo durante horas específicas del día",
+    "La habilidad de funcionar sin conexión a internet"
+   ],
+   "e": "Es la propiedad que refleja si los nodos ven el mismo valor de un dato. El temario la relaciona con qué valores pueden observar los lectores tras una actualización.",
+   "x": "Prueba 1 · Extraordinaria · 2023/24"
+  },
+  {
+   "id": "ssdd-1920-p2::q27",
+   "t": "tx",
+   "q": "En transacciones, ¿qué propiedad me garantiza que un sistema transaccional ejecuta una transacción entre estados consistentes?",
+   "o": [
+    "Consistency",
+    "Atomicity",
+    "Isolation",
+    "Durability"
+   ],
+   "e": "La C de ACID garantiza que la transacción lleva el sistema de un estado consistente a otro.",
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q28",
+   "t": "tx",
+   "q": "Indique la respuesta más correcta. La «actualización perdida» en transacciones:",
+   "o": [
+    "Ocurre cuando una transacción utiliza un valor obsoleto para fijar un nuevo estado",
+    "El resto de respuestas son todas correctas",
+    "Ocurre siempre entre transacciones que sólo leen",
+    "Ocurre cuando una transacción de lectura y una de actualización se ejecutan de forma concurrente"
+   ],
+   "e": "Es su definición: una transacción usa un valor obsoleto para calcular el nuevo estado y sobrescribe el efecto de otra. No aparece con solo lecturas.",
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q29",
+   "t": "tx",
+   "q": "En un sistema transaccional ¿Qué sistema de control de concurrencia detecta problemas a posteriori y puede ser necesario deshacer?",
+   "o": [
+    "Control optimista",
+    "Bloqueos",
+    "Ordenación",
+    "Abusón de García Molina"
+   ],
+   "e": "El control optimista ejecuta sin bloquear y valida al confirmar. Si detecta conflicto a posteriori, aborta la transacción.",
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q30",
+   "t": "tx",
+   "q": "En un sistema transaccional, El two-phase locking o bloqueo en dos fases (señale la más correcta)",
+   "o": [
+    "Garantiza equivalencia secuencial",
+    "Una txn adquiere y libera bloqueos en orden de acceso a los objetos",
+    "Todas las propiedades de las otras respuestas son ciertas",
+    "Previene lecturas sucias"
+   ],
+   "e": "Al no adquirir bloqueos tras liberar alguno, las transacciones conflictivas siguen un orden equivalente a una ejecución secuencial.",
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2::q31",
+   "t": "tx",
+   "q": "La fiabilidad de un sistema es:",
+   "o": [
+    "una medida de conformidad con una especificación autorizada de su comportamiento",
+    "la tasa de fallos de ese sistema en un periodo concreto de tiempo",
+    "la seguridad de un sistema en cuanto a que no pueda ocasionar daños a personas",
+    "un concepto amplio que incluye todas las anteriores respuestas"
+   ],
+   "e": "La fiabilidad mide cuánto se ajusta el comportamiento del sistema a lo especificado. La tasa de fallos es solo una forma de cuantificarla, y no causar daños es otro concepto (seguridad, safety).",
+   "x": "Prueba 2 · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q26",
+   "t": "tx",
+   "q": "¿Dónde se aplica principalmente el concepto de transacciones distribuidas?",
+   "o": [
+    "Bases de datos distribuidas",
+    "Sistemas operativos distribuidos",
+    "Redes de computadores de área local",
+    "Sistemas distribuidos de sistemas empotrados"
+   ],
+   "e": "Las transacciones distribuidas surgen para mantener ACID cuando los datos están en varios nodos, como en bases de datos distribuidas.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q27",
+   "t": "tx",
+   "q": "En una única transacción donde recibo tres ingresos de tres cuentas distintas en mi cuenta, puedo ver como mi saldo se incrementa las tres veces, ese sistema transaccional tiene mal implementado la propiedad:",
+   "o": [
+    "Aislamiento (Isolation)",
+    "Atomicidad (Atomicity)",
+    "Consistencia (Consistency)",
+    "Durabilidad (Durability)"
+   ],
+   "e": "Ver cómo aumenta el saldo por pasos muestra estados intermedios de la transacción. El aislamiento garantiza que esos estados no sean visibles.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q28",
+   "t": "tx",
+   "q": "En una única transacción donde recibo tres ingresos de 10 euros de tres cuentas distintas en mi cuenta, al final de la transacción sólo tengo 20 euros más. Con la información proporcionada, ¿qué propiedad no tiene que ver nada con el error?",
+   "o": [
+    "Durabilidad (Durability)",
+    "Atomicidad (Atomicity)",
+    "Consistencia (Consistency)",
+    "Aislamiento (Isolation)"
+   ],
+   "e": "Falta dinero al terminar: puede deberse a que no se aplicó todo, a un estado incorrecto o a interferencias. La durabilidad solo protege lo ya confirmado, y no tiene relación con esto.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q29",
+   "t": "tx",
+   "q": "Una agencia de viajes consigue, de forma satisfactoria, la reserva de 150 plazas en un mismo Airbus A320 con una única transacción cuando dicho avión tiene solo 120 plazas disponibles, ese sistema transaccional tiene mal implementada la propiedad:",
+   "o": [
+    "Consistencia (Consistency)",
+    "Atomicidad (Atomicity)",
+    "Aislamiento (Isolation)",
+    "Durabilidad (Durability)"
+   ],
+   "e": "Reservar más plazas de las que tiene el avión viola una regla de integridad de los datos. Eso es falta de consistencia, la C de ACID.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q30",
+   "t": "tx",
+   "q": "Se lanzan cien transacciones simultáneas de lectura para calcular el balance de ocupación de los aviones de una aerolínea, durante ese proceso, ninguna otra transacción se está ejecutando o se lanza en el sistema, ¿Qué tipo de problemas es más probable que surja?",
+   "o": [
+    "No surge ningún problema",
+    "Actualizaciones perdidas",
+    "Lecturas inconsistentes",
+    "Problemas Write-Write"
+   ],
+   "e": "Dos lecturas no entran en conflicto: las transacciones que solo leen no modifican nada, así que pueden ejecutarse simultáneamente sin problemas.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q31",
+   "t": "tx",
+   "q": "Salvaguardando el sistema de lecturas sucias/escrituras prematuras ¿Qué técnica tiene más potencial de paralelismo?",
+   "o": [
+    "Bloqueo estricto en dos fases (Strict Two-Phase Locking)",
+    "Sistema totalmente secuencial",
+    "Bloqueo en dos fases (Two-Phase Locking)",
+    "Todos los sistemas tienen el mismo potencial de paralelismo"
+   ],
+   "e": "Una ejecución secuencial no tiene paralelismo. El bloqueo estricto en dos fases mantiene los bloqueos hasta confirmar, evitando lecturas sucias y permitiendo paralelismo.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q32",
+   "t": "tx",
+   "q": "Como administrador de un sistema transaccional con muchos objetos donde existe muy poca concurrencia en el acceso a los mismos objetos por parte de las transacciones que se lanzan. ¿Qué sistema de control de concurrencia habilitaría?",
+   "o": [
+    "Optimista",
+    "Ordenación",
+    "Sistema secuencial",
+    "Bloqueo estricto en dos fases (Strict Two-Phase Locking)"
+   ],
+   "e": "Con poca concurrencia, los conflictos son raros. El control optimista no bloquea y solo valida al confirmar, de modo que apenas paga costes.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q33",
+   "t": "tx",
+   "q": "Como administrador de un sistema transaccional con pocos objetos donde existe mucha concurrencia en el acceso a los mismos objetos por parte de las transacciones de escritura que se lanzan. ¿Qué sistema de control de concurrencia habilitaría?",
+   "o": [
+    "Bloqueo estricto en dos fases (Strict Two-Phase Locking)",
+    "Ordenación",
+    "Sistema secuencial",
+    "Optimista"
+   ],
+   "e": "Con mucha concurrencia, los conflictos son frecuentes y el control optimista abortaría mucho. El bloqueo estricto en dos fases los previene.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q34",
+   "t": "tx",
+   "q": "En el two-phase-commit-protocol, si un participante no responde:",
+   "o": [
+    "El coordinador aborta toda la transacción",
+    "El resto de participantes consuma",
+    "Se abortan las escrituras pero las lecturas progresan",
+    "Se espera hasta que conteste"
+   ],
+   "e": "2PC exige unanimidad, así que el coordinador no puede confirmar sin el voto de todos. Si un participante no responde tras un timeout, aborta.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1920-p2x::q35",
+   "t": "tx",
+   "q": "¿En qué versión del TPCP los mensajes tienen que transportar el «abortList» en el control de las transacciones anidadas?",
+   "o": [
+    "Versión plana",
+    "Versión jerárquica",
+    "En las dos",
+    "En ninguna"
+   ],
+   "e": "En 2PC anidado plano, el coordinador contacta directamente a todos, y cada participante debe saber qué subtransacciones abortaron: por eso se transporta abortList.",
+   "x": "Prueba 2 · Extraordinaria · 2019/20"
+  },
+  {
+   "id": "ssdd-1718-p2::q23",
+   "t": "tx",
+   "q": "¿Qué tipo de fallo se produce cuando un sector de un disco de almacenamiento está corrupto y no se puede leer ni escribir en él?",
+   "o": [
+    "Permanente",
+    "Intermitente",
+    "Transitorio"
+   ],
+   "e": "Un sector corrupto no se arregla solo y falla cada vez que se accede. Un fallo transitorio desaparece y uno intermitente aparece y desaparece.",
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-p2::q24",
+   "t": "tx",
+   "q": "Indique cuál de las siguientes relaciones causa-efecto es correcta:",
+   "o": [
+    "Fallo-Error-Avería",
+    "Error-Fallo-Avería",
+    "Fallo-Avería-Error"
+   ],
+   "e": "Un fallo (fault) produce un error en el estado, y este puede llevar a una avería (failure) visible. Es la cadena clásica de la fiabilidad.",
+   "x": "Prueba 2 · 2017/18"
+  },
+  {
+   "id": "ssdd-1516-p3::q4",
+   "t": "tx",
+   "q": "¿Cuáles son los tipos de fallos principales que se consideran en un SD?",
+   "o": [
+    "Omisión, temporales y arbitrarios",
+    "Replicación, temporales y bizantinos",
+    "Arbitrarios, temporales y bizantinos"
+   ],
+   "e": "La clasificación habitual de Coulouris distingue fallos de omisión, temporales y arbitrarios. Bizantino es otro nombre de arbitrario, y replicación no es un tipo de fallo.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q17",
+   "t": "tx",
+   "q": "En la evaluación de sistemas transaccionales, puede no ser imprescindible aunque muy deseable para el correcto funcionamiento del sistema transaccional cumplir ciertas propiedades. Indique la opción correcta:",
+   "o": [
+    "Atomicidad y consistencia son imprescindibles",
+    "Atomicidad es imprescindible",
+    "Consistencia es imprescindible",
+    "Ninguna de las propiedades es imprescindible"
+   ],
+   "e": "La solución da por imprescindibles la atomicidad y la consistencia. El aislamiento y la durabilidad se pueden relajar en algunos sistemas para ganar rendimiento.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q18",
+   "t": "tx",
+   "q": "El control de concurrencia en un sistema transaccional tiene como objetivo:",
+   "o": [
+    "Aumentar la concurrencia",
+    "Ejecutar secuencialmente las transacciones",
+    "Disminuir la concurrencia",
+    "Serializar todas las acciones"
+   ],
+   "e": "El objetivo es aprovechar al máximo la concurrencia manteniendo la equivalencia secuencial. Ejecutar todo en serie sería correcto, pero ineficiente.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q19",
+   "t": "tx",
+   "q": "Cuando una transacción utiliza un valor obsoleto para fijar un nuevo estado, estamos hablando de:",
+   "o": [
+    "Actualización perdida",
+    "Lectura inconsistente",
+    "Condición de carrera",
+    "Escritura sucia"
+   ],
+   "e": "Actualización perdida: una transacción escribe un valor calculado a partir de una lectura ya obsoleta y machaca lo escrito por otra.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q20",
+   "t": "tx",
+   "q": "En un sistema transaccional, marque la combinación de operaciones no conflictiva:",
+   "o": [
+    "Lectura-Lectura",
+    "Escritura-Lectura",
+    "Lectura-Escritura",
+    "Escritura-Escritura"
+   ],
+   "e": "Dos lecturas no modifican nada, así que pueden intercambiarse sin afectar al resultado. Basta que haya una escritura para que exista conflicto.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q21",
+   "t": "tx",
+   "q": "En el Two-phase Commit Protocol ¿cuál es la siguiente orden en la secuencia de pasos a seguir para la consumación, una vez que el cliente pide la consumación al coordinador?",
+   "o": [
+    "El coordinador consulta a cada participante",
+    "El coordinador envía consumación a todos los participantes",
+    "El cliente envía consumación al resto de participantes",
+    "Los participantes envían consumación al cliente"
+   ],
+   "e": "Primera fase: el coordinador pregunta a cada participante si puede confirmar (canCommit). Solo tras recibir sus votos, en la segunda fase, decide y comunica la consumación.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q22",
+   "t": "tx",
+   "q": "En un sistema transaccional, el «recovery file» almacena la historia de todas las transacciones. Esto es:",
+   "o": [
+    "Logging",
+    "Shadow version",
+    "TPCP",
+    "Concurrency control"
+   ],
+   "e": "Logging consiste en registrar en un fichero de recuperación la historia de las transacciones. Shadow version usa, en cambio, copias alternativas de los datos.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q23",
+   "t": "tx",
+   "q": "En un sistema transaccional ¿cuál de las siguientes propuestas para la prevención de los interbloqueos presenta más baja concurrencia?",
+   "o": [
+    "Bloqueo todo al principio",
+    "Control optimista",
+    "Adquiriendo/liberando bloqueos en orden",
+    "Timeouts"
+   ],
+   "e": "Bloquear todo al principio mantiene los recursos ocupados aunque aún no se usen, y por tanto limita más que el resto la concurrencia.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-p3::q24",
+   "t": "tx",
+   "q": "Cuando predominan las transacciones de escritura ¿qué gestión de conflictos es la adecuada?",
+   "o": [
+    "Bloqueo en dos fases",
+    "Ordenación",
+    "Control optimista",
+    "Ninguna"
+   ],
+   "e": "Con muchas escrituras, los conflictos son frecuentes: el control optimista abortaría mucho. Los bloqueos en dos fases los previenen de antemano.",
+   "x": "Prueba 3 · 2015/16"
+  },
+  {
+   "id": "ssdd-1516-extra::q24",
+   "t": "tx",
+   "q": "¿Qué forma de implementación del archivo de recuperación (recovery file) es más rápido al recuperar?",
+   "o": [
+    "Versiones Sombra (Shadow)",
+    "Logging",
+    "TPCP",
+    "Las tres técnicas tienen las mismas prestaciones en ese proceso"
+   ],
+   "e": "Con versiones sombra, basta con conmutar a la versión anterior. Con logging, hay que recorrer y rehacer el registro.",
+   "x": "Extra · 2015/16"
+  },
+  {
+   "id": "ssdd-1718-readingsx::q1",
+   "t": "tx",
+   "q": "Los detectores de fallos (failure detectors) en sistemas distribuidos deben proporcionar dos propiedades:",
+   "o": [
+    "Completitud y exactitud",
+    "Sincronización y tolerancia a fallos",
+    "Completitud y sincronización",
+    "Exactitud y tolerancia a fallos"
+   ],
+   "e": "Completitud: todo fallo acaba detectándose. Exactitud: no se acusa de fallo a un proceso correcto. Son las dos propiedades de un detector.",
+   "x": "Lecturas · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-1718-readingsx::q7",
+   "t": "tx",
+   "q": "Cuando calculas la disponibilidad de sistemas complejos, si tienes N componentes que constituyen un único punto de fallo con una disponibilidad del 80 por ciento, la disponibilidad global será:",
+   "o": [
+    "La multiplicación de las disponibilidades de los distintos componentes",
+    "80 %",
+    "La suma de las disponibilidades de los distintos componentes"
+   ],
+   "e": "Si los N componentes forman un único sistema en serie, deben funcionar todos a la vez. Suponiendo fallos independientes, la disponibilidad total es el producto de las individuales.",
+   "x": "Lecturas · Extraordinaria · 2017/18"
+  },
+  {
+   "id": "ssdd-2021-p2::q4",
+   "t": "tx",
+   "q": "¿En qué modelo de log de replicación una actualización de la versión de la base de datos en solo una de las réplicas, puede causar problemas?",
+   "o": [
+    "Log basado en adelanto de escritura (write-ahead)",
+    "Log basado en sentencias/declaraciones (Statement-based)",
+    "Log basado en lógica (Logical-base)",
+    "En ningún caso hay problema mientras la base de datos (Oracle, Mysql, etc.) sea la misma"
+   ],
+   "e": "El log write-ahead describe cambios a muy bajo nivel, ligados al formato de almacenamiento. Si una réplica cambia de versión, el formato puede no coincidir.",
+   "x": "Prueba 2 · 2020/21"
+  },
+  {
+   "id": "ssdd-2021-p2::q5",
+   "t": "tx",
+   "q": "¿En qué modelo de log de replicación una sentencia SQL con una referencia a un número aleatorio, puede causar problemas?",
+   "o": [
+    "Log basado en sentencias/declaraciones (Statement-based)",
+    "Log basado en adelanto de escritura (Write-ahead)",
+    "Log basado en lógica (Logical-base)",
+    "En ningún caso hay problema"
+   ],
+   "e": "Con log de sentencias, se reenvía la SQL y cada réplica la ejecuta por su cuenta. Con una función no determinista, como un aleatorio, cada una obtendría un valor distinto.",
+   "x": "Prueba 2 · 2020/21"
   },
   {
    "id": "t5-01",

@@ -2,7 +2,8 @@
  *
  * Sin problemas ni comunicación indirecta (la selección se hace en tools/build_teoria.py).
  * En data/teoria_p2.json la primera opción es la correcta; aquí se barajan. Al responder se
- * dice en el momento si está bien y por qué, y al acabar la tanda, la puntuación. Primero salen
+ * dice en el momento si está bien y por qué, y al acabar la tanda, la puntuación. Solo salen
+ * preguntas de examen, salvo que se marque la casilla de las redactadas, que van detrás. Primero
  * las que aún no se han visto; después, las que se fallaron la última vez.
  */
 
@@ -10,12 +11,13 @@ const KEY = "examinador:v1:teoria";
 const ROUND = 10;
 const LETTERS = ["a", "b", "c", "d"];
 // «Ninguna de las anteriores» y similares van siempre al final
-const LAST = /^(tod[oa]s (los|las|son|est)|ningun[oa] (de|es|respuesta)|ambos |no hay relación)/i;
+const LAST = /(otras|anteriores) respuestas|^(el resto de|ningun[oa] de|en ningun|en las dos|ambos)/i;
+const LAST_SHORT = /^(tod[oa]s (los|las|son|est)|ningun[oa] (de|es|respuesta)|ambos |no hay relación)/i;
 
 let data = null;
 let ctx = null; // { openPage(page) }
 let root = null;
-let saved = null; // { last: {id: 1|0}, rounds: [{date, ok, total, topic}], current }
+let saved = null; // { own: incluir las redactadas, last: {id: 1|0}, rounds: [{date, ok, total, topic}], current }
 
 const $ = (selector) => root.querySelector(selector);
 const esc = (value) =>
@@ -37,9 +39,9 @@ function shuffle(list) {
 function load() {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY)) || {};
-    return { last: stored.last || {}, rounds: stored.rounds || [], current: stored.current || null };
+    return { own: Boolean(stored.own), last: stored.last || {}, rounds: stored.rounds || [], current: stored.current || null };
   } catch {
-    return { last: {}, rounds: [], current: null };
+    return { own: false, last: {}, rounds: [], current: null };
   }
 }
 
@@ -65,7 +67,7 @@ export function renderTheoryBanner() {
       <span class="th-banner-cards" aria-hidden="true"><i></i><i></i><i>?</i></span>
       <span class="th-banner-text">
         <strong>Preguntas teóricas · Prueba 2</strong>
-        <span>Tarjetas de una en una, en tandas de 10, con la explicación al momento. Sin problemas
+        <span>Preguntas de todos los exámenes, en tandas de 10 tarjetas, con la explicación al momento. Sin problemas
         ni comunicación indirecta. ${note}</span>
       </span>
       <span class="btn primary">${current ? "Continuar" : "Empezar"}</span>
@@ -98,7 +100,10 @@ export async function openTheory(view, context) {
 const isOpen = () => location.hash.startsWith("#/teoria");
 const question = (id) => data.questions.find((q) => q.id === id);
 const topicName = (id) => data.topics.find((t) => t.id === id)?.title || "Todos los temas";
-const inTopic = (topic) => data.questions.filter((q) => topic === "all" || q.t === topic);
+const isExtra = (id) => Boolean(data.topics.find((t) => t.id === id)?.extra);
+// Las de examen llevan «x»; las redactadas a partir de los apuntes solo salen si se piden
+const inTopic = (topic) =>
+  data.questions.filter((q) => (q.x || saved.own) && (topic === "all" ? !isExtra(q.t) : q.t === topic));
 
 /* ------------------------------------------------------------------ Inicio */
 
@@ -108,8 +113,9 @@ function showStart() {
     .map((topic) => {
       const list = inTopic(topic.id);
       const known = list.filter((q) => saved.last[q.id] === 1).length;
-      return `<button type="button" class="th-topic ${topic.id === "all" ? "all" : ""}" data-topic="${topic.id}">
+      return `<button type="button" class="th-topic ${topic.id === "all" ? "all" : isExtra(topic.id) ? "extra" : ""}" data-topic="${topic.id}">
           <strong>${esc(topic.title)}</strong>
+          ${isExtra(topic.id) ? "<span>Transacciones, fiabilidad y otros. No entra en «Todos los temas».</span>" : ""}
           <span>${known} de ${list.length} acertadas</span>
           <i style="--done:${(known / list.length) * 100}%"></i>
         </button>`;
@@ -128,12 +134,19 @@ function showStart() {
       <a class="back-link" href="#/" data-back>← Exámenes</a>
       <h1>Preguntas teóricas</h1>
       <p class="th-lead">Prueba 2 de Sistemas Distribuidos. ${ROUND} tarjetas por tanda: respondes, ves si has
-        acertado y por qué, y pasas a la siguiente. No hay problemas de cálculo ni con figuras, y no entra
+        acertado y por qué, y pasas a la siguiente. Las preguntas salen de todos los exámenes publicados. No hay problemas de cálculo ni con figuras, y no entra
         comunicación indirecta (tema 4).</p>
       ${pending ? `<p class="th-resume"><button type="button" class="btn primary">Continuar la tanda, pregunta ${done + 1} de ${pending.items.length}</button></p>` : ""}
       <div class="th-topics">${chips}</div>
+      <label class="th-own"><input type="checkbox" ${saved.own ? "checked" : ""} /> <span>Incluir también ${data.questions.filter((q) => !q.x).length} preguntas que no son de examen, redactadas a partir de los apuntes</span></label>
       ${history}
     </div>`;
+  $(".th-own input").addEventListener("change", (event) => {
+    saved.own = event.target.checked;
+    save();
+    showStart();
+    $(".th-own input").focus();
+  });
   $(".th-resume button")?.addEventListener("click", showCard);
   root.querySelectorAll("[data-topic]").forEach((button) =>
     button.addEventListener("click", () => startRound(button.dataset.topic)),
@@ -143,7 +156,11 @@ function showStart() {
 /* ------------------------------------------------------------------- Tanda */
 
 function draw(topic) {
-  const rank = (q) => (saved.last[q.id] === undefined ? 0 : saved.last[q.id] === 0 ? 1 : 2);
+  // Primero las de examen sin ver y las falladas; después las redactadas; al final, las acertadas
+  const rank = (q) => {
+    if (saved.last[q.id] === 1) return 4;
+    return (q.x ? 0 : 2) + (saved.last[q.id] === 0 ? 1 : 0);
+  };
   const list = shuffle(inTopic(topic)).sort((a, b) => rank(a) - rank(b)); // sort es estable
   return shuffle(list.slice(0, ROUND));
 }
@@ -153,7 +170,7 @@ function startRound(topic, questions = draw(topic)) {
     topic,
     items: questions.map((q) => {
       const order = shuffle(q.o.map((_, i) => i));
-      const last = order.filter((i) => q.o[i].length < 45 && LAST.test(q.o[i]));
+      const last = order.filter((i) => LAST.test(q.o[i]) || (q.o[i].length < 45 && LAST_SHORT.test(q.o[i])));
       return { id: q.id, order: [...order.filter((i) => !last.includes(i)), ...last], pick: null };
     }),
   };
