@@ -98,6 +98,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 ├── tools/build_lab_tests.py  # Valida los bancos y genera data/lab_tests.json
 ├── tools/lab_enunciados.py   # Preguntas basadas en los enunciados (lab_tests/enunciados/)
 ├── tools/build_teoria.py     # Genera data/teoria_p2.json (exámenes y tools/teoria_p2.txt)
+├── tools/marcar_version.py  # Marca la versión de js y css al publicar (lo usa el workflow)
 ├── tools/lab_codigo.py       # Extrae el código que responde a cada pregunta
 ├── tools/lab_anexo.py        # Anexo de los apuntes: el código de cada pregunta
 ├── tools/lab_fragmentos.json # Fragmentos de código extraídos (generado)

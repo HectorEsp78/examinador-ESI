@@ -18,7 +18,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
@@ -27,6 +27,11 @@ jobs:
       - name: Configurar Pages
         uses: actions/configure-pages@v5
 
+      # GitHub Pages deja que el navegador guarde los archivos 10 minutos. Con la versión en la
+      # dirección de cada módulo y hoja de estilos, al recargar no se mezclan los viejos y los nuevos.
+      - name: Marcar la versión de los archivos
+        run: python3 tools/marcar_version.py app "${GITHUB_SHA::8}"
+
       - name: Empaquetar la aplicación
         uses: actions/upload-pages-artifact@v3
         with:
@@ -34,4 +39,15 @@ jobs:
 
       - name: Publicar
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # A veces GitHub todavía no encuentra el paquete recién subido: se espera y se reintenta
+      - name: Esperar para reintentar
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar (segundo intento)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
