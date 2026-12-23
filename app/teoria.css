@@ -19,6 +19,13 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-banner-cards i:nth-child(2) { transform: translateX(7px) rotate(12deg); }
 
 /* Elección de tema */
+.th-total { margin: 1.2rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.th-total p { margin: 0; }
+.th-total strong { font-size: 1.5rem; }
+.th-total-bar { display: flex; overflow: hidden; height: 8px; margin: 0.55rem 0; border-radius: 999px; background: var(--line); }
+.th-total-bar .ok { background: var(--green); }
+.th-total-bar .bad { background: #c0392b; }
+.th-total .th-total-note { color: var(--muted); font-size: 0.85rem; }
 .th-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.8rem; }
 .th-topic { position: relative; overflow: hidden; padding: 1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
 .th-topic:hover { border-color: var(--amber); box-shadow: var(--shadow); }

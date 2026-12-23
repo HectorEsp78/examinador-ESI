@@ -106,6 +106,19 @@ const isExtra = (id) => Boolean(data.topics.find((t) => t.id === id)?.extra);
 const inTopic = (topic) =>
   data.questions.filter((q) => (q.x || saved.own) && (topic === "all" ? !isExtra(q.t) : q.t === topic));
 
+/* Cuántas se han respondido alguna vez, del total que puede salir */
+function totals() {
+  const list = data.questions.filter((q) => q.x || saved.own);
+  const ok = list.filter((q) => saved.last[q.id] === 1).length;
+  const bad = list.filter((q) => saved.last[q.id] === 0).length;
+  const pct = (n) => (n / list.length) * 100;
+  return `<section class="th-total">
+      <p><strong>${ok + bad}</strong> de ${list.length} preguntas respondidas</p>
+      <div class="th-total-bar" aria-hidden="true"><i class="ok" style="width:${pct(ok)}%"></i><i class="bad" style="width:${pct(bad)}%"></i></div>
+      <p class="th-total-note">${ok} ${ok === 1 ? "acertada" : "acertadas"} · ${bad} ${bad === 1 ? "fallada" : "falladas"} · ${list.length - ok - bad} sin ver</p>
+    </section>`;
+}
+
 /* ------------------------------------------------------------------ Inicio */
 
 function showStart() {
@@ -137,6 +150,7 @@ function showStart() {
       <p class="th-lead">Prueba 2 de Sistemas Distribuidos. ${ROUND} tarjetas por tanda: respondes, ves si has
         acertado y por qué, y pasas a la siguiente. Las preguntas salen de todos los exámenes publicados. No hay problemas de cálculo ni con figuras, y no entra
         comunicación indirecta (tema 4).</p>
+      ${totals()}
       ${pending ? `<p class="th-resume"><button type="button" class="btn primary">Continuar la tanda, pregunta ${done + 1} de ${pending.items.length}</button></p>` : ""}
       <div class="th-topics">${chips}</div>
       <label class="th-own"><input type="checkbox" ${saved.own ? "checked" : ""} /> <span>Incluir también ${data.questions.filter((q) => !q.x).length} preguntas que no son de examen, redactadas a partir de los apuntes</span></label>
@@ -312,6 +326,7 @@ function showResult() {
           <button type="button" class="btn ghost" data-do="topics">Cambiar de tema</button>
         </div>
       </section>
+      ${totals()}
       ${wrong.length ? `<section class="th-review"><h2>Para repasar</h2>${wrong
         .map(([item, q]) => `<article>
             <h3>${esc(q.q)}</h3>
