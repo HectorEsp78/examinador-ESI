@@ -26,6 +26,15 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-total-bar .ok { background: var(--green); }
 .th-total-bar .bad { background: #c0392b; }
 .th-total .th-total-note { color: var(--muted); font-size: 0.85rem; }
+.th-total-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.th-list h2 { margin: 1.6rem 0 0.6rem; font-size: 1.1rem; }
+.th-list h2 small { color: var(--muted); font-weight: 400; }
+.th-list details { margin: 0 0 0.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-left: 4px solid #c0392b; border-radius: 10px; background: var(--card); }
+.th-list details.ok { border-left-color: var(--green); }
+.th-list summary { cursor: pointer; font-weight: 600; }
+.th-list details p { margin: 0.6rem 0; }
+.th-list p.ok b { display: block; color: var(--green); font-size: 0.8rem; }
+.th-list .th-list-exam { color: var(--muted); font-size: 0.84rem; }
 .th-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.8rem; }
 .th-topic { position: relative; overflow: hidden; padding: 1rem 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
 .th-topic:hover { border-color: var(--amber); box-shadow: var(--shadow); }

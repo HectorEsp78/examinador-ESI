@@ -3,9 +3,8 @@
  * Sin problemas ni comunicación indirecta (la selección se hace en tools/build_teoria.py).
  * En data/teoria_p2.json la primera opción es la correcta; aquí se barajan. Al responder se
  * dice en el momento si está bien y por qué, y al acabar la tanda, la puntuación. Solo salen
- * preguntas de examen, salvo que se marque la casilla de las redactadas, que van detrás. Primero
- * las que aún no se han visto; después, las que se fallaron la última vez, y las acertadas al final,
- * empezando por las que hace más que no salen.
+ * preguntas de examen, salvo que se marque la casilla de las redactadas, que van detrás. Las
+ * acertadas no vuelven hasta que no quedan ni sin ver ni falladas.
  */
 
 const KEY = "examinador:v1:teoria";
@@ -18,7 +17,7 @@ const LAST_SHORT = /^(tod[oa]s (los|las|son|est)|ningun[oa] (de|es|respuesta)|am
 let data = null;
 let ctx = null; // { openPage(page) }
 let root = null;
-let saved = null; // { own: incluir las redactadas, last: {id: 1|0}, seen: {id: tanda en que salió}, turn: nº de tanda, rounds: [{date, ok, total, topic}], current }
+let saved = null; // { own: incluir las redactadas, last: {id: 1|0}, lap: {id: 1 si ya se acertó en esta vuelta}, seen: {id: tanda en que salió}, turn: nº de tanda, rounds: [{date, ok, total, topic}], current }
 
 const $ = (selector) => root.querySelector(selector);
 const esc = (value) =>
@@ -40,9 +39,11 @@ function shuffle(list) {
 function load() {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY)) || {};
-    return { own: Boolean(stored.own), last: stored.last || {}, seen: stored.seen || {}, turn: stored.turn || 0, rounds: stored.rounds || [], current: stored.current || null };
+    // Quien ya tenía progreso empieza la vuelta con sus acertadas hechas
+    const lap = stored.lap || Object.fromEntries(Object.entries(stored.last || {}).filter(([, ok]) => ok === 1));
+    return { lap, own: Boolean(stored.own), last: stored.last || {}, seen: stored.seen || {}, turn: stored.turn || 0, rounds: stored.rounds || [], current: stored.current || null };
   } catch {
-    return { own: false, last: {}, seen: {}, turn: 0, rounds: [], current: null };
+    return { lap: {}, own: false, last: {}, seen: {}, turn: 0, rounds: [], current: null };
   }
 }
 
@@ -116,7 +117,47 @@ function totals() {
       <p><strong>${ok + bad}</strong> de ${list.length} preguntas respondidas</p>
       <div class="th-total-bar" aria-hidden="true"><i class="ok" style="width:${pct(ok)}%"></i><i class="bad" style="width:${pct(bad)}%"></i></div>
       <p class="th-total-note">${ok} ${ok === 1 ? "acertada" : "acertadas"} · ${bad} ${bad === 1 ? "fallada" : "falladas"} · ${list.length - ok - bad} sin ver</p>
+      ${ok || bad ? `<div class="th-total-links">
+        ${ok ? `<button type="button" class="btn ghost small" data-list="1">Ver ${ok === 1 ? "la acertada" : `las ${ok} acertadas`}</button>` : ""}
+        ${bad ? `<button type="button" class="btn ghost small" data-list="0">Ver ${bad === 1 ? "la fallada" : `las ${bad} falladas`}</button>` : ""}
+      </div>` : ""}
     </section>`;
+}
+
+function wireTotals() {
+  root.querySelectorAll("[data-list]").forEach((button) =>
+    button.addEventListener("click", () => showList(Number(button.dataset.list))),
+  );
+}
+
+/* Lista de todas las acertadas (1) o falladas (0) según la última respuesta, por temas */
+function showList(state) {
+  const list = data.questions.filter((q) => (q.x || saved.own) && saved.last[q.id] === state);
+  const groups = data.topics
+    .map((topic) => [topic, list.filter((q) => q.t === topic.id)])
+    .filter(([, mine]) => mine.length);
+  root.innerHTML = `
+    <div class="th">
+      <button type="button" class="back-link th-quit">← Temas</button>
+      <h1 tabindex="-1">${state ? "Acertadas" : "Falladas"} (${list.length})</h1>
+      <p class="th-lead">Según la última vez que respondiste a cada una. Pulsa una pregunta para ver la respuesta correcta y por qué.</p>
+      ${groups
+        .map(([topic, mine]) => `<section class="th-list"><h2>${esc(topic.title)} <small>${mine.length}</small></h2>${mine
+          .map((q) => `<details class="${state ? "ok" : "bad"}"><summary>${esc(q.q)}</summary>
+              <p class="ok"><b>Correcta</b> ${esc(q.o[0])}</p>
+              <p>${esc(q.e)}</p>
+              ${q.x ? `<p class="th-list-exam">${esc(q.x)}</p>` : ""}
+              ${q.p ? `<button type="button" class="btn ghost small" data-page="${q.p}">Ver en los apuntes · p. ${q.p}</button>` : ""}
+            </details>`)
+          .join("")}</section>`)
+        .join("")}
+    </div>`;
+  $(".th-quit").addEventListener("click", showStart);
+  root.querySelectorAll("[data-page]").forEach((button) =>
+    button.addEventListener("click", () => ctx.openPage(Number(button.dataset.page))),
+  );
+  $("h1").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 /* ------------------------------------------------------------------ Inicio */
@@ -126,11 +167,12 @@ function showStart() {
   const chips = topics
     .map((topic) => {
       const list = inTopic(topic.id);
+      const left = pendingIn(topic.id).length;
       const known = list.filter((q) => saved.last[q.id] === 1).length;
       return `<button type="button" class="th-topic ${topic.id === "all" ? "all" : isExtra(topic.id) ? "extra" : ""}" data-topic="${topic.id}">
           <strong>${esc(topic.title)}</strong>
           ${isExtra(topic.id) ? "<span>Transacciones, fiabilidad y otros. No entra en «Todos los temas».</span>" : ""}
-          <span>${known} de ${list.length} acertadas</span>
+          <span>${known} de ${list.length} acertadas${left && left < list.length ? ` · ${left === 1 ? "queda 1" : `quedan ${left}`}` : ""}</span>
           <i style="--done:${(known / list.length) * 100}%"></i>
         </button>`;
     })
@@ -156,6 +198,7 @@ function showStart() {
       <label class="th-own"><input type="checkbox" ${saved.own ? "checked" : ""} /> <span>Incluir también ${data.questions.filter((q) => !q.x).length} preguntas que no son de examen, redactadas a partir de los apuntes</span></label>
       ${history}
     </div>`;
+  wireTotals();
   $(".th-own input").addEventListener("change", (event) => {
     saved.own = event.target.checked;
     save();
@@ -170,24 +213,17 @@ function showStart() {
 
 /* ------------------------------------------------------------------- Tanda */
 
+/* Pendientes: las que no se han visto y las que se fallaron, mezcladas al azar. Las acertadas no
+ * vuelven hasta que no queda ninguna pendiente; entonces empieza otra vuelta con todas. Si quedan
+ * menos de 10, la tanda es más corta. Lo que salió en las dos últimas tandas va detrás, para no
+ * repetir en tandas seguidas, y las redactadas, detrás de las de examen. */
+const pendingIn = (topic) => inTopic(topic).filter((q) => !saved.lap[q.id]);
+
 function draw(topic) {
-  /* Por grupos: sin ver, falladas y acertadas (las redactadas, detrás de las de examen). Lo que
-   * salió en las dos últimas tandas queda para el final, y las acertadas vuelven empezando por
-   * las que hace más que no salen: no se repiten hasta haber dado la vuelta a casi todas. */
-  const seen = (q) => saved.seen[q.id] || 0;
-  const recent = (q) => seen(q) > 0 && seen(q) >= saved.turn - 1;
-  const rank = (q) => {
-    if (saved.last[q.id] === undefined) return q.x ? 0 : 2;
-    if (recent(q)) return 5;
-    return saved.last[q.id] === 1 ? 4 : q.x ? 1 : 3;
-  };
-  const list = shuffle(inTopic(topic)).sort((a, b) => rank(a) - rank(b) || seen(a) - seen(b)); // sort es estable
-  const picked = list.slice(0, ROUND);
-  // Entre las acertadas se sortea en el tercio más antiguo, para que no vuelvan los mismos grupos de 10
-  const old = list.filter((q) => rank(q) === 4);
-  const need = picked.filter((q) => rank(q) === 4).length;
-  const pool = shuffle(old.slice(0, Math.max(need, Math.min(3 * ROUND, Math.floor(old.length / 3)))));
-  return shuffle(picked.map((q) => (rank(q) === 4 ? pool.pop() : q)));
+  if (!pendingIn(topic).length) inTopic(topic).forEach((q) => delete saved.lap[q.id]);
+  const recent = (q) => saved.seen[q.id] > 0 && saved.seen[q.id] >= saved.turn - 1;
+  const rank = (q) => (recent(q) ? 2 : 0) + (q.x ? 0 : 1);
+  return shuffle(shuffle(pendingIn(topic)).sort((a, b) => rank(a) - rank(b)).slice(0, ROUND)); // sort es estable
 }
 
 function startRound(topic, questions = draw(topic)) {
@@ -258,6 +294,8 @@ function answer(item, q, index, opt) {
   item.pick = opt;
   saved.last[q.id] = opt === 0 ? 1 : 0;
   saved.seen[q.id] = saved.turn;
+  if (opt === 0) saved.lap[q.id] = 1;
+  else delete saved.lap[q.id];
   save();
   reveal(item, q, index);
 }
@@ -320,8 +358,9 @@ function showResult() {
         <p class="th-score"><strong>${ok}</strong><span>de ${total}</span></p>
         <h1 tabindex="-1">${text}</h1>
         <p>${esc(topicName(topic))} · ${ok} ${ok === 1 ? "acierto" : "aciertos"} y ${wrong.length} ${wrong.length === 1 ? "fallo" : "fallos"}</p>
+        ${pendingIn(topic).length ? "" : `<p><strong>No te queda ninguna pendiente.</strong> La próxima tanda empieza otra vuelta con todas, al azar.</p>`}
         <div class="th-actions">
-          <button type="button" class="btn primary" data-do="again">Otra tanda</button>
+          <button type="button" class="btn primary" data-do="again">${pendingIn(topic).length ? "Otra tanda" : "Empezar otra vuelta"}</button>
           ${wrong.length ? `<button type="button" class="btn ghost" data-do="wrong">Repetir ${wrong.length === 1 ? "la fallada" : `las ${wrong.length} falladas`}</button>` : ""}
           <button type="button" class="btn ghost" data-do="topics">Cambiar de tema</button>
         </div>
@@ -338,6 +377,7 @@ function showResult() {
         .join("")}</section>` : ""}
     </div>`;
   $("h1").focus({ preventScroll: true });
+  wireTotals();
   $('[data-do="again"]').addEventListener("click", () => startRound(topic));
   $('[data-do="wrong"]')?.addEventListener("click", () => startRound(topic, shuffle(wrong.map(([, q]) => q))));
   $('[data-do="topics"]').addEventListener("click", showStart);
