@@ -183,7 +183,7 @@ function startRound(topic, questions = draw(topic)) {
     items: questions.map((q) => {
       const order = shuffle(q.o.map((_, i) => i));
       const last = order.filter((i) => LAST.test(q.o[i]) || (q.o[i].length < 45 && LAST_SHORT.test(q.o[i])));
-      return { id: q.id, order: [...order.filter((i) => !last.includes(i)), ...last], pick: null };
+      return { id: q.id, order: [...order.filter((i) => !last.includes(i)), ...last], pick: null, known: saved.last[q.id] === 1 };
     }),
   };
   save();
@@ -211,6 +211,7 @@ function showCard() {
       <div class="th-deck" data-left="${Math.min(left, 2)}">
         <article class="th-card" aria-labelledby="th-q">
           <p class="th-tag"><b>${index + 1} de ${items.length}</b>${esc(topicName(q.t))}${q.x ? ` · ${esc(q.x)}` : ""}</p>
+          ${item.known ? `<p class="th-known"><span aria-hidden="true">✓</span> Repetida: la última vez la acertaste</p>` : ""}
           <h1 id="th-q" tabindex="-1">${esc(q.q)}</h1>
           <div class="th-options">${item.order
             .map((opt, pos) => `<button type="button" class="th-option" data-opt="${opt}">

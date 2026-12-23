@@ -59,6 +59,7 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-card.is-bad { border-color: #f0a5a5; }
 .th-card.leave { transform: translateX(-60%) rotate(-7deg); opacity: 0; transition: transform 0.24s ease-in, opacity 0.24s ease-in; }
 @keyframes th-in { from { transform: translateY(9px) scale(0.97); } }
+.th-known { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.8rem; padding: 0.25rem 0.7rem; border: 1px solid var(--green); border-radius: 999px; color: var(--green); font-size: 0.8rem; font-weight: 700; }
 .th-tag { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; margin: 0 0 0.8rem; color: var(--muted); font-size: 0.84rem; }
 .th-tag b { color: var(--amber); }
 .th-card h1 { margin: 0 0 1.3rem; font-size: clamp(1.12rem, 2.6vw, 1.35rem); line-height: 1.4; }
