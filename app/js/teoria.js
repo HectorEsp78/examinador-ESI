@@ -4,7 +4,8 @@
  * En data/teoria_p2.json la primera opción es la correcta; aquí se barajan. Al responder se
  * dice en el momento si está bien y por qué, y al acabar la tanda, la puntuación. Solo salen
  * preguntas de examen, salvo que se marque la casilla de las redactadas, que van detrás. Primero
- * las que aún no se han visto; después, las que se fallaron la última vez.
+ * las que aún no se han visto; después, las que se fallaron la última vez, y las acertadas al final,
+ * empezando por las que hace más que no salen.
  */
 
 const KEY = "examinador:v1:teoria";
@@ -17,7 +18,7 @@ const LAST_SHORT = /^(tod[oa]s (los|las|son|est)|ningun[oa] (de|es|respuesta)|am
 let data = null;
 let ctx = null; // { openPage(page) }
 let root = null;
-let saved = null; // { own: incluir las redactadas, last: {id: 1|0}, rounds: [{date, ok, total, topic}], current }
+let saved = null; // { own: incluir las redactadas, last: {id: 1|0}, seen: {id: tanda en que salió}, turn: nº de tanda, rounds: [{date, ok, total, topic}], current }
 
 const $ = (selector) => root.querySelector(selector);
 const esc = (value) =>
@@ -39,9 +40,9 @@ function shuffle(list) {
 function load() {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY)) || {};
-    return { own: Boolean(stored.own), last: stored.last || {}, rounds: stored.rounds || [], current: stored.current || null };
+    return { own: Boolean(stored.own), last: stored.last || {}, seen: stored.seen || {}, turn: stored.turn || 0, rounds: stored.rounds || [], current: stored.current || null };
   } catch {
-    return { own: false, last: {}, rounds: [], current: null };
+    return { own: false, last: {}, seen: {}, turn: 0, rounds: [], current: null };
   }
 }
 
@@ -156,16 +157,27 @@ function showStart() {
 /* ------------------------------------------------------------------- Tanda */
 
 function draw(topic) {
-  // Primero las de examen sin ver y las falladas; después las redactadas; al final, las acertadas
+  /* Por grupos: sin ver, falladas y acertadas (las redactadas, detrás de las de examen). Lo que
+   * salió en las dos últimas tandas queda para el final, y las acertadas vuelven empezando por
+   * las que hace más que no salen: no se repiten hasta haber dado la vuelta a casi todas. */
+  const seen = (q) => saved.seen[q.id] || 0;
+  const recent = (q) => seen(q) > 0 && seen(q) >= saved.turn - 1;
   const rank = (q) => {
-    if (saved.last[q.id] === 1) return 4;
-    return (q.x ? 0 : 2) + (saved.last[q.id] === 0 ? 1 : 0);
+    if (saved.last[q.id] === undefined) return q.x ? 0 : 2;
+    if (recent(q)) return 5;
+    return saved.last[q.id] === 1 ? 4 : q.x ? 1 : 3;
   };
-  const list = shuffle(inTopic(topic)).sort((a, b) => rank(a) - rank(b)); // sort es estable
-  return shuffle(list.slice(0, ROUND));
+  const list = shuffle(inTopic(topic)).sort((a, b) => rank(a) - rank(b) || seen(a) - seen(b)); // sort es estable
+  const picked = list.slice(0, ROUND);
+  // Entre las acertadas se sortea en el tercio más antiguo, para que no vuelvan los mismos grupos de 10
+  const old = list.filter((q) => rank(q) === 4);
+  const need = picked.filter((q) => rank(q) === 4).length;
+  const pool = shuffle(old.slice(0, Math.max(need, Math.min(3 * ROUND, Math.floor(old.length / 3)))));
+  return shuffle(picked.map((q) => (rank(q) === 4 ? pool.pop() : q)));
 }
 
 function startRound(topic, questions = draw(topic)) {
+  saved.turn += 1;
   saved.current = {
     topic,
     items: questions.map((q) => {
@@ -230,6 +242,7 @@ function dots(index) {
 function answer(item, q, index, opt) {
   item.pick = opt;
   saved.last[q.id] = opt === 0 ? 1 : 0;
+  saved.seen[q.id] = saved.turn;
   save();
   reveal(item, q, index);
 }

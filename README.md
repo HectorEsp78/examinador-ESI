@@ -445,7 +445,9 @@ las repetidas, las que piden calcular o mirar una figura y las de comunicación 
 de transacciones, fiabilidad y otros asuntos que no están en los apuntes forman un tema aparte,
 que no entra en «Todos los temas». Las 62 redactadas a partir de los apuntes
 (`tools/teoria_p2.txt`) solo salen si se marca la casilla. En cada tanda salen primero las que
-no se han visto y las falladas.
+no se han visto y luego las falladas. Las acertadas solo vuelven cuando no queda otra cosa,
+empezando por las que hace más que no salen, y nada se repite en dos tandas seguidas si el
+tema tiene preguntas suficientes.
 
 ```bash
 python3 tools/build_teoria.py
