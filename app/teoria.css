@@ -1,6 +1,6 @@
-/* Preguntas teóricas de la Prueba 2 (js/teoria.js) */
+/* Tarjetas: preguntas teóricas de la Prueba 2 y parcial 2 de laboratorio (js/teoria.js) */
 
-.th { width: min(720px, 100%); margin: 0 auto; padding: 1.5rem 0 4rem; }
+.th { overflow-wrap: anywhere; width: min(720px, 100%); margin: 0 auto; padding: 1.5rem 0 4rem; }
 .th h1:focus { outline: none; }
 .th > h1 { margin: 0.6rem 0 0.4rem; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.02em; }
 .th-lead { margin: 0 0 1.5rem; max-width: 62ch; color: var(--muted); line-height: 1.6; }
@@ -18,6 +18,13 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-banner-cards i:nth-child(1) { transform: translateX(-7px) rotate(-14deg); }
 .th-banner-cards i:nth-child(2) { transform: translateX(7px) rotate(12deg); }
 
+/* La baraja del laboratorio usa el verde azulado de su sección */
+.th-lab { --amber: #0f766e; --amber-soft: #e8f5f3; }
+.th-banner.th-lab { border-color: #a9d6d0; }
+.th-lab .th-banner-text span { color: #35524f; }
+.th-lab .th-topic.all span { color: #def3f0; }
+.th-lab .th-dots .now { background: #6fb5ad; }
+
 /* Elección de tema */
 .th-total { margin: 1.2rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .th-total p { margin: 0; }
@@ -27,6 +34,7 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-total-bar .bad { background: #c0392b; }
 .th-total .th-total-note { color: var(--muted); font-size: 0.85rem; }
 .th-total-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.th-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .th-list h2 { margin: 1.6rem 0 0.6rem; font-size: 1.1rem; }
 .th-list h2 small { color: var(--muted); font-weight: 400; }
 .th-list details { margin: 0 0 0.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-left: 4px solid #c0392b; border-radius: 10px; background: var(--card); }
@@ -79,6 +87,7 @@ button.th-quit { padding: 0; border: 0; background: none; cursor: pointer; }
 .th-tag { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; margin: 0 0 0.8rem; color: var(--muted); font-size: 0.84rem; }
 .th-tag b { color: var(--amber); }
 .th-card h1 { margin: 0 0 1.3rem; font-size: clamp(1.12rem, 2.6vw, 1.35rem); line-height: 1.4; }
+.th-card h1, .th-list summary, .th-review h3 { white-space: pre-wrap; }
 .th-options { display: grid; gap: 0.6rem; }
 .th-option { display: flex; gap: 0.8rem; align-items: flex-start; width: 100%; padding: 0.8rem 0.95rem; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); line-height: 1.45; text-align: left; cursor: pointer; }
 .th-option span { min-width: 0; overflow-wrap: anywhere; }

@@ -48,6 +48,9 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 - **Preguntas teóricas de la Prueba 2** (pestaña «Sistemas Distribuidos», o `#/teoria`):
   tarjetas de una en una en tandas de 10, con la corrección y una explicación breve al
   momento y la puntuación al final. Sin problemas ni comunicación indirecta.
+- **Tarjetas del parcial 2 de laboratorio** (pestaña «Laboratorio y casos», o
+  `#/tarjetas-laboratorio`): lo mismo con las 640 preguntas de los ejercicios 3 a 6, con el
+  código que responde a cada una. Se puede elegir entre las del enunciado y las del código.
 - **Tests de laboratorio y Problemas y Casos** (pestaña «Laboratorio y casos»): tests
   de 30 preguntas de Sistemas Distribuidos, elegidas al azar de bancos más grandes y
   con las opciones barajadas: parcial 1 completo (15 preguntas de cada parte),
@@ -73,7 +76,7 @@ son correctas, cuáles fallaste y la puntuación obtenida.
 │   ├── styles.css
 │   ├── js/app.js             # Catálogo, visor PDF.js, respuestas y corrección
 │   ├── js/lab-tests.js       # Tests de laboratorio y Problemas y Casos
-│   ├── js/teoria.js          # Preguntas teóricas de la Prueba 2 (estilos en teoria.css)
+│   ├── js/teoria.js          # Tarjetas: teoría de la Prueba 2 y parcial 2 de laboratorio (estilos en teoria.css)
 │   ├── js/bubble.js          # Pompa de jabón de la nota (WebGL y física de muelles)
 │   ├── js/code.js            # Código que responde a cada pregunta de laboratorio
 │   ├── data/lab_tests.json   # Bancos de preguntas de esos tests (generado)

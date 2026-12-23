@@ -739,7 +739,7 @@ function finish() {
 
 // Botón «Ver en los apuntes»: cada pregunta lleva en «a» la página y el apartado de los
 // apuntes del laboratorio que la explica (lo calcula tools/lab_apuntes.py).
-function explanationHtml(text) {
+export function explanationHtml(text) {
   return String(text ?? "")
     .split("\n")
     .filter((line) => line.trim())
@@ -767,29 +767,34 @@ function notesButton(question, index) {
 
 function openSource(button, test, question) {
   const number = Number(button.dataset.index) + 1;
-  if (button.dataset.source === "notes") openNotes(test, question, number);
-  else openStatement(test, question, number);
+  openLabSource(button.dataset.source, question, `Pregunta ${number} · ${test.title}`);
 }
 
-function openStatement(test, question, number) {
+// Abre los apuntes («notes») o el enunciado («statement») por la página de la pregunta
+export function openLabSource(kind, question, sub) {
+  if (kind === "notes") openNotes(question, sub);
+  else openStatement(question, sub);
+}
+
+function openStatement(question, sub) {
   const [doc, page] = question.s;
   const deck = data.statements[doc];
   ctx.openNotes({
     decks: [deck, ...Object.values(data.statements).filter((other) => other !== deck)],
     suggestions: [{ deck: deck.id, page, title: deck.title }],
     title: "Enunciados del laboratorio de Sistemas Distribuidos",
-    sub: `Pregunta ${number} · ${test.title}`,
+    sub,
     questionText: question.q,
     hint: "La página sugerida es la que responde a esta pregunta. También puedes abrir los demás enunciados.",
   });
 }
 
-function openNotes(test, question, number) {
+function openNotes(question, sub) {
   ctx.openNotes({
     decks: [data.notes],
     suggestions: [{ deck: data.notes.id, page: question.a.p, title: question.a.t }],
     title: "Apuntes del laboratorio de Sistemas Distribuidos",
-    sub: `Pregunta ${number} · ${test.title}`,
+    sub,
     questionText: question.q,
     hint: "El apartado sugerido es el que explica esta pregunta. Puedes pasar de página o elegir otro apartado de la lista.",
   });

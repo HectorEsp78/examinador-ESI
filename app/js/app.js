@@ -3,7 +3,7 @@ import { EXCLUDED_TOPIC, isExcluded } from "./no-puntuan.js";
 import { labCode, labNotes, labTests, loadLabTests, openLabTest, renderLabCatalog } from "./lab-tests.js";
 import { closeSimulator, openSimulator } from "./simulator.js";
 import { closeEstudio, openEstudio } from "./estudio/index.js";
-import { openTheory, renderTheoryBanner } from "./teoria.js";
+import { openCards, renderCardsBanner } from "./teoria.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "../vendor/pdfjs/pdf.worker.min.mjs",
@@ -464,7 +464,11 @@ async function route() {
     state.filter.subject = "ssdd"; // al volver, a la pestaña de la que sale
     leaveCurrentView();
     window.scrollTo({ top: 0, behavior: "instant" });
-    await openTheory($("#view"), { openPage: (page) => studyContext().openPage("apuntes", page) });
+    await openCards("theory", $("#view"), { openPage: (page) => studyContext().openPage("apuntes", page) });
+  } else if (location.hash.startsWith("#/tarjetas-laboratorio")) {
+    leaveCurrentView();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await openCards("lab", $("#view"), {});
   } else if (labMatch) {
     openLabTest(decodeURIComponent(labMatch[1]));
   } else if (location.hash.startsWith("#/laboratorio")) {
@@ -909,7 +913,7 @@ function renderGrid() {
   const count = $("#results-count");
   if (!grid || !state.data) return;
 
-  $("#theory-slot").innerHTML = state.filter.subject === "ssdd" ? renderTheoryBanner() : "";
+  $("#theory-slot").innerHTML = { ssdd: () => renderCardsBanner("theory"), [LAB_TAB]: () => labTests().length ? renderCardsBanner("lab") : "" }[state.filter.subject]?.() || "";
   const statusTabs = $("#status-tabs");
   if (state.filter.subject === LAB_TAB) {
     if (statusTabs) statusTabs.hidden = true;
